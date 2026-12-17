@@ -81,12 +81,79 @@ function stubAsk(mode: 'correct' | 'wrong'): Ask {
   return async (_system, _user, cell) => ({ answer: mode === 'correct' ? cell.native[0] : 'ಅಅಅ', usage: ZERO_USAGE })
 }
 
-const FORM_SCHEMA = JSON.stringify({
+const FORM_SCHEMA_OBJECT = {
   type: 'object',
   properties: { form: { type: 'string', description: 'The verb form in Kannada script only' } },
   required: ['form'],
   additionalProperties: false,
-})
+}
+const FORM_SCHEMA = JSON.stringify(FORM_SCHEMA_OBJECT)
+
+interface OpenRouterResponse {
+  choices?: { message?: { content?: string } }[]
+  provider?: string
+  usage?: {
+    prompt_tokens?: number
+    completion_tokens?: number
+    cost?: number
+    prompt_tokens_details?: { cached_tokens?: number }
+    completion_tokens_details?: { reasoning_tokens?: number }
+  }
+}
+
+function openRouterAsk(model: string): Ask {
+  const key = process.env.OPENROUTER_API_KEY
+  if (!key) throw new Error('OPENROUTER_API_KEY is not set')
+  return async (system, user) => {
+    const body = JSON.stringify({
+      model,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+      response_format: { type: 'json_schema', json_schema: { name: 'form', strict: true, schema: FORM_SCHEMA_OBJECT } },
+      usage: { include: true },
+    })
+    let text = ''
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body,
+        signal: AbortSignal.timeout(180_000),
+      })
+      text = await res.text()
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+        await new Promise(r => setTimeout(r, 1000 * 2 ** attempt))
+        continue
+      }
+      if (!res.ok) throw new Error(`openrouter ${res.status}: ${text.slice(0, 300)}`)
+      break
+    }
+    let form: unknown
+    let parsed: OpenRouterResponse = {}
+    try {
+      parsed = JSON.parse(text) as OpenRouterResponse
+      form = (JSON.parse(parsed.choices?.[0]?.message?.content ?? '') as { form?: unknown }).form
+    } catch {
+      form = undefined
+    }
+    if (typeof form !== 'string') throw new Error(`no form in response: ${text.slice(0, 300)}`)
+    const u = parsed.usage ?? {}
+    const reasoning = u.completion_tokens_details?.reasoning_tokens
+    return {
+      answer: form,
+      usage: {
+        ...ZERO_USAGE,
+        input_tokens: u.prompt_tokens ?? 0,
+        output_tokens: u.completion_tokens ?? 0,
+        cache_read_input_tokens: u.prompt_tokens_details?.cached_tokens ?? 0,
+      },
+      cost: u.cost,
+      meta: { provider: parsed.provider, ...(reasoning !== undefined ? { reasoning_tokens: reasoning } : {}) },
+    }
+  }
+}
 
 // Runs on the Claude Code CLI login (subscription). The API key and OAuth token are removed from the child environment.
 function claudeCliAsk(model: string): Ask {
@@ -324,6 +391,7 @@ async function main() {
   let ask: Ask
   if (model === 'stub:correct') ask = stubAsk('correct')
   else if (model === 'stub:wrong') ask = stubAsk('wrong')
+  else if (model.startsWith('openrouter:')) ask = openRouterAsk(model.slice('openrouter:'.length))
   else {
     if (!model.startsWith('claude-')) throw new Error(`no provider for model ${model}`)
     ask = claudeCliAsk(model)
@@ -347,7 +415,7 @@ async function main() {
 
   mkdirSync(join(HERE, 'runs'), { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  const logPath = join(HERE, 'runs', `${stamp}-${model.replace(':', '-')}-${variant}.jsonl`)
+  const logPath = join(HERE, 'runs', `${stamp}-${model.replace(/[:/]/g, '-')}-${variant}.jsonl`)
   writeFileSync(logPath, '')
   const { rows, cost, stopped } = await runEval({
     variant,

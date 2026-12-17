@@ -8,9 +8,11 @@ Scores a model on Kannada verb forms against a source-backed set (`verb-forms-v0
 env -u ANTHROPIC_API_KEY npx tsx evals/kannada/run-verb-eval.ts --variant table --sample 120 --max-cost 2 --concurrency 4
 ```
 
-Flags: `--model` (default `claude-sonnet-5`; `stub:correct` and `stub:wrong` make no call), `--variant` (`baseline` or `table`), `--sample N` with `--seed` (fixed stratified sample, N/4 per split x register, identical for both variants), `--concurrency`, `--max-cost` (USD, stops when reached). Without `--sample` every cell is asked.
+Flags: `--model` (default `claude-sonnet-5`; `stub:correct` and `stub:wrong` make no call), `--variant` (`none`, `baseline`, `table` or `rules`), `--data`, `--sample-file`, `--spread-sample`, `--sample N` with `--seed` (fixed stratified sample, N/4 per split x register, identical for both variants), `--concurrency`, `--max-cost` (USD, stops when reached). Without `--sample` every cell is asked.
 
-Claude models run through the Claude Code CLI (`claude -p --safe-mode ... --json-schema`), on the CLI login; `ANTHROPIC_API_KEY` and `ANTHROPIC_OAUTH_TOKEN` are removed from the child environment. The cost in the log is the CLI's `total_cost_usd` (list-price basis). Another provider is added as another `Ask` function in `run-verb-eval.ts`.
+Models named `openrouter:<id>` (for example `--model openrouter:google/gemini-3.8-flash`) are called over HTTP at `https://openrouter.ai/api/v1/chat/completions` with the same system and user prompts and a strict JSON schema for `form`. The key comes from `OPENROUTER_API_KEY` (the run fails if it is unset) and is never logged. No `reasoning` or `temperature` field is sent, so the model's defaults are what is measured. Cost is OpenRouter's billed `usage.cost`; `output_tokens` includes reasoning tokens, and `meta` holds the provider and `reasoning_tokens`. 429 and 5xx responses are retried up to 3 times.
+
+Claude models run through the Claude Code CLI (`claude -p --safe-mode ... --json-schema`), on the CLI login; `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN` are removed from the child environment. The cost in the log is the CLI's `total_cost_usd` (list-price basis). Another provider is added as another `Ask` function in `run-verb-eval.ts`.
 
 Every request and response with usage is appended to `runs/<timestamp>-<model>-<variant>.jsonl`.
 
@@ -236,9 +238,33 @@ Run command for the rules variant on the 129-cell sample (the one-cell trial use
 env -u ANTHROPIC_API_KEY npx tsx evals/kannada/run-verb-eval.ts --data written-forms-v1.json --variant rules --sample-file sample-v1.json --max-cost 1.5 --concurrency 4
 ```
 
+## Gemini 3.8 Flash through OpenRouter (2026-12-17)
+
+Same 129 cells, `--model openrouter:google/gemini-3.8-flash`, model defaults (no `reasoning` or `temperature` field), provider Google. Sonnet columns are the round 2 numbers above.
+
+| | none, Gemini | none, Sonnet | rules, Gemini | rules, Sonnet (round 2) |
+|---|---|---|---|---|
+| correct | 107 of 129, 83% | 101 of 129, 78% | 127 of 129, 98% | 127 of 129, 98% |
+| wrong | 22 | 28 | 2 | 2 |
+| error | 0 | 0 | 0 | 0 |
+| nonpast | 7 of 22, 32% | 2 of 22, 9% | 22 of 22, 100% | 22 of 22, 100% |
+| past | 20 of 22, 91% | 20 of 22, 91% | 21 of 22, 95% | 21 of 22, 95% |
+| future | 19 of 22, 86% | 19 of 22, 86% | 22 of 22, 100% | 22 of 22, 100% |
+| negative | 19 of 21, 90% | 18 of 21, 86% | 20 of 21, 95% | 20 of 21, 95% |
+| imperative | 21 of 21, 100% | 21 of 21, 100% | 21 of 21, 100% | 21 of 21, 100% |
+| optative | 21 of 21, 100% | 21 of 21, 100% | 21 of 21, 100% | 21 of 21, 100% |
+| cost | $0.6821 | $1.18 CLI list price, 150 cells | $0.7053 | $0.9995 CLI list price |
+
+Wrong answers by reading each one:
+- none (22): wrong stem 0; wrong ending 20 (15 nonpast cells answered in the future shape, ಸುಡುವೆವು for ಸುಡುತ್ತೇವೆ; ಬಿಡು and ಧರಿಸು future 2sg ಬಿಡುವೆ and ಧರಿಸುವೆ for ಬಿಡುವಿ and ಧರಿಸುವಿ; ಉಜ್ಜು future 3pl_neuter ಉಜ್ಜುವವು for ಉಜ್ಜುವುವು; ಹರಿ negative 2_polite_pl ಹರಿಯಿರಿ for ಹರಿಯರಿ; ಬಾಳು past 3pl_neuter ಬಾಳಿದವು for ಬಾಳಿದುವು); odd source cell 2 (the two ಹೊರಡು cells below); other 0.
+- rules (2): both on ಹೊರಡು, odd source cell (the accepted forms rest on the doubtful ಹೊರಟ್ಟ stem and the stem+ು negative): past 2_polite_pl answer ಹೊರಡಿದಿರಿ, accepted ಹೊರಟ್ಟಿರಿ; negative 3pl answer ಹೊರಡರು, accepted ಹೊರಡುರು. Wrong stem 0, wrong ending 0, other 0.
+
+Logs: `runs/2026-12-17T09-08-11-081Z-openrouter-google-gemini-3.8-flash-none.jsonl`, `runs/2026-12-17T09-14-39-258Z-openrouter-google-gemini-3.8-flash-rules.jsonl`. The call was first checked on a 2-cell trial ($0.0105, log not kept). Total spend $1.40.
+
 Files in `runs/`:
 - API-key era, not results: `06-08-44` table (4-cell test), `06-08-57` baseline (62 of 120), `06-09-20` table (99 errors, low credit balance).
 - First subscription runs on v0 (120 cells): `06-10-05` baseline, `06-14-28` table.
 - Stub runs, no model call: `06-21-07-502` and `06-21-15-792` stub-correct table, `06-21-07-845` and `06-21-16-171` stub-wrong table, `07-49-44-023` stub-correct rules, `07-49-44-385` stub-wrong rules.
 - Written forms v1 quiz (150-cell sample, hortative included, rescored to 129): `07-50-01` none, `07-55-55` table, `08-06-00` rules.
 - Round 2: `08-37-46` rules, one-cell trial; `08-37-57` rules, the 129-cell run.
+- Gemini 3.8 Flash through OpenRouter: `09-08-11` none, `09-14-39` rules (129 cells each).
