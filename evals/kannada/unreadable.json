@@ -1,0 +1,164 @@
+[
+ {
+  "lemma": "ಹೋಗು",
+  "register": "written",
+  "cell": "imperative singular",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಹೋಗು",
+  "register": "written",
+  "cell": "suihortative form",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಹೋಗು",
+  "register": "written",
+  "cell": "imperative plural",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಹೋಗು",
+  "register": "written",
+  "cell": "optative",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ನೋಡು",
+  "register": "written",
+  "cell": "past 3sg_neuter",
+  "reason": "page has a template error warning and prints ನೋಡತು, which does not share the stem of its own 1sg past (ನೋಡಿ); every other table that has no warning builds this cell on the 1sg past stem"
+ },
+ {
+  "lemma": "ಹೇಳು",
+  "register": "written",
+  "cell": "past 3sg_neuter",
+  "reason": "page has a template error warning and prints ಹೇಳತು, which does not share the stem of its own 1sg past (ಹೇಳಿ); every other table that has no warning builds this cell on the 1sg past stem"
+ },
+ {
+  "lemma": "ಕೇಳು",
+  "register": "written",
+  "cell": "all",
+  "reason": "Wiktionary table is malformed (template error warning on the page; forms print a doubled vowel sign, e.g. ಕೇಳುುತ್ತೇನೆ, caption ಕೇಳುು)"
+ },
+ {
+  "lemma": "ಆಗು",
+  "register": "written",
+  "cell": "imperative singular",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಆಗು",
+  "register": "written",
+  "cell": "suihortative form",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಆಗು",
+  "register": "written",
+  "cell": "imperative plural",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಆಗು",
+  "register": "written",
+  "cell": "optative",
+  "reason": "Wiktionary renders an unfilled template placeholder (e.g. {{{104}}}) instead of the form"
+ },
+ {
+  "lemma": "ಓದು",
+  "register": "written",
+  "cell": "past 3sg_neuter",
+  "reason": "page has a template error warning and prints ಓದತು, which does not share the stem of its own 1sg past (ಓದಿ); every other table that has no warning builds this cell on the 1sg past stem"
+ },
+ {
+  "lemma": "ಇರು",
+  "register": "written",
+  "cell": "all",
+  "reason": "Wiktionary page has no verb conjugation table"
+ },
+ {
+  "lemma": "ತಿನ್ನು",
+  "register": "written",
+  "cell": "all",
+  "reason": "Wiktionary page has no verb conjugation table"
+ },
+ {
+  "lemma": "ಮಲಗು",
+  "register": "written",
+  "cell": "all",
+  "reason": "Wiktionary page has no verb conjugation table"
+ },
+ {
+  "lemma": "ಬೇಕು",
+  "register": "written",
+  "cell": "all",
+  "reason": "Wiktionary page has no verb conjugation table (ಬೇಕು is listed as a noun)"
+ },
+ {
+  "lemma": "ಬರು",
+  "register": "written",
+  "cell": "future 3pl",
+  "reason": "printed form ಬರರು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೊಡು",
+  "register": "written",
+  "cell": "future 3pl",
+  "reason": "printed form ಕೊಡರು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 1sg",
+  "reason": "printed form ಕೂರೆನು / ಕೂರೆ equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 2sg_informal",
+  "reason": "printed form ಕೂರೆ / ಕೂರಿ equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 3sg_masc",
+  "reason": "printed form ಕೂರನು / ಕೂರ equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 3sg_fem",
+  "reason": "printed form ಕೂರಳು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 3sg_neuter",
+  "reason": "printed form ಕೂರಿತು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 1pl",
+  "reason": "printed form ಕೂರೆವು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 2_polite_pl",
+  "reason": "printed form ಕೂರಿರಿ equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 3pl",
+  "reason": "printed form ಕೂರರು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ },
+ {
+  "lemma": "ಕೂರು",
+  "register": "written",
+  "cell": "past 3pl_neuter",
+  "reason": "printed form ಕೂರುವು equals another tense cell of the same verb and person (or its row has several such collisions); treated as a Wiktionary template error and left out"
+ }
+]
