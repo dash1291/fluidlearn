@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { getSystemPrompt } from './system-prompt'
+import { renderKannadaVerbTable } from './reference/kannada-verbs'
+import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES, verbReferenceFor } from './reference/kannada-rules'
+
+describe('getSystemPrompt reference table', () => {
+  it('is unchanged when no table is passed', () => {
+    const withMemory = getSystemPrompt('kannada', 'Kannada', 'ctx')
+    expect(getSystemPrompt('kannada', 'Kannada', 'ctx', undefined)).toBe(withMemory)
+    expect(withMemory).not.toContain('Verb Form Reference')
+    expect(withMemory.endsWith('- Use natural, everyday vocabulary.')).toBe(true)
+  })
+
+  it('appends the table as a headed section when passed', () => {
+    const table = renderKannadaVerbTable(['ಮಾಡು'])
+    const prompt = getSystemPrompt('kannada', 'Kannada', null, table)
+    expect(prompt).toContain('## Verb Form Reference')
+    expect(prompt.endsWith(table)).toBe(true)
+    expect(prompt.startsWith(getSystemPrompt('kannada', 'Kannada', null))).toBe(true)
+  })
+
+  it('renders only the lemmas asked for', () => {
+    const table = renderKannadaVerbTable(['ಮಾಡು'])
+    expect(table).toContain('ಮಾಡು (do, make)')
+    expect(table).not.toContain('ಬರು')
+  })
+
+  it('gives other languages no table, so their prompt is unchanged', () => {
+    expect(verbReferenceFor('tamil')).toBeUndefined()
+    expect(getSystemPrompt('tamil', 'Tamil', null, verbReferenceFor('tamil'))).toBe(getSystemPrompt('tamil', 'Tamil', null))
+  })
+
+  it('gives Kannada the rules and example verbs, not the per-verb table', () => {
+    const reference = verbReferenceFor('kannada') ?? ''
+    expect(reference).toBe(KANNADA_WRITTEN_RULES_AND_EXAMPLES)
+    expect(reference).toContain(KANNADA_WRITTEN_RULES)
+    expect(reference).toContain('ಎನ್ನು -> ಎಂದ')
+    expect(reference).not.toContain('ಮಾತನಾಡು (')
+    const prompt = getSystemPrompt('kannada', 'Kannada', null, reference)
+    expect(prompt).toContain('Written Kannada verb forms')
+    expect(prompt).not.toContain('ಮಾತನಾಡು (')
+  })
+})
