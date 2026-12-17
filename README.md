@@ -30,7 +30,8 @@ cp .env.local.example .env.local
 
 | Variable | Description |
 |----------|-------------|
-| `ANTHROPIC_API_KEY` | Your Anthropic API key |
+| `OPENROUTER_API_KEY` | OpenRouter API key; the tutor (`google/gemini-3.8-flash`) and word meanings use it |
+| `ANTHROPIC_API_KEY` | Anthropic API key; the history summarizer, curriculum designer and preference extraction use it |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
 

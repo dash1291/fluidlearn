@@ -21,12 +21,23 @@ function claude5(id: string, name: string, cost: AnthropicModel['cost']): Anthro
   }
 }
 
-export const TUTOR_MODEL: AnthropicModel = claude5('claude-sonnet-5', 'Claude Sonnet 5', {
-  input: 2,
-  output: 10,
-  cacheRead: 0.2,
-  cacheWrite: 2.5,
-})
+export const TUTOR_MODEL: Model<'openai-completions'> = {
+  id: 'google/gemini-3.8-flash',
+  name: 'Google: Gemini 3.8 Flash',
+  api: 'openai-completions',
+  provider: 'openrouter',
+  baseUrl: 'https://openrouter.ai/api/v1',
+  reasoning: false,
+  input: ['text', 'image'],
+  cost: {
+    input: 0.825,
+    output: 4.125,
+    cacheRead: 0.0825,
+    cacheWrite: 0.0416666666666667,
+  },
+  contextWindow: 1048576,
+  maxTokens: 65536,
+}
 
 export const DESIGNER_MODEL: AnthropicModel = claude5('claude-fable-5-1', 'Claude Fable 5.1', {
   input: 10,

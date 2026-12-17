@@ -1,6 +1,7 @@
 import { createAgentRoute } from '@fluid/ui'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { completeSimple, getEnvApiKey } from '@earendil-works/pi-ai'
+import { streamSimpleOpenAICompletions } from '@earendil-works/pi-ai/openai-completions'
 import { getSystemPrompt } from '@/lang-app/system-prompt'
 import { createLanguageTools } from '@/lang-app/tools/piDefinitions'
 import { TUTOR_MODEL, UTILITY_MODEL } from '@/lang-app/models'
@@ -65,8 +66,9 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 export const maxDuration = 300
 
 export const POST = createAgentRoute({
-  provider: 'anthropic',
+  provider: 'openrouter',
   model: TUTOR_MODEL,
+  streamFn: streamSimpleOpenAICompletions,
   buildSystemPrompt: (params) =>
     getSystemPrompt(
       params.language as string,

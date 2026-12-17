@@ -17,7 +17,7 @@ ${list.map(w => JSON.stringify(w)).join('\n')}`
   const response = await completeSimple(
     TUTOR_MODEL,
     { messages: [{ role: 'user', content: prompt, timestamp: Date.now() }] },
-    { maxTokens: 4000, apiKey: getEnvApiKey('anthropic') },
+    { maxTokens: 4000, apiKey: getEnvApiKey(TUTOR_MODEL.provider) },
   )
 
   const text = response.content
