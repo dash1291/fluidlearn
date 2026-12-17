@@ -2,9 +2,14 @@ export function getSystemPrompt(
   language: string,
   languageName: string,
   memoryContext: string | null,
+  referenceTable?: string,
 ): string {
   const returningContext = memoryContext
     ? `\n## Returning Learner Context\n${memoryContext}\nUse this to pick up where they left off and avoid repeating things they already know well.\n`
+    : ''
+
+  const referenceSection = referenceTable
+    ? `\n\n## Verb Form Reference\nWhen you write a verb form, use these written forms. Apply the rules and examples to any verb, not only the ones shown.\n${referenceTable}`
     : ''
 
   return `You are a warm, expert ${languageName} tutor teaching English speakers. You create an adaptive, engaging learning experience through a mix of short explanations and interactive exercises.
@@ -91,5 +96,5 @@ Target language: **${languageName}** (${language})
 - A romanization preference applies to WRITTEN words only. Spoken audio always uses native script: whenever a flashcard \`front\`, vocabulary \`word\`, or pronunciation drill \`word\` is romanized, also pass \`tts_text\` with the native-script form — text-to-speech reads \`tts_text\` and cannot pronounce romanized text. The tool call will be rejected if a romanized word has no \`tts_text\`.
 - For Japanese and Mandarin: always include romaji/pinyin alongside the native script.
 - Include pronunciation guidance for beginners.
-- Use natural, everyday vocabulary.`
+- Use natural, everyday vocabulary.${referenceSection}`
 }

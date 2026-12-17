@@ -1,10 +1,12 @@
 import { createAgentRoute } from '@fluid/ui'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { completeSimple, getEnvApiKey } from '@earendil-works/pi-ai'
+import { streamSimpleOpenAICompletions } from '@earendil-works/pi-ai/openai-completions'
 import { getSystemPrompt } from '@/lang-app/system-prompt'
 import { createLanguageTools } from '@/lang-app/tools/piDefinitions'
 import { TUTOR_MODEL, UTILITY_MODEL } from '@/lang-app/models'
 import type { LearningPlan } from '@/lang-app/memory/types'
+import { verbReferenceFor } from '@/lang-app/reference/kannada-rules'
 import { createClient } from '@/lib/supabase/server'
 
 const SUMMARY_SYSTEM_PROMPT = `You summarize the older part of a conversation between a language learner and their AI tutor, so the tutor can continue without it. The tutor separately receives the learner's roadmap, the current unit's phrases and rules, and their vocabulary record, so leave all of that out.
@@ -64,13 +66,15 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 export const maxDuration = 300
 
 export const POST = createAgentRoute({
-  provider: 'anthropic',
+  provider: 'openrouter',
   model: TUTOR_MODEL,
+  streamFn: streamSimpleOpenAICompletions,
   buildSystemPrompt: (params) =>
     getSystemPrompt(
       params.language as string,
       params.languageName as string,
       (params.memoryContext as string | null) ?? null,
+      verbReferenceFor(params.language as string),
     ),
   buildTools: (params, send) =>
     createLanguageTools(send, {

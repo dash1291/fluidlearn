@@ -1,0 +1,36 @@
+{
+ "seed": 4,
+ "method": "seeded shuffle (python random.Random(seed)) of lemmas sorted by codepoint, excluding fixed heldout; first 7 to heldout; first seed in 1.. with >=60 cells per register per half and table share within 42-58%",
+ "table": [
+  "ಇರು",
+  "ಏಳು",
+  "ಕುಡಿ",
+  "ಕೊಡು",
+  "ಗೊತ್ತು",
+  "ತಿನ್ನು",
+  "ಬರೆ",
+  "ಮಾಡು",
+  "ಹೇಳು"
+ ],
+ "heldout": [
+  "ಆಗು",
+  "ಓದು",
+  "ಕೂರು",
+  "ತೆಗೆದುಕೊ",
+  "ನೋಡು",
+  "ಬರು",
+  "ಬೇಕು",
+  "ಮಾತನಾಡು",
+  "ಹೋಗು"
+ ],
+ "cells": {
+  "table": {
+   "spoken": 126,
+   "written": 238
+  },
+  "heldout": {
+   "spoken": 92,
+   "written": 260
+  }
+ }
+}
