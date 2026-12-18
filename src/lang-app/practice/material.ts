@@ -1,5 +1,6 @@
 import { serializeForSummary } from '@fluid/ui'
 import type { LanguageMemoryData } from '../memory/types'
+import { messagesAfterMarker } from './compactions'
 import type { CompactionRecord } from './compactions'
 import { learnSummaryFrom } from './learnSummary'
 import { itemLabel } from './summary'
@@ -30,9 +31,15 @@ function storedMaterial(memory: LanguageMemoryData | null): string[] {
   return lines
 }
 
-function learnConversation(messages: unknown[] | null | undefined): string[] {
+function learnConversation(messages: unknown[] | null | undefined, extractedThrough: number | null): string[] {
   const all = (messages ?? []) as Parameters<typeof serializeForSummary>[0]
-  const text = serializeForSummary(learnSummaryFrom(all) === null ? all : all.slice(1))
+  const text = serializeForSummary(
+    extractedThrough !== null
+      ? messagesAfterMarker(all, extractedThrough)
+      : learnSummaryFrom(all) === null
+        ? all
+        : all.slice(1),
+  )
   return text ? [text] : []
 }
 
@@ -81,11 +88,17 @@ export function practiceMaterial(args: {
   messages: unknown[] | null | undefined
   sessions: PracticeSession[]
   compactions?: CompactionRecord[]
+  extractedThrough?: number | null
 }): string {
+  const conversation = learnConversation(args.messages, args.extractedThrough ?? null)
+  const noConversation =
+    args.extractedThrough != null && (args.messages ?? []).length > 0
+      ? 'The recent Learn conversation is already listed in the items above.'
+      : 'No Learn conversation yet.'
   return [
     section('Words and patterns stored for this learner', storedMaterial(args.memory), 'Nothing is stored yet.'),
     section('Taught in Learn, by date', taughtInLearn(args.compactions ?? []), 'Nothing saved yet.'),
-    section('Learn conversation since the last saved compaction', learnConversation(args.messages), 'No Learn conversation yet.'),
+    section('Learn conversation since the last saved compaction', conversation, noConversation),
     section('Past practice results', pastResults(args.sessions), 'No practice results yet.'),
   ].join('\n\n')
 }

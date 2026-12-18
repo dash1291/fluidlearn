@@ -112,6 +112,8 @@ create policy "Users add their own compactions" on learn_compactions for insert 
 create policy "Users update their own compaction extracts" on learn_compactions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 -- only for a learn_compactions table created before this column existed:
 alter table learn_compactions add column extract_attempts int not null default 0;
+-- existing conversation_history tables:
+alter table conversation_history add column extracted_through_ts bigint;
 ```
 
 Enable **Row Level Security** and add policies so users can only read/write their own rows.

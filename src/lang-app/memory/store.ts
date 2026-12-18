@@ -12,6 +12,8 @@ import type {
   VocabularyEntry,
 } from './types'
 import { findUnit, nextUnitAfter } from '../plan/progress'
+import type { ExtractItem } from '../practice/compactions'
+import { normaliseKey } from './normaliseKey'
 
 function storageKey(language: string) {
   return `fluid_lang_${language}`
@@ -153,7 +155,10 @@ export interface Vocabulary {
   practised: { word: string; meaning: string | null; needsLookup: boolean; correct: number; incorrect: number }[]
 }
 
-export function buildVocabulary(data: LanguageMemoryData | null | undefined): Vocabulary {
+export function buildVocabulary(
+  data: LanguageMemoryData | null | undefined,
+  extractItems: ExtractItem[] = [],
+): Vocabulary {
   const fromPlan: (Phrase & { unitId: string })[] = []
   for (const m of data?.learningPlan?.milestones ?? []) {
     for (const u of m.units ?? []) {
@@ -161,19 +166,19 @@ export function buildVocabulary(data: LanguageMemoryData | null | undefined): Vo
       for (const p of [...u.detail.goalPhrases, ...u.detail.vocabulary]) fromPlan.push({ ...p, unitId: u.id })
     }
   }
-  const fromCards = Object.values(data?.vocabulary ?? {}).sort((a, b) => a.firstSeen - b.firstSeen)
+  const stored = Object.values(data?.vocabulary ?? {}).sort((a, b) => a.firstSeen - b.firstSeen)
 
   const meanings = new Map<string, string>()
   for (const p of fromPlan) {
-    meanings.set(p.native.trim().toLowerCase(), p.english)
-    meanings.set(p.romanized.trim().toLowerCase(), p.english)
+    meanings.set(normaliseKey(p.native), p.english)
+    meanings.set(normaliseKey(p.romanized), p.english)
   }
-  for (const c of fromCards) meanings.set(c.word.trim().toLowerCase(), c.translation)
+  for (const c of stored) meanings.set(normaliseKey(c.word), c.translation)
 
   const practised = Object.entries(data?.words ?? {})
     .map(([word, w]) => ({
       word,
-      meaning: w.meaning ?? meanings.get(word.trim().toLowerCase()) ?? null,
+      meaning: w.meaning ?? meanings.get(normaliseKey(word)) ?? null,
       // Meanings recorded before sources were tracked came from an unreliable
       // lookup and are checked once more.
       needsLookup: !w.meaning || !w.meaningSource,
@@ -181,6 +186,27 @@ export function buildVocabulary(data: LanguageMemoryData | null | undefined): Vo
       incorrect: w.incorrectCount,
     }))
     .sort((a, b) => b.incorrect - a.incorrect || b.correct - a.correct)
+
+  const seen = new Set<string>()
+  for (const p of fromPlan) seen.add(normaliseKey(p.native)).add(normaliseKey(p.romanized))
+  for (const c of stored) {
+    seen.add(normaliseKey(c.word))
+    if (c.pronunciation) seen.add(normaliseKey(c.pronunciation))
+  }
+  for (const w of practised) seen.add(normaliseKey(w.word))
+
+  const fromCards = [...stored]
+  for (const item of extractItems) {
+    const keys = [item.text, item.romanized].filter((k): k is string => !!k && !!normaliseKey(k)).map(normaliseKey)
+    if (keys.length === 0 || keys.some((k) => seen.has(k))) continue
+    keys.forEach((k) => seen.add(k))
+    fromCards.push({
+      word: item.text,
+      translation: item.meaning,
+      ...(item.romanized ? { pronunciation: item.romanized } : {}),
+      firstSeen: 0,
+    })
+  }
   return { fromPlan, fromCards, practised }
 }
 
@@ -311,7 +337,7 @@ export class LanguageMemoryStore implements IMemoryStore {
     const data = this.getData() ?? emptyData()
     const vocabulary = data.vocabulary ?? {}
     for (const w of words) {
-      const key = w.word.trim().toLowerCase()
+      const key = normaliseKey(w.word)
       if (!key || vocabulary[key]) continue
       vocabulary[key] = {
         word: w.word,
@@ -326,8 +352,8 @@ export class LanguageMemoryStore implements IMemoryStore {
 
   // Everything the learner has met so far: phrases from units they have
   // started, words shown on vocabulary cards, and words scored in exercises.
-  getVocabulary(): Vocabulary {
-    return buildVocabulary(this.getData())
+  getVocabulary(extractItems: ExtractItem[] = []): Vocabulary {
+    return buildVocabulary(this.getData(), extractItems)
   }
 
   getPreferences(): string | null {

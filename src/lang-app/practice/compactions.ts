@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
+import { SUMMARY_PREFIX } from '@fluid/ui'
 
 export const EXTRACT_KINDS = ['word', 'verb_form', 'phrase', 'pattern'] as const
 
@@ -81,23 +82,69 @@ export function parseExtract(text: string): CompactionExtract {
   return parsed as CompactionExtract
 }
 
+function timestampOf(m: AgentMessage): number | null {
+  const ts = (m as { timestamp?: unknown }).timestamp
+  return typeof ts === 'number' ? ts : null
+}
+
+function isSummaryMessage(m: AgentMessage): boolean {
+  const { role, content } = m as { role?: string; content?: unknown }
+  if (role !== 'user') return false
+  const text =
+    typeof content === 'string'
+      ? content
+      : Array.isArray(content)
+        ? content.filter((c) => c?.type === 'text').map((c) => c.text).join('')
+        : ''
+  return text.startsWith(SUMMARY_PREFIX)
+}
+
+export function messagesAfterMarker(messages: AgentMessage[], marker: number | null): AgentMessage[] {
+  return messages.filter((m) => {
+    if (isSummaryMessage(m)) return false
+    if (marker === null) return true
+    const ts = timestampOf(m)
+    return ts !== null && ts > marker
+  })
+}
+
+export function latestTimestamp(messages: AgentMessage[]): number | null {
+  let latest: number | null = null
+  for (const m of messages) {
+    const ts = timestampOf(m)
+    if (ts !== null && (latest === null || ts > latest)) latest = ts
+  }
+  return latest
+}
+
+type ExtractFn = (messages: AgentMessage[]) => Promise<CompactionExtract>
+
+async function tryExtract(
+  extract: ExtractFn,
+  messages: AgentMessage[],
+): Promise<{ extract: CompactionExtract | null; extractError: string | null }> {
+  try {
+    return { extract: await extract(messages), extractError: null }
+  } catch (err) {
+    return { extract: null, extractError: err instanceof Error ? err.message : String(err) }
+  }
+}
+
 export async function recordCompaction(args: {
   store: CompactionStore
   userId: string
   language: string
   dropped: AgentMessage[]
   summary: string
-  extract: (messages: AgentMessage[]) => Promise<CompactionExtract>
+  extract: ExtractFn
+  marker?: number | null
+  advanceMarker?: (through: number) => Promise<void>
 }): Promise<void> {
   const { store, userId, language, dropped, summary } = args
 
-  let extract: CompactionExtract | null = null
-  let extractError: string | null = null
-  try {
-    extract = await args.extract(dropped)
-  } catch (err) {
-    extractError = err instanceof Error ? err.message : String(err)
-  }
+  const fresh = messagesAfterMarker(dropped, args.marker ?? null)
+  const { extract, extractError } =
+    fresh.length === 0 ? { extract: { items: [] }, extractError: null } : await tryExtract(args.extract, fresh)
 
   await store.insert({
     userId,
@@ -108,6 +155,38 @@ export async function recordCompaction(args: {
     extract,
     extractError,
   })
+
+  const through = latestTimestamp(fresh)
+  if (through !== null) await args.advanceMarker?.(through)
+}
+
+export async function extractUnextracted(args: {
+  store: CompactionStore
+  userId: string
+  language: string
+  messages: AgentMessage[]
+  marker: number | null
+  extract: ExtractFn
+  advanceMarker: (through: number) => Promise<void>
+}): Promise<ExtractItem[]> {
+  const { store, userId, language } = args
+  const fresh = messagesAfterMarker(args.messages, args.marker)
+  if (fresh.length === 0) return []
+
+  const { extract, extractError } = await tryExtract(args.extract, fresh)
+  await store.insert({
+    userId,
+    language,
+    droppedKey: droppedKeyOf(fresh),
+    messages: fresh,
+    summary: '',
+    extract,
+    extractError,
+  })
+
+  const through = latestTimestamp(fresh)
+  if (through !== null) await args.advanceMarker(through)
+  return extract?.items ?? []
 }
 
 export async function retryExtracts(args: {

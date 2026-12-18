@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import type { LanguageMemoryStore } from '@/lang-app/memory/store'
+import type { ExtractItem } from '@/lang-app/practice/compactions'
 
 interface Props {
   store: LanguageMemoryStore
   languageName: string
+  extractItems?: ExtractItem[]
 }
 
-export function VocabularyPanel({ store, languageName }: Props) {
+export function VocabularyPanel({ store, languageName, extractItems = [] }: Props) {
   const [open, setOpen] = useState(false)
   const [version, setVersion] = useState(0)
-  const vocab = open ? store.getVocabulary() : null
+  const vocab = open ? store.getVocabulary(extractItems) : null
   const total = vocab ? vocab.fromPlan.length + vocab.fromCards.length : 0
 
   // Words scored before their meaning was recorded get one looked up once.
