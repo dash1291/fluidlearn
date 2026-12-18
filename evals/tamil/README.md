@@ -115,11 +115,13 @@ Example verbs for the rules prompt (`examples-v1.json`): செய் (class 1),
 
 ## The rules in the tutor prompt
 
-`src/lang-app/reference/tamil-rules.ts` holds the reference text; `verbReferenceFor('tamil')` returns it, so the tutor receives it as it does for Kannada. It has the bases and endings per class, how to tell the class, the irregular verbs (`tamil-irregular.ts`) and the 5 example verbs in full (`tamil-examples.ts`, generated from the key). It covers every tense value of the quiz (all rows except `verbal_noun_*`). Written forms only. Sources: `rules-sources.md`. Length: 5108 characters of rules, 10672 with the examples (Kannada: 6618); the examples are 5499 of those.
+`src/lang-app/reference/tamil-rules.ts` holds the reference text; `verbReferenceFor('tamil')` returns it, so the tutor receives it as it does for Kannada. It has the bases and endings per class, how to tell the class, the irregular verbs (`tamil-irregular.ts`) and the 5 example verbs in full (`tamil-examples.ts`, generated from the key). It covers every tense value of the quiz (all rows except `verbal_noun_*`). Written forms only. Sources: `rules-sources.md`. Length: 6375 characters of rules, 11939 with the examples (Kannada: 6618); the examples are 5499 of those.
 
 `npx tsx evals/tamil/rules-selfcheck.ts` applies the rules as code to the class of each entry and compares with the key: 6318 of 6318 covered cells agree, per tense and class in the output. The first run disagreed on 6 cells, which led to two rule fixes (the 2pl imperative of class 5-7 verbs doubles a nasal or ல்/ள், and the class 3 adverbial participle comes from the infinitive even when PAST is irregular); no irregular was added after the run, the irregular list was read from the pages' call arguments beforehand. The self-check also checks the 310 example forms in the rules text against the key (0 differ). The shape cues for the class put 26 of 89 entries in one right class and keep the right class among the candidates for 83; the other 58 have 2 or 3 candidates (2 or 6, 4 or 6, 1/3/5) that only the verb's own past and future, or its meaning, decide, so that part cannot be checked mechanically.
 
 The irregular list names 11 verbs that are also in `sample-v1.json` (சொல், ஆகு, கேள், நில், கல், தின், காண், பூண், உண், பெய், முயல்) with the forms that break their class, as the Kannada list does; a quiz score on those verbs measures the list as much as the rules.
+
+The rules text also lists the 10 same-spelling verb pairs (`tamil-pairs.ts`, from `build-pairs.ts`). All 10 pairs are quiz-sample verbs, so a score on those cells is a test on verbs the prompt has seen. `sample-pairs-misses.json` holds the 10 same-spelling cells that `sample-v1.json` missed before the list; the rerun on them scored 10 of 10 (`runs/2026-12-18T15-07-44-555Z-openrouter-google-gemini-3.8-flash-rules.jsonl`). The self-check also compares the 40 pair forms with the key.
 
 ## What the tables lack
 

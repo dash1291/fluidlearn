@@ -63,3 +63,5 @@ Names in the module: `inf` = INF, `aff_pres_base` = PRES, `aff_past_base` = PAST
 | சா, வில், கில், தோல் infinitives | `irregular_infinitives` in the module; the pages are not in the key |
 
 The irregular table is `src/lang-app/reference/tamil-irregular.ts`; `rules-code.ts` applies it, and `rules-code.test.ts` checks that every form in it appears in the text.
+
+The list of same-spelling verb pairs (past 1sg and infinitive of each of the 20 entries, glosses shortened from `verbs.json`) is generated from the key by `evals/tamil/build-pairs.ts` into `src/lang-app/reference/tamil-pairs.ts`; no form is typed by hand.

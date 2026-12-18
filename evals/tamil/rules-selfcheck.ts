@@ -99,4 +99,24 @@ for (const line of exampleText.split('\n')) {
   })
 }
 console.log(`example-verb forms in the rules text: ${exampleForms}; differing from the key: ${exampleWrong}`)
-process.exitCode = bad.length === 0 && exampleWrong === 0 ? 0 : 1
+
+let pairForms = 0
+let pairWrong = 0
+for (const line of TAMIL_WRITTEN_RULES_AND_EXAMPLES.split('\n')) {
+  const head = line.match(/^(\S+): "/)
+  if (!head) continue
+  for (const m of line.matchAll(/class (\d): ([^;]+)/g)) {
+    const entry = verbs.find(v => v.headword === head[1] && v.class[0].endsWith(`|${m[1]}`))
+    const [past, inf] = m[2].split(', ')
+    for (const [t, d, shown] of [['past', '1sg', past], ['infinitive', 'plain', inf]] as const) {
+      const c = allCells.find(x => x.lemma === entry?.lemma && x.tense === t && x.person_detail === d)
+      pairForms++
+      if (!c || c.native.join(' / ') !== shown) {
+        pairWrong++
+        console.log(`  pair form differs: ${head[1]} class ${m[1]} ${t}: text ${shown} key ${c?.native.join(' / ')}`)
+      }
+    }
+  }
+}
+console.log(`same-spelling pair forms in the rules text: ${pairForms}; differing from the key: ${pairWrong}`)
+process.exitCode = bad.length === 0 && exampleWrong === 0 && pairWrong === 0 ? 0 : 1

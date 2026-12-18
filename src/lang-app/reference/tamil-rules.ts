@@ -1,4 +1,5 @@
 import { TAMIL_WRITTEN_EXAMPLES } from './tamil-examples'
+import { TAMIL_WRITTEN_PAIRS } from './tamil-pairs'
 
 export const TAMIL_RULES_EXAMPLE_LEMMAS: string[] = ['செய்', 'வா', 'போ', 'சாப்பிடு', 'கொடு']
 
@@ -28,7 +29,7 @@ Endings, persons in this order: 1sg, 2sg, 3sg masc, 3sg fem, 3sg honorific, 3sg 
 Telling the class
 - The verb's own past and future give it: past -த (-ன்ற or -ண்ட after -ல்/-ள்) and future -வ is class 1; -ந்த and -வ class 2; -ின- (AP followed by ன) and -வ class 3; doubled -ட்ட or -ற்ற and -வ class 4; -ட, -ன்ற, -ற்ற or -ட்ட and -ப class 5; -த்த and -ப்ப class 6; -ந்த and -ப்ப class 7. Class 2 and class 7 differ only in the future.
 - By shape: a lemma in -ட or -ற without a vowel sign is class 7; in -ு class 3, except -டு or -று after a short syllable (சாப்பிடு), which is class 4 or 6 (கொடு is 6); in -இ or -ை class 2 or 6; in -ா class 2 or 3; in -ய் class 1 or 2; in -ல் or -ள் class 1, 3 or 5; in -ண் or -ன் class 5; in -ர் or -ழ் class 2 or 6. A few verbs break these shapes.
-- Two verbs with one spelling: the intransitive or stative one is class 2 (or 4), the transitive or causative one class 6.
+${TAMIL_WRITTEN_PAIRS}
 
 Irregular verbs (every form not listed follows the class)
 - Class 2, வா and தா: INF வர, தர; PRES வருகிற, தருகிற; PAST வந்த, தந்த; FUT வருவ, தருவ; 2pl imperative வாருங்கள், தாருங்கள்; gerund வருதல், தருதல்.
