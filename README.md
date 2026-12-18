@@ -102,6 +102,7 @@ create table learn_compactions (
   summary text,
   extract jsonb,
   extract_error text,
+  extract_attempts int not null default 0,
   unique (user_id, language, dropped_key)
 );
 create index learn_compactions_user_language_idx on learn_compactions (user_id, language, created_at);
@@ -109,6 +110,7 @@ alter table learn_compactions enable row level security;
 create policy "Users read their own compactions" on learn_compactions for select using (auth.uid() = user_id);
 create policy "Users add their own compactions" on learn_compactions for insert with check (auth.uid() = user_id);
 create policy "Users update their own compaction extracts" on learn_compactions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- only for a learn_compactions table created before this column existed:
 alter table learn_compactions add column extract_attempts int not null default 0;
 ```
 
