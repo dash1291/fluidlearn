@@ -64,6 +64,7 @@ for (const k of sample) {
   if (!seen.has(k)) fail(`sample cell not in key: ${k}`)
   if (sampleSeen.has(k)) fail(`duplicate sample cell ${k}`)
   sampleSeen.add(k)
+  if (k.split('|')[2].startsWith('verbal_noun_')) fail(`sample has a verbal noun: ${k}`)
   if (examples.includes(k.split('|')[0])) fail(`sample has a cell from example verb: ${k}`)
 }
 

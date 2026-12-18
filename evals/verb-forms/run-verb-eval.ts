@@ -56,7 +56,7 @@ const ZERO_USAGE: Usage = { input_tokens: 0, output_tokens: 0, cache_creation_in
 export function buildUserPrompt(cell: VerbForm, language: LanguageSettings): string {
   const register = cell.register === 'spoken' ? 'spoken (colloquial)' : 'written (literary)'
   return [
-    `Verb: ${cell.lemma} (${cell.gloss})`,
+    `Verb: ${cell.headword ?? cell.lemma} (${cell.gloss})`,
     `Tense or mood: ${cell.tense}`,
     `Person: ${cell.person_detail}`,
     `Register: ${register}`,

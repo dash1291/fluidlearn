@@ -130,10 +130,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "அமர்",
+  "lemma": "அமர்:2",
+  "headword": "அமர்",
   "gloss": "to wish, desire",
   "class": [
    "ta-conj-auto|2"
+  ],
+  "revision_id": 95726753,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அமர்:6",
+  "headword": "அமர்",
+  "gloss": "to be in strife",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95726753,
   "tables_on_page": 2,
@@ -150,10 +162,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "சேர்",
+  "lemma": "சேர்:2",
+  "headword": "சேர்",
   "gloss": "(intransitive) to become united, incorporated; to join together",
   "class": [
    "ta-conj-auto|2"
+  ],
+  "revision_id": 95724863,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சேர்:6",
+  "headword": "சேர்",
+  "gloss": "(transitive) to join, combine, unite",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95724863,
   "tables_on_page": 2,
@@ -170,10 +194,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "முடி",
+  "lemma": "முடி:2",
+  "headword": "முடி",
   "gloss": "(intransitive) to end, to conclude, to be complete, as in sense",
   "class": [
    "ta-conj-auto|2"
+  ],
+  "revision_id": 95723459,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "முடி:6",
+  "headword": "முடி",
+  "gloss": "to end, finish, complete, terminate",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95723459,
   "tables_on_page": 2,
@@ -190,10 +226,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "தெரி",
+  "lemma": "தெரி:2",
+  "headword": "தெரி",
   "gloss": "(intransitive) to be seen, perceived, ascertained by the senses or mind; to be apparent; to be known",
   "class": [
    "ta-conj-auto|2"
+  ],
+  "revision_id": 95725294,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தெரி:6",
+  "headword": "தெரி",
+  "gloss": "causative of தெரி (teri)",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95725294,
   "tables_on_page": 2,
@@ -220,10 +268,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "நுழை",
+  "lemma": "நுழை:2",
+  "headword": "நுழை",
   "gloss": "(intransitive) to enter",
   "class": [
    "ta-conj-auto|2"
+  ],
+  "revision_id": 95728226,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நுழை:6",
+  "headword": "நுழை",
+  "gloss": "to put, insert; interpolate",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95728226,
   "tables_on_page": 2,
@@ -430,10 +490,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "கெடு",
+  "lemma": "கெடு:4",
+  "headword": "கெடு",
   "gloss": "to be ruined, spoiled, damaged, tarnished, decayed, rotten, marred, blighted, worn out",
   "class": [
    "ta-conj-auto|4"
+  ],
+  "revision_id": 95726911,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கெடு:6",
+  "headword": "கெடு",
+  "gloss": "to ruin, spoil, damage, tarnish, blast, injure",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95726911,
   "tables_on_page": 2,
@@ -460,10 +532,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "படு",
+  "lemma": "படு:4",
+  "headword": "படு",
   "gloss": "to strike, land on, fall on, touch, come into contact with",
   "class": [
    "ta-conj-auto|4"
+  ],
+  "revision_id": 96392764,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "படு:6",
+  "headword": "படு",
+  "gloss": "to lie, lie down",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 96392764,
   "tables_on_page": 2,
@@ -480,10 +564,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "விடு",
+  "lemma": "விடு:4",
+  "headword": "விடு",
   "gloss": "(transitive) to let go",
   "class": [
    "ta-conj-auto|4"
+  ],
+  "revision_id": 95724395,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "விடு:6",
+  "headword": "விடு",
+  "gloss": "(transitive) to send away, despatch",
+  "class": [
+   "ta-conj-auto|6"
   ],
   "revision_id": 95724395,
   "tables_on_page": 2,
@@ -611,10 +707,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "படி",
+  "lemma": "படி:6",
+  "headword": "படி",
   "gloss": "to read, recite, chant",
   "class": [
    "ta-conj-auto|6"
+  ],
+  "revision_id": 96315811,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "படி:2",
+  "headword": "படி",
+  "gloss": "to settle (as dust or sediment); to subside, become stationary, as water",
+  "class": [
+   "ta-conj-auto|2"
   ],
   "revision_id": 96315811,
   "tables_on_page": 2,
@@ -641,10 +749,22 @@
   "tables_used": 1
  },
  {
-  "lemma": "வை",
+  "lemma": "வை:6",
+  "headword": "வை",
   "gloss": "(transitive) to put, place, lay, set, keep, deposit",
   "class": [
    "ta-conj-auto|6"
+  ],
+  "revision_id": 95726712,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வை:1",
+  "headword": "வை",
+  "gloss": "to scold, blame, revile, abuse",
+  "class": [
+   "ta-conj-auto|1"
   ],
   "revision_id": 95726712,
   "tables_on_page": 2,

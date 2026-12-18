@@ -1,28 +1,28 @@
 # Tamil written-forms answer key
 
-`written-forms-v1.json` is the answer key for Tamil verb forms: 79 verbs, 7504 cells, written (standard) register only, read from the conjugation tables English Wiktionary prints. No cell comes from model knowledge. Spoken forms are out of scope (same scope as Kannada, accepted 2026-12-18). One set of verbs serves both the rules self-check and the final eval; there is no separate small table set. Source, method and rebuild steps are in `source-README.md`.
+`written-forms-v1.json` is the answer key for Tamil verb forms: 89 verb entries (79 pages), 8454 cells, written (standard) register only, read from the conjugation tables English Wiktionary prints. No cell comes from model knowledge. Spoken forms are out of scope (same scope as Kannada, accepted 2026-12-18). One set of verbs serves both the rules self-check and the final eval; there is no separate small table set. Source, method and rebuild steps are in `source-README.md`.
 
 ## Files
 
 | File | What |
 |---|---|
-| `written-forms-v1.json` | the key; same fields as `evals/kannada/written-forms-v1.json`, plus `source.revision_id` and `source.template` |
-| `verbs.json` | the 79 verbs: gloss, template class as the page gives it, revision id, tables on the page and tables used |
+| `written-forms-v1.json` | the key; same fields as `evals/kannada/written-forms-v1.json`, plus `source.revision_id` and `source.template`; cells of homograph verbs also carry `headword` |
+| `verbs.json` | the 89 verb entries: gloss, template class as the page gives it, revision id, tables on the page and tables used |
 | `dropped.json` | every cell removed, with its rule |
 | `drop-rules.json` | the rule names and their definitions |
 | `unreadable.json` | pages whose table could not be read (empty: all 79 pages have a readable table) |
 | `examples-v1.json` | the 5 example verbs for the rules prompt |
 | `sample-v1.json` | 150 cell keys for the final eval, none from the example verbs |
 | `check-key.ts` | offline structural check |
-| `build-sample.ts` | writes `sample-v1.json` with `sampleSpread` from `evals/kannada/run-verb-eval.ts` |
+| `build-sample.ts` | writes `sample-v1.json` with `sampleSpread` from `evals/verb-forms/run-verb-eval.ts` |
 | `scripts/` | fetch, parse, build and live re-check (Python 3, standard library only) |
 | `verbs.txt` | the verb list the build reads |
 
 ## Cell shape
 
-`lemma`, `gloss` (the first definition on the page), `tense`, `person`, `person_detail` (same value), `register` (`written`), `native` (list of accepted forms, NFC), `roman` (Wiktionary's transliteration, parallel to `native`), `source` (name, page URL, `revision_id`, `template` = the verb's `ta-conj` call as `name|class`, row and column), `confidence` (`read`, `inferred`, `conflict`), `note`. Key format for samples: `lemma|tense|person_detail|register`.
+`lemma` (the verb entry id: the headword, or `headword:class` for the 10 homograph verbs), `headword` (only on homograph cells), `gloss` (the first definition of the entry's section on the page), `tense`, `person`, `person_detail` (same value), `register` (`written`), `native` (list of accepted forms, NFC), `roman` (Wiktionary's transliteration, parallel to `native`), `source` (name, page URL, `revision_id`, `template` = the verb's `ta-conj` call as `name|class`, row and column), `confidence` (`read`, `inferred`, `conflict`), `note`. Key format for samples: `lemma|tense|person_detail|register`.
 
-Confidence: 7494 `read`, 10 `conflict`, 0 `inferred`. The 10 conflict cells are future-tense cells of உண், whose page has two tables under one section (class 5 and class 1) that print different future forms; both forms are in `native`.
+Confidence: 8444 `read`, 10 `conflict`, 0 `inferred`. The 10 conflict cells are future-tense cells of உண், whose page has two tables under one section (class 5 and class 1) that print different future forms; both forms are in `native`.
 
 ## Tenses, moods and persons the tables carry
 
@@ -45,33 +45,48 @@ Pool: Category:Tamil verbs has 1522 pages; 1438 call a `ta-conj` template, 84 do
 | 6 (14) | கொடு எடு பார் படி சிரி குடி வை அழை இழு சமை நினை பிடி குளி குதி |
 | 7 (7) | இரு நட திற பற மற கிட கட |
 
-11 pages print a second conjugation table (`அமர்` `சேர்` `முடி` `தெரி` `நுழை` `கெடு` `படு` `விடு` `படி` `வை` under a second etymology or verb section, and `உண்` under the same section). The first section's table is the key's paradigm; the second is dropped by rule `second-etymology`, so one lemma has one paradigm. For `உண்` the two tables are merged.
+11 pages print a second conjugation table. On 10 of them (`அமர்` `சேர்` `முடி` `தெரி` `நுழை` `கெடு` `படு` `விடு` `படி` `வை`) the second table sits under a second etymology or verb section, and each section is its own verb entry with its own class and gloss. The entry id is `headword:class` (`படு:4` strike, `படு:6` lie down), used wherever the key uses the lemma, and every cell of the entry also has `headword` (`படு`); the eval question shows the headword and the gloss. The two classes on each page differ, so the class is enough to tell the entries apart. The pairs:
+
+| Headword | Entry 1 | Entry 2 |
+|---|---|---|
+| அமர் | `அமர்:2` to wish, desire | `அமர்:6` to be in strife |
+| சேர் | `சேர்:2` (intransitive) to become united, incorporated; to join together | `சேர்:6` (transitive) to join, combine, unite |
+| முடி | `முடி:2` (intransitive) to end, to conclude, to be complete | `முடி:6` to end, finish, complete, terminate |
+| தெரி | `தெரி:2` (intransitive) to be seen, perceived ... to be known | `தெரி:6` causative of தெரி |
+| நுழை | `நுழை:2` (intransitive) to enter | `நுழை:6` to put, insert; interpolate |
+| கெடு | `கெடு:4` to be ruined, spoiled, damaged ... | `கெடு:6` to ruin, spoil, damage ... |
+| படு | `படு:4` to strike, land on, fall on ... | `படு:6` to lie, lie down |
+| விடு | `விடு:4` (transitive) to let go | `விடு:6` (transitive) to send away, despatch |
+| படி | `படி:6` to read, recite, chant | `படி:2` to settle (as dust or sediment); to subside |
+| வை | `வை:6` (transitive) to put, place, lay, set, keep, deposit | `வை:1` to scold, blame, revile, abuse |
+
+On `உண்` the two tables sit under the same section, so they stay one verb entry and the two tables are merged. Verb entries: 79 pages give 89 entries (10 pages give two).
 
 ## Cells per tense
 
 | Tense | Cells |
 |---|---|
-| present | 789 |
-| past | 790 |
-| future | 790 |
-| negative | 790 |
-| future_negative | 790 |
-| imperative | 158 |
-| prohibitive | 158 |
-| nonfinite_present | 553 |
-| nonfinite_past | 553 |
-| nonfinite_future | 553 |
-| nonfinite_negative | 553 |
-| infinitive | 158 |
-| potential | 158 |
-| cohortative | 158 |
-| conditional | 158 |
-| adverbial_participle | 158 |
-| gerund | 237 |
+| present | 889 |
+| past | 890 |
+| future | 890 |
+| negative | 890 |
+| future_negative | 890 |
+| imperative | 178 |
+| prohibitive | 178 |
+| nonfinite_present | 623 |
+| nonfinite_past | 623 |
+| nonfinite_future | 623 |
+| nonfinite_negative | 623 |
+| infinitive | 178 |
+| potential | 178 |
+| cohortative | 178 |
+| conditional | 178 |
+| adverbial_participle | 178 |
+| gerund | 267 |
 
 ## Drop rules
 
-All mechanical, on the printed forms, applied in `scripts/build.py`. A cell with several printed forms and one bad form keeps the good forms (`other_forms_kept` in `dropped.json`). Every dropped cell is in `dropped.json` with its rule (951 cells).
+All mechanical, on the printed forms, applied in `scripts/build.py`. A cell with several printed forms and one bad form keeps the good forms (`other_forms_kept` in `dropped.json`). Every dropped cell is in `dropped.json` with its rule (1 cell).
 
 | Rule | Test | Cells dropped |
 |---|---|---|
@@ -79,12 +94,11 @@ All mechanical, on the printed forms, applied in `scripts/build.py`. A cell with
 | `doubled-vowel-sign` | two dependent vowel signs, or a virama then a vowel sign, in a row after NFC | 0 |
 | `person-ending` | present, past, future or future negative form lacks its person's ending | 0 |
 | `stem-mismatch` | stem (form minus person ending) differs from the stem most persons of that verb and tense share; present 3sg_neuter and 3pl_neuter are checked against it too | 1 |
-| `wrong-headword` | finite form does not start with the lemma's first letter | 0 |
+| `wrong-headword` | finite form does not start with the headword's first letter | 0 |
 | `equals-other-tense` | one person has the same form in two of present, past, future, future_negative | 0 |
 | `verbal-noun-shape` | verbal noun is not the same tense's adjectival participle plus the suffix | 0 |
-| `second-etymology` | table under a second etymology or verb section of the page | 950 |
 
-The Kannada tables needed many drops (unrendered placeholders, doubled vowel signs, rows in another row's shape, tables on the wrong stem). The Tamil tables are generated from a few stems per verb and none of those faults showed up in the 79 pages: the checks above found one cell. The one drop is `ஆகு` present 3pl_neuter `ஆகுகின்றன`, whose stem (`ஆகு`) differs from the stem every other present form of the verb uses (`ஆ`).
+The Kannada tables needed many drops (unrendered placeholders, doubled vowel signs, rows in another row's shape, tables on the wrong stem). The Tamil tables are generated from a few stems per verb and none of those faults showed up in the 79 pages (89 verb entries): the checks above found one cell. The one drop is `ஆகு` present 3pl_neuter `ஆகுகின்றன`, whose stem (`ஆகு`) differs from the stem every other present form of the verb uses (`ஆ`).
 
 Not dropped although they look odd: past forms of class 3 verbs use `-இன-` for persons and `-இய` for the 3sg neuter (`எழுதினேன்`, `எழுதியது`), and 3pl neuter past is `-இன` (`எழுதின`). They are printed that way on every class 3 page.
 
@@ -92,7 +106,7 @@ Not dropped although they look odd: past forms of class 3 verbs use `-இன-` f
 
 Example verbs for the rules prompt (`examples-v1.json`): செய் (class 1), வா (2), போ (3), சாப்பிடு (4), கொடு (6). One verb from each of classes 1, 2, 3, 4 and 6; classes 5 and 7 have no example, and the rules text has to carry them.
 
-`sample-v1.json`: 150 cells from the other 74 verbs, seed 1, round robin over the 17 tenses above, at most 3 cells per verb, `sampleSpread` from `evals/kannada/run-verb-eval.ts` on the key without the example verbs. The round robin covers non-finite and other rows as well as finite tenses, so about 9 cells per tense; restrict the tenses in `build-sample.ts` if the tutor prompt only covers finite forms.
+`sample-v1.json`: 150 cells from the 84 verb entries that are not an example verb, seed 5 (the first seed from 1 up that has a cell from each of the 20 homograph entries; 45 sample cells are from homograph entries), no `verbal_noun_*` row (the participial nouns such as `போகிறவன்` are not asked; the key keeps them),  round robin over the 17 tenses above, at most 3 cells per verb, `sampleSpread` from `evals/verb-forms/run-verb-eval.ts` on the key without the example verbs. The round robin covers non-finite and other rows as well as finite tenses, so about 9 cells per tense; restrict the tenses in `build-sample.ts` if the tutor prompt only covers finite forms.
 
 ## What the tables lack
 

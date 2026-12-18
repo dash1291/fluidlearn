@@ -1,5 +1,6 @@
 export interface VerbForm {
   lemma: string
+  headword?: string
   gloss: string
   tense: string
   person: string

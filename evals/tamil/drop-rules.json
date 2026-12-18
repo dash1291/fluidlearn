@@ -5,6 +5,5 @@
  "stem-mismatch": "stem (form minus person ending) differs from the stem that most persons of the same verb and tense share; for present, 3sg_neuter and 3pl_neuter are checked against it too",
  "wrong-headword": "finite form does not begin with the first letter of the lemma, so the table is built on another headword",
  "equals-other-tense": "same form printed for one person in two different finite tenses of the verb",
- "verbal-noun-shape": "verbal noun is not the adjectival participle of the same tense plus the verbal noun suffix",
- "second-etymology": "page prints a conjugation table under a second etymology or verb section; the key keeps the first section only so the lemma maps to one paradigm"
+ "verbal-noun-shape": "verbal noun is not the adjectival participle of the same tense plus the verbal noun suffix"
 }
