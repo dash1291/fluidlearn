@@ -17,7 +17,8 @@ The tutor writes target-language verb forms from the model's own knowledge unles
 | Scorer | `scoreAnswer` in `evals/verb-forms/score.ts`; tests in `evals/verb-forms/score.test.ts` |
 | Per-language eval settings | `LANGUAGES` in `evals/verb-forms/languages.ts`: name, data folder, default data and split files, registers, wrong answer for the stub, equivalence rule |
 | Verb-form data shape | `VerbForm` in `src/lang-app/reference/verb-form.ts` |
-| Rule self-check against the answer key | `evals/kannada/rules-selfcheck.ts` |
+| Rule self-check against the answer key | `evals/kannada/rules-selfcheck.ts`; Tamil: `evals/tamil/rules-selfcheck.ts`, rules as code in `evals/tamil/rules-code.ts` |
+| Tamil reference text | `src/lang-app/reference/tamil-rules.ts` (bases and endings per `ta-conj` class, how to tell the class, irregular verbs from `tamil-irregular.ts`, 5 example verbs from the generated `tamil-examples.ts`); sources in `evals/tamil/rules-sources.md` |
 | Fixed samples | `evals/kannada/split.json` (table/held-out lemmas, used only for runs on `verb-forms-v0.json`), `evals/kannada/sample-v1.json` (129 cell keys for runs with `--data written-forms-v1.json`, written by `--spread-sample` and read back with `--sample-file`) |
 | Results and run logs | `evals/kannada/README.md`, `evals/kannada/runs/*.jsonl` |
 
@@ -28,7 +29,7 @@ The tutor writes target-language verb forms from the model's own knowledge unles
 - **Rules plus a few example verbs, not a table per verb** (decided 2026-12-17). A per-verb table grows the prompt with every verb; rules apply to any verb. On written forms of 78 verbs the prompt never shows, Sonnet 5 scored 127 of 129 with the rules against 101 of 129 with no reference (`evals/kannada/README.md`).
 - **Every rule cites its source.** Rules come from the cells of Wiktionary's conjugation templates, or from a page's own template-call arguments where the template ignores them; `rules-sources.md` names which.
 - **Irregular verbs are listed, not predicted.** The source gives no test for an irregular past stem, so the rules say a verb takes the default unless listed, and the list comes from each verb page's template call.
-- **Only the target language's prompt changes.** Every other language's system prompt stays byte-identical; `src/lang-app/system-prompt.test.ts` checks this with Tamil as the control, so giving Tamil a reference means moving the control to another language.
+- **Only the target language's prompt changes.** Every other language's system prompt stays byte-identical; `src/lang-app/system-prompt.test.ts` checks this with Hindi as the control, a language in `config.ts` with no reference; giving Hindi one means moving the control again.
 - **The scorer is exact match after cleanup** (Unicode NFC, spaces and trailing punctuation removed). Short and long 1st/3rd-person endings count as the same answer (decided 2026-12-17), except when the short form is exactly another person's accepted form for the same verb, tense and register.
 - **A cell the source does not label is dropped, not guessed.** The hortative forms have no person in the source, so they are not in `written-forms-v1.json` and carry no person in the prompt.
 - **Test verbs never appear in the prompt.** Example verbs come from `verb-forms-v0.json`; the quiz on the rules uses `written-forms-v1.json`, which shares no lemma with it.

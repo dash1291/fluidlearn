@@ -26,6 +26,12 @@ RULES = {
     "verbal-noun-shape": "verbal noun is not the adjectival participle of the same tense plus the verbal noun suffix",
 }
 
+GLOSS_OVERRIDES = {
+    "அமர்:2": "to settle, sit, agree",
+    "தெரி:6": "to make evident; tell, declare, inform",
+    "முடி:2": "(intransitive) to end, to conclude, to be complete",
+}
+
 BAD_CHAR = re.compile(r"[^஀-௿ ]")
 BAD_MARKS = re.compile(r"[ா-்][ா-்]")
 
@@ -65,6 +71,7 @@ for headword in lemmas:
     url = "https://en.wiktionary.org/wiki/" + headword
     for used, gloss in units:
         lemma = headword + ":" + templates[used[0]].split("|")[1] if len(units) > 1 else headword
+        gloss = GLOSS_OVERRIDES.get(lemma, gloss)
         verb = {"lemma": lemma, "gloss": gloss, "class": [templates[i] for i in used], "revision_id": page["revid"], "tables_on_page": len(frames), "tables_used": len(used)}
         if lemma != headword:
             verb = {"lemma": lemma, "headword": headword, **{k: v for k, v in verb.items() if k != "lemma"}}
