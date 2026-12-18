@@ -74,6 +74,7 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
                 className="vocab-search"
                 type="search"
                 placeholder="Search"
+                aria-label="Search vocabulary"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 autoComplete="off"
