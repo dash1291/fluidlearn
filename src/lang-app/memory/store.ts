@@ -11,7 +11,7 @@ import type {
   Phrase,
   VocabularyEntry,
 } from './types'
-import { findUnit, nextUnitAfter } from '@/lang-app/plan/progress'
+import { findUnit, nextUnitAfter } from '../plan/progress'
 
 function storageKey(language: string) {
   return `fluid_lang_${language}`
@@ -145,6 +145,43 @@ function activateMilestone(plan: LearningPlan, milestone: Milestone | undefined)
   const firstUnit = milestone.units?.find(u => u.status !== 'completed')
   if (firstUnit) firstUnit.status = 'in_progress'
   plan.currentUnitId = firstUnit?.id ?? null
+}
+
+export interface Vocabulary {
+  fromPlan: (Phrase & { unitId: string })[]
+  fromCards: VocabularyEntry[]
+  practised: { word: string; meaning: string | null; needsLookup: boolean; correct: number; incorrect: number }[]
+}
+
+export function buildVocabulary(data: LanguageMemoryData | null | undefined): Vocabulary {
+  const fromPlan: (Phrase & { unitId: string })[] = []
+  for (const m of data?.learningPlan?.milestones ?? []) {
+    for (const u of m.units ?? []) {
+      if (u.status === 'pending' || !u.detail) continue
+      for (const p of [...u.detail.goalPhrases, ...u.detail.vocabulary]) fromPlan.push({ ...p, unitId: u.id })
+    }
+  }
+  const fromCards = Object.values(data?.vocabulary ?? {}).sort((a, b) => a.firstSeen - b.firstSeen)
+
+  const meanings = new Map<string, string>()
+  for (const p of fromPlan) {
+    meanings.set(p.native.trim().toLowerCase(), p.english)
+    meanings.set(p.romanized.trim().toLowerCase(), p.english)
+  }
+  for (const c of fromCards) meanings.set(c.word.trim().toLowerCase(), c.translation)
+
+  const practised = Object.entries(data?.words ?? {})
+    .map(([word, w]) => ({
+      word,
+      meaning: w.meaning ?? meanings.get(word.trim().toLowerCase()) ?? null,
+      // Meanings recorded before sources were tracked came from an unreliable
+      // lookup and are checked once more.
+      needsLookup: !w.meaning || !w.meaningSource,
+      correct: w.correctCount,
+      incorrect: w.incorrectCount,
+    }))
+    .sort((a, b) => b.incorrect - a.incorrect || b.correct - a.correct)
+  return { fromPlan, fromCards, practised }
 }
 
 export class LanguageMemoryStore implements IMemoryStore {
@@ -289,40 +326,8 @@ export class LanguageMemoryStore implements IMemoryStore {
 
   // Everything the learner has met so far: phrases from units they have
   // started, words shown on vocabulary cards, and words scored in exercises.
-  getVocabulary(): {
-    fromPlan: (Phrase & { unitId: string })[]
-    fromCards: VocabularyEntry[]
-    practised: { word: string; meaning: string | null; needsLookup: boolean; correct: number; incorrect: number }[]
-  } {
-    const data = this.getData()
-    const fromPlan: (Phrase & { unitId: string })[] = []
-    for (const m of data?.learningPlan?.milestones ?? []) {
-      for (const u of m.units ?? []) {
-        if (u.status === 'pending' || !u.detail) continue
-        for (const p of [...u.detail.goalPhrases, ...u.detail.vocabulary]) fromPlan.push({ ...p, unitId: u.id })
-      }
-    }
-    const fromCards = Object.values(data?.vocabulary ?? {}).sort((a, b) => a.firstSeen - b.firstSeen)
-
-    const meanings = new Map<string, string>()
-    for (const p of fromPlan) {
-      meanings.set(p.native.trim().toLowerCase(), p.english)
-      meanings.set(p.romanized.trim().toLowerCase(), p.english)
-    }
-    for (const c of fromCards) meanings.set(c.word.trim().toLowerCase(), c.translation)
-
-    const practised = Object.entries(data?.words ?? {})
-      .map(([word, w]) => ({
-        word,
-        meaning: w.meaning ?? meanings.get(word.trim().toLowerCase()) ?? null,
-        // Meanings recorded before sources were tracked came from an unreliable
-        // lookup and are checked once more.
-        needsLookup: !w.meaning || !w.meaningSource,
-        correct: w.correctCount,
-        incorrect: w.incorrectCount,
-      }))
-      .sort((a, b) => b.incorrect - a.incorrect || b.correct - a.correct)
-    return { fromPlan, fromCards, practised }
+  getVocabulary(): Vocabulary {
+    return buildVocabulary(this.getData())
   }
 
   getPreferences(): string | null {

@@ -36,15 +36,23 @@ Extract any lasting style preferences the learner expressed — things like scri
 
 Return a concise bullet list of ALL current preferences (merging old and new). If nothing changed and there are no current preferences, return an empty string.`
 
-  const response = await completeSimple(UTILITY_MODEL, {
-    messages: [{ role: 'user', content: prompt, timestamp: Date.now() }],
-  }, { maxTokens: 200 })
+  try {
+    const response = await completeSimple(UTILITY_MODEL, {
+      messages: [{ role: 'user', content: prompt, timestamp: Date.now() }],
+    }, { maxTokens: 200 })
+    if (response.stopReason === 'error') {
+      throw new Error((response as { errorMessage?: string }).errorMessage ?? 'unknown error')
+    }
 
-  const text = response.content
-    .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
-    .map(b => b.text)
-    .join('')
-    .trim()
+    const text = response.content
+      .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
+      .map(b => b.text)
+      .join('')
+      .trim()
 
-  return Response.json({ preferences: text || null })
+    return Response.json({ preferences: text || null })
+  } catch (err) {
+    console.error('Failed to extract preferences:', err)
+    return Response.json({ error: 'Preference extraction failed' }, { status: 500 })
+  }
 }

@@ -1,0 +1,58 @@
+import { createAgentRoute } from '@fluid/ui'
+import type { AgentMessage } from '@earendil-works/pi-agent-core'
+import { streamSimpleOpenAICompletions } from '@earendil-works/pi-ai/openai-completions'
+import { TUTOR_MODEL } from '@/lang-app/models'
+import { practicePromptFromParams } from '@/lang-app/practice/prompt'
+import { createSupabasePracticeStore } from '@/lang-app/practice/store'
+import { createPracticeTools } from '@/lang-app/practice/tools'
+import type { PracticeMessage } from '@/lang-app/practice/types'
+import { createClient } from '@/lib/supabase/server'
+
+const userCache = new WeakMap<Request, Promise<{ id: string } | null>>()
+
+function getUser(request: Request): Promise<{ id: string } | null> {
+  let pending = userCache.get(request)
+  if (!pending) {
+    pending = createClient()
+      .then((supabase) => supabase.auth.getUser())
+      .then(({ data }) => (data.user ? { id: data.user.id } : null))
+    userCache.set(request, pending)
+  }
+  return pending
+}
+
+async function store() {
+  return createSupabasePracticeStore(await createClient())
+}
+
+export const POST = createAgentRoute({
+  provider: 'openrouter',
+  model: TUTOR_MODEL,
+  streamFn: streamSimpleOpenAICompletions,
+  buildSystemPrompt: practicePromptFromParams,
+  buildTools: (params, send, answeredToolCallId) =>
+    createPracticeTools(send, {
+      language: params.language as string,
+      sessionId: params.sessionId as string,
+      store,
+      getUserId: async () => {
+        const { data } = await (await createClient()).auth.getUser()
+        return data.user?.id ?? null
+      },
+      now: () => Date.now(),
+      answeredToolCallId,
+    }),
+  loadHistory: async (params, request) => {
+    const user = await getUser(request)
+    if (!user) throw new Error('Not signed in.')
+    const session = await (await store()).getById(user.id, params.sessionId as string)
+    if (!session) throw new Error('Practice session not found.')
+    params.declaredItems = session.items
+    return session.messages as unknown as AgentMessage[]
+  },
+  saveHistory: async (messages, params, request) => {
+    const user = await getUser(request)
+    if (!user) return
+    await (await store()).saveMessages(user.id, params.sessionId as string, messages as unknown as PracticeMessage[])
+  },
+})

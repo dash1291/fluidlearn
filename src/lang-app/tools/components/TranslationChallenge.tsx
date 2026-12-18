@@ -3,9 +3,7 @@
 import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
-import { gradeTranslation } from '@/lang-app/grading/grade'
-import type { Graded } from '@/lang-app/grading/grade'
-import { useLanguage } from '@/lang-app/grading/LanguageContext'
+import { useCardVerdict } from './practiceVerdicts'
 
 interface TranslationInput {
   prompt: string
@@ -14,12 +12,13 @@ interface TranslationInput {
   acceptable_answers?: string[]
 }
 
-interface TranslationResult extends Partial<Graded> {
+interface TranslationResult {
   answer: string
+  toolCallId?: string
 }
 
-export function TranslationChallenge({ input, submitted, result, onSubmit }: ExerciseComponentProps<TranslationInput, TranslationResult>) {
-  const language = useLanguage()
+export function TranslationChallenge({ input, submitted, result, toolCallId, onSubmit }: ExerciseComponentProps<TranslationInput, TranslationResult>) {
+  const verdict = useCardVerdict(toolCallId)
   const [answer, setAnswer] = useState(result?.answer ?? '')
   const skipped = isSkipped(result)
 
@@ -44,10 +43,15 @@ export function TranslationChallenge({ input, submitted, result, onSubmit }: Exe
       ) : skipped ? (
         <div className="translation-result result-skipped">—</div>
       ) : (
-        <div className="translation-result result-submitted">{result?.answer ?? answer}</div>
+        <div className={`translation-result ${verdict ? (verdict.correct ? 'result-correct' : 'result-wrong') : 'result-submitted'}`}>
+          {result?.answer ?? answer}
+        </div>
+      )}
+      {submitted && !skipped && verdict?.correct === false && (
+        <p className="correction-text">Answer: {verdict.correctForm}</p>
       )}
       {!submitted && (
-        <button className="btn-primary" onClick={() => onSubmit({ answer: answer.trim(), ...gradeTranslation(language, input, answer) })} disabled={!answer.trim()}>
+        <button className="btn-primary" onClick={() => onSubmit({ answer: answer.trim(), toolCallId })} disabled={!answer.trim()}>
           Check
         </button>
       )}

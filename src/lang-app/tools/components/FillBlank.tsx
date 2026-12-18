@@ -3,32 +3,37 @@
 import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
-import { gradeFillBlank } from '@/lang-app/grading/grade'
-import type { Graded } from '@/lang-app/grading/grade'
-import { useLanguage } from '@/lang-app/grading/LanguageContext'
+import { useCardVerdict } from './practiceVerdicts'
 
 interface FillBlankInput {
   sentence_template: string
   correct_answer: string
-  hint?: string
   translation?: string
 }
 
-interface FillBlankResult extends Partial<Graded> {
+interface FillBlankResult {
   answer: string
+  toolCallId?: string
 }
 
-export function FillBlank({ input, submitted, result, onSubmit }: ExerciseComponentProps<FillBlankInput, FillBlankResult>) {
-  const language = useLanguage()
+function marked(isCorrect: boolean | undefined): string | undefined {
+  if (isCorrect === true) return 'blank-correct'
+  if (isCorrect === false) return 'blank-wrong'
+  return undefined
+}
+
+export function FillBlank({ input, submitted, result, toolCallId, onSubmit }: ExerciseComponentProps<FillBlankInput, FillBlankResult>) {
+  const verdict = useCardVerdict(toolCallId)
   const [answer, setAnswer] = useState(result?.answer ?? '')
   const parts = input.sentence_template.split('___')
 
   const handleSubmit = () => {
     if (!answer.trim()) return
-    onSubmit({ answer: answer.trim(), ...gradeFillBlank(language, input, answer) })
+    onSubmit({ answer: answer.trim(), toolCallId })
   }
 
   const skipped = isSkipped(result)
+  const isCorrect = verdict?.correct
 
   return (
     <div className="exercise-card">
@@ -40,7 +45,7 @@ export function FillBlank({ input, submitted, result, onSubmit }: ExerciseCompon
         {submitted ? (
           skipped
             ? <span className="blank-skipped">___</span>
-            : <span className="blank-submitted">{result?.answer ?? answer}</span>
+            : <span className={marked(isCorrect) ?? 'blank-submitted'}>{result?.answer ?? answer}</span>
         ) : (
           <input
             className="blank-input"
@@ -54,8 +59,12 @@ export function FillBlank({ input, submitted, result, onSubmit }: ExerciseCompon
         )}
         <span>{parts[1]}</span>
       </div>
+      {submitted && !skipped && isCorrect === false && (
+        <p className="correction-text">
+          Answer: {verdict?.correctForm}
+        </p>
+      )}
       {input.translation && <p className="translation-hint">{input.translation}</p>}
-      {input.hint && !submitted && <p className="exercise-hint">Hint: {input.hint}</p>}
       {!submitted && (
         <button className="btn-primary" onClick={handleSubmit} disabled={!answer.trim()}>Check</button>
       )}
