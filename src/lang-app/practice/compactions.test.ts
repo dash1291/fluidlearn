@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
-import { createMemoryCompactionStore, parseExtract, recordCompaction } from './compactions'
+import { createMemoryCompactionStore, parseExtract, recordCompaction, retryExtracts } from './compactions'
 import type { CompactionExtract } from './compactions'
 
 const dropped = [{ role: 'user', content: 'hodidde' }] as unknown as AgentMessage[]
@@ -46,7 +46,7 @@ describe('recordCompaction', () => {
     await expect(record(store, async () => taught)).rejects.toThrow('insert failed')
   })
 
-  it('retries an earlier row with no extract before saving the new one', async () => {
+  it('does not retry earlier rows in the same call', async () => {
     const store = createMemoryCompactionStore()
     await record(store, async () => {
       throw new Error('model down')
@@ -54,20 +54,57 @@ describe('recordCompaction', () => {
 
     await record(store, async () => taught, otherDropped)
 
-    expect(store.rows.map((r) => r.extract)).toEqual([taught, taught])
+    expect(store.rows.map((r) => r.extract)).toEqual([null, taught])
   })
+})
 
-  it('leaves an earlier row as it is when its retry fails, and still saves the new one', async () => {
+describe('retryExtracts', () => {
+  const retry = (store: ReturnType<typeof createMemoryCompactionStore>, extract: () => Promise<CompactionExtract>) =>
+    retryExtracts({ store, userId: 'u1', language: 'kannada', extract })
+  const failing = async (): Promise<CompactionExtract> => {
+    throw new Error('model down')
+  }
+
+  it('fills the extract of an earlier row', async () => {
     const store = createMemoryCompactionStore()
-    const failing = async (): Promise<CompactionExtract> => {
-      throw new Error('model down')
-    }
     await record(store, failing)
 
-    await record(store, failing, otherDropped)
+    await retry(store, async () => taught)
 
-    expect(store.rows).toHaveLength(2)
-    expect(store.rows.map((r) => r.extract)).toEqual([null, null])
+    expect(store.rows[0].extract).toEqual(taught)
+  })
+
+  it('counts a failed retry and keeps its error', async () => {
+    const store = createMemoryCompactionStore()
+    await record(store, failing)
+
+    await retry(store, async () => {
+      throw new Error('still down')
+    })
+
+    expect(store.rows[0]).toMatchObject({ extract: null, extractAttempts: 1, extractError: 'still down' })
+  })
+
+  it('does not retry a row that has used 3 attempts', async () => {
+    const store = createMemoryCompactionStore()
+    await record(store, failing)
+    store.rows[0].extractAttempts = 3
+    let calls = 0
+
+    await retry(store, async () => {
+      calls++
+      return taught
+    })
+
+    expect(calls).toBe(0)
+    expect(store.rows[0].extract).toBeNull()
+  })
+
+  it('does not throw when listing fails', async () => {
+    const store = createMemoryCompactionStore()
+    store.failList = true
+
+    await expect(retry(store, async () => taught)).resolves.toBeUndefined()
   })
 })
 
@@ -84,5 +121,17 @@ describe('parseExtract', () => {
 
   it('fails on JSON with an unknown kind', () => {
     expect(() => parseExtract(JSON.stringify({ items: [{ kind: 'idiom', text: 'a', meaning: 'b' }] }))).toThrow()
+  })
+
+  it('parses JSON wrapped in a json code fence', () => {
+    const json = { items: [{ kind: 'word', text: 'neeru', meaning: 'water' }] }
+
+    expect(parseExtract('```json\n' + JSON.stringify(json) + '\n```')).toEqual(json)
+  })
+
+  it('parses JSON wrapped in a plain code fence', () => {
+    const json = { items: [{ kind: 'word', text: 'neeru', meaning: 'water' }] }
+
+    expect(parseExtract('```\n' + JSON.stringify(json) + '\n```\n')).toEqual(json)
   })
 })

@@ -109,6 +109,7 @@ alter table learn_compactions enable row level security;
 create policy "Users read their own compactions" on learn_compactions for select using (auth.uid() = user_id);
 create policy "Users add their own compactions" on learn_compactions for insert with check (auth.uid() = user_id);
 create policy "Users update their own compaction extracts" on learn_compactions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter table learn_compactions add column extract_attempts int not null default 0;
 ```
 
 Enable **Row Level Security** and add policies so users can only read/write their own rows.
