@@ -1,6 +1,7 @@
+import { after } from 'next/server'
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { createClient } from '@/lib/supabase/server'
-import { createSupabaseCompactionStore, extractUnextracted } from '@/lang-app/practice/compactions'
+import { createSupabaseCompactionStore, extractUnextracted, retryExtracts } from '@/lang-app/practice/compactions'
 import { extractTaught } from '@/lang-app/practice/extractTaught'
 import { markerAdvancer, readMarker } from '@/lang-app/practice/marker'
 
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return Response.json({ items: [] })
 
+  const store = createSupabaseCompactionStore(supabase)
+  after(() => retryExtracts({ store, userId: user.id, language, extract: extractTaught }))
+
   const { available, marker } = await readMarker(supabase, user.id, language)
   if (!available) return Response.json({ items: [] })
 
@@ -29,7 +33,7 @@ export async function POST(request: Request) {
 
   try {
     const items = await extractUnextracted({
-      store: createSupabaseCompactionStore(supabase),
+      store,
       userId: user.id,
       language,
       messages: (data?.messages as AgentMessage[] | undefined) ?? [],
