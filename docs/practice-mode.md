@@ -54,6 +54,7 @@ The panel's "Introduced in lessons" list is built from what the tutor taught, in
 | The extraction model call and prompt | `extractTaught` in `src/lang-app/practice/extractTaught.ts` |
 | Message selection and the row-then-marker order | `messagesAfterMarker`, `latestTimestamp`, `extractUnextracted`, `recordCompaction` in `src/lang-app/practice/compactions.ts` |
 | Reading and moving the marker | `readMarker`, `markerAdvancer` in `src/lang-app/practice/marker.ts`; column `conversation_history.extracted_through_ts` (`bigint`), `alter table` line in `README.md` |
+| Stored extracts reaching the panel | `src/app/learn/[language]/page.tsx` reads them with `listForLanguage` and flattens the items of every row (`flatMap`), passes them to `LearnClient` as `initialExtractItems`, which hands them to `VocabularyPanel`; items the extract route returns are appended on the client |
 | Panel merge | `buildVocabulary` in `src/lang-app/memory/store.ts`, `normaliseKey` in `src/lang-app/memory/normaliseKey.ts`, `VocabularyPanel` in `src/app/learn/[language]/VocabularyPanel.tsx` |
 | Lesson examples recorded as cards | `lessonExampleWords` in `src/lang-app/memory/lessonExamples.ts`, called from `onToolCall` in `src/app/learn/[language]/LearnClient.tsx` |
 | Practice raw section | `learnConversation` in `src/lang-app/practice/material.ts` (`extractedThrough`) |
@@ -77,6 +78,8 @@ Rules:
 - **A retried failed compaction row extracts all of its messages**, including ones an earlier extract already covered, so items can repeat.
 - **A failed marker write after the row write repeats the extraction on the next visit.** The row's dropped key makes the second insert a no-op, but the model call is paid again.
 - **Messages without a `timestamp` are skipped once a marker exists** and never move it.
+- **The Learn page hides a failed extract read.** `page.tsx` wraps `listForLanguage` in `.catch(() => [])`, so a failed read shows a panel without extract items and no error. A row with a null extract adds nothing.
+- **A successful retry reaches the panel only on the next page load.** The extract route runs `retryExtracts` in `after()` and does not return its items to the client.
 - **The session in progress reaches the panel only through lesson cards and `show_vocabulary`** until the next visit to Learn runs the extraction.
 - **The practice page hides a missing table or column.** It reads sessions and compactions with `.catch(() => [])`, so a missing `learn_compactions` or `abandoned_at` shows as empty sections with no error. Run the `README.md` SQL before deploying.
 - **The model can issue two tool calls in one turn.** The practice tools read, change and write the session row, so they run one at a time through the queue (`serialized`) in `createPracticeTools`. A new tool that writes the session row must go through it.
