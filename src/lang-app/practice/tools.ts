@@ -31,6 +31,14 @@ function text(message: string, details: unknown) {
 export function createPracticeTools(send: (event: object) => void, deps: PracticeToolDeps): AgentTool<any>[] {
   const exerciseTools = createLanguageTools(send, { language: deps.language }).filter((t) => !PLAN_TOOLS.has(t.name))
 
+  let queue: Promise<unknown> = Promise.resolve()
+  const serialized = <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+    (...args: A): Promise<R> => {
+      const run = queue.then(() => fn(...args))
+      queue = run.catch(() => undefined)
+      return run
+    }
+
   const start: AgentTool<any> = {
     name: PRACTICE_START_TOOL,
     label: 'Start practice',
@@ -51,7 +59,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
         }),
       ),
     }),
-    execute: async (_toolCallId, params) => {
+    execute: serialized(async (_toolCallId, params) => {
       const p = params as {
         items: {
           kind: 'word' | 'pattern'
@@ -118,7 +126,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
         `Declared ${items.length} items. Use these ids in record_practice_result:\n${declared.map((d) => `${d.id}: ${d.label}`).join('\n')}`,
         { started: true, size: items.length, items: declared },
       )
-    },
+    }),
   }
 
   const record: AgentTool<any> = {
@@ -138,7 +146,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
       }),
       missNote: Type.String({ description: 'On a miss: one line in plain words on what went wrong. Empty when correct.' }),
     }),
-    execute: async (toolCallId, params) => {
+    execute: serialized(async (toolCallId, params) => {
       const p = params as {
         itemId: string
         correct: boolean
@@ -216,7 +224,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
         `Recorded. The session is finished: ${outcome.session.score} of ${outcome.session.items.length} right. The score card is shown; close briefly.`,
         { ...shown, remaining, finished: true, score: outcome.session.score },
       )
-    },
+    }),
   }
 
   return [...exerciseTools, start, record]

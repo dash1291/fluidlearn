@@ -367,3 +367,19 @@ describe('record_practice_result before and after start_practice', () => {
     expect(await store.getById('u1', session.id)).toMatchObject({ finishedAt: 2000, score: 4 })
   })
 })
+
+describe('parallel practice tool calls', () => {
+  it('keeps both results when two record_practice_result calls start together', async () => {
+    const { call, store, session } = await setup()
+    const getById = store.getById.bind(store)
+    store.getById = async (userId, id) => {
+      const found = await getById(userId, id)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      return found
+    }
+
+    await Promise.all([call({ itemId: 'word:a' }), call({ itemId: 'word:b' })])
+
+    expect((await getById('u1', session.id))!.results.map((r) => r.itemId).sort()).toEqual(['word:a', 'word:b'])
+  })
+})
