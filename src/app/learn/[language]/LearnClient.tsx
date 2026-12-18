@@ -42,10 +42,12 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     [language],
   )
 
+  const extractRequested = useRef<string | null>(null)
   const [extractItems, setExtractItems] = useState(initialExtractItems)
 
   useEffect(() => {
-    if (!authenticated) return
+    if (!authenticated || extractRequested.current === language) return
+    extractRequested.current = language
     fetch('/api/agent/extract-taught', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

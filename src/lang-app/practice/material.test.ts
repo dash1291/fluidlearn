@@ -105,4 +105,25 @@ describe('practiceMaterial', () => {
     expect(text).toContain('### 2026-12-05\n(not yet extracted)')
     expect(text.indexOf('2026-11-01')).toBeLessThan(text.indexOf('2026-12-05'))
   })
+
+  describe('with an extraction marker', () => {
+    const at = (m: object, timestamp: number) => ({ ...m, timestamp })
+    const earlier = at(user, 1)
+    const later = at({ role: 'user', content: 'and food?' }, 5)
+
+    it('prints only messages after the marker, so extracted turns appear once', () => {
+      const text = practiceMaterial({ memory: null, messages: [at(summary, 9), earlier, later], sessions: [], extractedThrough: 1 })
+
+      expect(text).not.toContain('how do I say water?')
+      expect(text).toContain('[User]: and food?')
+      expect(text).not.toContain('SECRET-SUMMARY-TEXT')
+    })
+
+    it('prints every message when there is no marker', () => {
+      const text = practiceMaterial({ memory: null, messages: [earlier, later], sessions: [], extractedThrough: null })
+
+      expect(text).toContain('how do I say water?')
+      expect(text).toContain('and food?')
+    })
+  })
 })
