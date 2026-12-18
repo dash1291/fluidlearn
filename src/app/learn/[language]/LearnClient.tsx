@@ -15,6 +15,8 @@ import { lsSet } from '@fluid/ui'
 import { PRACTICE_AREAS_MESSAGE } from '@/lang-app/practice/areas'
 import { sendThroughChatInput } from './sendThroughChatInput'
 import { VocabularyPanel } from './VocabularyPanel'
+import { lessonExampleWords } from '@/lang-app/memory/lessonExamples'
+import type { ExtractItem } from '@/lang-app/practice/compactions'
 import type { LanguageMemoryData, DesignedPlan, UnitDetail } from '@/lang-app/memory/types'
 
 interface Props {
@@ -22,11 +24,12 @@ interface Props {
   languageName: string
   initialMessages: unknown[]
   initialMemory: LanguageMemoryData | null
+  initialExtractItems?: ExtractItem[]
   practiceHandoff?: { sessionId: string; areaCount: number } | null
   authenticated?: boolean
 }
 
-export function LearnClient({ language, languageName, initialMessages, initialMemory, practiceHandoff = null, authenticated = false }: Props) {
+export function LearnClient({ language, languageName, initialMessages, initialMemory, initialExtractItems = [], practiceHandoff = null, authenticated = false }: Props) {
   const router = useRouter()
   const [handoff] = useState(practiceHandoff)
   const handoffSent = useRef(false)
@@ -38,6 +41,23 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [language],
   )
+
+  const [extractItems, setExtractItems] = useState(initialExtractItems)
+
+  useEffect(() => {
+    if (!authenticated) return
+    fetch('/api/agent/extract-taught', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language }),
+    })
+      .then(async r => {
+        if (!r.ok) return
+        const { items } = await r.json()
+        if (Array.isArray(items) && items.length > 0) setExtractItems(prev => [...prev, ...items])
+      })
+      .catch(() => {})
+  }, [authenticated, language])
 
   const verdictRecorder = useMemo(() => createVerdictRecorder(memoryStore), [memoryStore])
 
@@ -146,6 +166,13 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
             input.words as { word: string; translation: string; pronunciation?: string }[],
           )
           persistMemory()
+        }
+        if (toolName === 'show_lesson') {
+          const examples = lessonExampleWords(input)
+          if (examples.length > 0) {
+            memoryStore.recordVocabulary(examples)
+            persistMemory()
+          }
         }
         if (
           toolName === LEARN_VERDICT_TOOL &&
@@ -261,7 +288,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         agentConfig={agentConfig}
         registry={registry}
         placeholder={`Message your ${languageName} tutor...`}
-        toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} />}
+        toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
       />
       </div>
     </PracticeVerdictsProvider>

@@ -6,6 +6,8 @@ import { LearnHeader } from './LearnHeader'
 import { Footer } from '@/app/components/Footer'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
 import { areasToWorkOn } from '@/lang-app/practice/session'
+import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
+import type { ExtractItem } from '@/lang-app/practice/compactions'
 import { createSupabasePracticeStore, isSessionId } from '@/lang-app/practice/store'
 
 export const dynamic = 'force-dynamic'
@@ -27,6 +29,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
   let initialMessages: unknown[] = []
   let initialMemory: LanguageMemoryData | null = null
   let timeResult = null
+  let extractItems: ExtractItem[] = []
   let practiceHandoff: { sessionId: string; areaCount: number } | null = null
 
   if (user) {
@@ -53,6 +56,11 @@ export default async function LearnPage({ params, searchParams }: Props) {
     initialMessages = convResult.data?.messages ?? []
     initialMemory = memResult.data?.data ?? null
     timeResult = tResult
+
+    const compactions = await createSupabaseCompactionStore(supabase)
+      .listForLanguage(user.id, lang.code)
+      .catch(() => [])
+    extractItems = compactions.flatMap(c => c.extract?.items ?? [])
 
     const practiceStore = createSupabasePracticeStore(supabase)
     if (isSessionId(practiceSession)) {
@@ -81,6 +89,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
           languageName={lang.name}
           initialMessages={initialMessages}
           initialMemory={initialMemory}
+          initialExtractItems={extractItems}
           practiceHandoff={practiceHandoff}
           authenticated={!!user}
         />
