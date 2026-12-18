@@ -5,14 +5,14 @@ Scores a model on Kannada verb forms against a source-backed set (`verb-forms-v0
 ## Run
 
 ```
-env -u ANTHROPIC_API_KEY npx tsx evals/kannada/run-verb-eval.ts --variant table --sample 120 --max-cost 2 --concurrency 4
+env -u ANTHROPIC_API_KEY npx tsx evals/verb-forms/run-verb-eval.ts --variant table --sample 120 --max-cost 2 --concurrency 4
 ```
 
-Flags: `--model` (default `claude-sonnet-5`; `stub:correct` and `stub:wrong` make no call), `--variant` (`none`, `baseline`, `table` or `rules`), `--data`, `--sample-file`, `--spread-sample`, `--sample N` with `--seed` (fixed stratified sample, N/4 per split x register, identical for both variants), `--concurrency`, `--max-cost` (USD, stops when reached). Without `--sample` every cell is asked.
+Flags: `--language` (default `kannada`), `--model` (default `claude-sonnet-5`; `stub:correct` and `stub:wrong` make no call), `--variant` (`none`, `baseline`, `table` or `rules`), `--data`, `--sample-file`, `--spread-sample`, `--sample N` with `--seed` (fixed stratified sample, N/4 per split x register, identical for both variants), `--concurrency`, `--max-cost` (USD, stops when reached). Without `--sample` every cell is asked.
 
 Models named `openrouter:<id>` (for example `--model openrouter:google/gemini-3.8-flash`) are called over HTTP at `https://openrouter.ai/api/v1/chat/completions` with the same system and user prompts and a strict JSON schema for `form`. The key comes from `OPENROUTER_API_KEY` (the run fails if it is unset) and is never logged. No `reasoning` or `temperature` field is sent, so the model's defaults are what is measured. Cost is OpenRouter's billed `usage.cost`; `output_tokens` includes reasoning tokens, and `meta` holds the provider and `reasoning_tokens`. 429 and 5xx responses are retried up to 3 times.
 
-Claude models run through the Claude Code CLI (`claude -p --safe-mode ... --json-schema`), on the CLI login; `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN` are removed from the child environment. The cost in the log is the CLI's `total_cost_usd` (list-price basis). Another provider is added as another `Ask` function in `run-verb-eval.ts`.
+Claude models run through the Claude Code CLI (`claude -p --safe-mode ... --json-schema`), on the CLI login; `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN` are removed from the child environment. The cost in the log is the CLI's `total_cost_usd` (list-price basis). Another provider is added as another `Ask` function in `evals/verb-forms/run-verb-eval.ts`.
 
 Every request and response with usage is appended to `runs/<timestamp>-<model>-<variant>.jsonl`.
 
@@ -22,7 +22,7 @@ The system prompt is the tutor's `getSystemPrompt('kannada', 'Kannada', null[, t
 
 ## Score
 
-An answer is right when, after NFC normalisation and removing spaces and trailing punctuation, it equals any form in `native`. Short and long 1st/3rd-person endings count as one answer (-e = -enu, -a = -anu), except when the answer is exactly an accepted form of a different cell with the same lemma, tense and register (for example written negative 1sg ಹೋಗೆನು vs 2sg ಹೋಗೆ). `score.ts` has the rule; `score.test.ts` one case per rule.
+An answer is right when, after NFC normalisation and removing spaces and trailing punctuation, it equals any form in `native`. Short and long 1st/3rd-person endings count as one answer (-e = -enu, -a = -anu), except when the answer is exactly an accepted form of a different cell with the same lemma, tense and register (for example written negative 1sg ಹೋಗೆನು vs 2sg ಹೋಗೆ). `evals/verb-forms/score.ts` has the rule; `evals/verb-forms/score.test.ts` one case per rule.
 
 ## Split
 
@@ -159,7 +159,7 @@ Not checked: whether printed forms that pass these tests are right (for example 
 Question: on written forms of verbs the prompt never shows, does `KANNADA_WRITTEN_RULES_AND_EXAMPLES` (rules plus 5 example verbs) do as well as the 18-verb table, and how much do either help over nothing?
 
 ```
-npx tsx evals/kannada/run-verb-eval.ts --data written-forms-v1.json --variant none|table|rules --sample-file sample-v1.json --spread-sample 150 --seed 1 --max-cost 1.2
+npx tsx evals/verb-forms/run-verb-eval.ts --data written-forms-v1.json --variant none|table|rules --sample-file sample-v1.json --spread-sample 150 --seed 1 --max-cost 1.2
 ```
 
 New flags: `--data <file>` (answer key; with no `split.json` there is one group, reported per tense), `--variant none|baseline|table|rules` (`table` is the 18 v0 verbs, `rules` the rules text, both under the "Verb Form Reference" heading), `--sample-file` (cell keys `lemma|tense|person_detail|register`; written by `--spread-sample N` when absent). `sample-v1.json`: 150 cells, seed 1, round robin over the 7 tenses, at most 3 cells per verb (71 verbs). Other-cell forms for the scorer come from the full data file. A `--rescore <jsonl> --data written-forms-v1.json` run works if the answer key changes.
@@ -235,7 +235,7 @@ Both round 2 misses are on ಹೊರಡು, the verb dropped from the list (past
 Run command for the rules variant on the 129-cell sample (the one-cell trial used a temporary sample file with one key):
 
 ```
-env -u ANTHROPIC_API_KEY npx tsx evals/kannada/run-verb-eval.ts --data written-forms-v1.json --variant rules --sample-file sample-v1.json --max-cost 1.5 --concurrency 4
+env -u ANTHROPIC_API_KEY npx tsx evals/verb-forms/run-verb-eval.ts --data written-forms-v1.json --variant rules --sample-file sample-v1.json --max-cost 1.5 --concurrency 4
 ```
 
 ## Gemini 3.8 Flash through OpenRouter (2026-12-17)

@@ -45,8 +45,3 @@ export const KANNADA_WRITTEN_EXAMPLES: string = renderKannadaVerbTable(KANNADA_R
   .join('\n')
 
 export const KANNADA_WRITTEN_RULES_AND_EXAMPLES = `${KANNADA_WRITTEN_RULES}\n\nExample verbs, full written forms\n${KANNADA_WRITTEN_EXAMPLES}`
-
-
-export function verbReferenceFor(language: string): string | undefined {
-  return language === 'kannada' ? KANNADA_WRITTEN_RULES_AND_EXAMPLES : undefined
-}

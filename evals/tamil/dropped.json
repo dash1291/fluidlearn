@@ -1,0 +1,11 @@
+[
+ {
+  "lemma": "ஆகு",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "ஆகுகின்றன"
+  ],
+  "rule": "stem-mismatch"
+ }
+]

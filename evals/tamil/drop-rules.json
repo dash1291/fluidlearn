@@ -1,0 +1,9 @@
+{
+ "unrendered-or-non-tamil": "form is empty or has a character outside the Tamil block and space (placeholder braces, question marks, Latin)",
+ "doubled-vowel-sign": "two dependent vowel signs or a virama followed by a vowel sign in a row, after NFC",
+ "person-ending": "present, past, future or future negative form of a person does not end with that person's ending",
+ "stem-mismatch": "stem (form minus person ending) differs from the stem that most persons of the same verb and tense share; for present, 3sg_neuter and 3pl_neuter are checked against it too",
+ "wrong-headword": "finite form does not begin with the first letter of the lemma, so the table is built on another headword",
+ "equals-other-tense": "same form printed for one person in two different finite tenses of the verb",
+ "verbal-noun-shape": "verbal noun is not the adjectival participle of the same tense plus the verbal noun suffix"
+}

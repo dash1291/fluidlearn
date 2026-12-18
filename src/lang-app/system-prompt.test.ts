@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getSystemPrompt } from './system-prompt'
 import { renderKannadaVerbTable } from './reference/kannada-verbs'
-import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES, verbReferenceFor } from './reference/kannada-rules'
+import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES } from './reference/kannada-rules'
+import { TAMIL_WRITTEN_RULES_AND_EXAMPLES } from './reference/tamil-rules'
+import { verbReferenceFor } from './reference/verb-reference'
 
 describe('getSystemPrompt reference table', () => {
   it('is unchanged when no table is passed', () => {
@@ -26,8 +28,8 @@ describe('getSystemPrompt reference table', () => {
   })
 
   it('gives other languages no table, so their prompt is unchanged', () => {
-    expect(verbReferenceFor('tamil')).toBeUndefined()
-    expect(getSystemPrompt('tamil', 'Tamil', null, verbReferenceFor('tamil'))).toBe(getSystemPrompt('tamil', 'Tamil', null))
+    expect(verbReferenceFor('hindi')).toBeUndefined()
+    expect(getSystemPrompt('hindi', 'Hindi', null, verbReferenceFor('hindi'))).toBe(getSystemPrompt('hindi', 'Hindi', null))
   })
 
   it('gives Kannada the rules and example verbs, not the per-verb table', () => {
@@ -39,6 +41,17 @@ describe('getSystemPrompt reference table', () => {
     const prompt = getSystemPrompt('kannada', 'Kannada', null, reference)
     expect(prompt).toContain('Written Kannada verb forms')
     expect(prompt).not.toContain('ಮಾತನಾಡು (')
+  })
+})
+
+describe('getSystemPrompt Tamil reference', () => {
+  it('gives Tamil the rules and example verbs and leaves the base prompt as it was', () => {
+    const reference = verbReferenceFor('tamil') ?? ''
+    expect(reference).toBe(TAMIL_WRITTEN_RULES_AND_EXAMPLES)
+    const prompt = getSystemPrompt('tamil', 'Tamil', null, reference)
+    expect(prompt.startsWith(getSystemPrompt('tamil', 'Tamil', null))).toBe(true)
+    expect(prompt.endsWith(reference)).toBe(true)
+    expect(prompt).toContain('Written Tamil verb forms')
   })
 })
 
