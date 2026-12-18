@@ -143,3 +143,15 @@ python3 evals/tamil/scripts/verify_live.py 15 1   # re-fetch 15 random kept cell
 ```
 
 The cache is `evals/tamil/.cache/` (gitignored). A rerun with the cache present makes no requests; delete it to refetch. Requests wait 1.05 s between calls and back off on 429 or 503.
+
+## Results
+
+Gemini 3.8 Flash through OpenRouter, `sample-v1.json` (150 cells), counted from the logs:
+
+| Variant | Log | Correct |
+|---|---|---|
+| no reference | `runs/2026-12-18T14-26-01-295Z-openrouter-google-gemini-3.8-flash-none.jsonl` | 101 of 150 (67%) |
+| rules | `runs/2026-12-18T14-31-29-567Z-openrouter-google-gemini-3.8-flash-rules.jsonl` | 138 of 150 (92%) |
+| rules, `sample-pairs-misses.json` after the pair list | `runs/2026-12-18T15-07-44-555Z-openrouter-google-gemini-3.8-flash-rules.jsonl` | 10 of 10 |
+
+The 12 misses of the rules run are 10 same-spelling cells (the cells in `sample-pairs-misses.json`) and 2 gerund `plain_2` cells (`நுழை:6`, `பிடி`). The third run is a test on verbs the prompt lists.
