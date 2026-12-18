@@ -44,7 +44,6 @@ export interface CompactionStore {
   listForLanguage(userId: string, language: string): Promise<CompactionRecord[]>
 }
 
-export const MAX_EXTRACT_ATTEMPTS = 3
 const MAX_RETRIES_PER_RUN = 3
 
 export function droppedKeyOf(dropped: AgentMessage[]): string {
@@ -235,7 +234,7 @@ export function createSupabaseCompactionStore(supabase: SupabaseClient): Compact
         .eq('user_id', userId)
         .eq('language', language)
         .is('extract', null)
-        .lt('extract_attempts', MAX_EXTRACT_ATTEMPTS)
+        .order('extract_attempts', { ascending: true })
         .order('created_at', { ascending: true })
         .limit(limit)
       if (error) throw new Error(error.message)
@@ -300,7 +299,8 @@ export function createMemoryCompactionStore(): CompactionStore & {
     async listUnextracted(userId, language, limit) {
       if (this.failList) throw new Error('list failed')
       return rows
-        .filter((r) => r.userId === userId && r.language === language && r.extract === null && r.extractAttempts < MAX_EXTRACT_ATTEMPTS)
+        .filter((r) => r.userId === userId && r.language === language && r.extract === null)
+        .sort((a, b) => a.extractAttempts - b.extractAttempts || a.createdAt - b.createdAt)
         .slice(0, limit)
         .map((r) => ({ id: r.id, messages: r.messages, extractAttempts: r.extractAttempts }))
     },

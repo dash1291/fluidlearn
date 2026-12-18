@@ -93,19 +93,27 @@ describe('retryExtracts', () => {
     expect(store.rows[0]).toMatchObject({ extract: null, extractAttempts: 1, extractError: 'still down' })
   })
 
-  it('does not retry a row that has used 3 attempts', async () => {
+  it('still retries a row that has used 3 attempts', async () => {
     const store = createMemoryCompactionStore()
     await record(store, failing)
     store.rows[0].extractAttempts = 3
-    let calls = 0
 
-    await retry(store, async () => {
-      calls++
-      return taught
-    })
+    await retry(store, async () => taught)
 
-    expect(calls).toBe(0)
-    expect(store.rows[0].extract).toBeNull()
+    expect(store.rows[0].extract).toEqual(taught)
+  })
+
+  it('retries the rows with the fewest attempts first when there are more than the per-run bound', async () => {
+    const store = createMemoryCompactionStore()
+    for (const text of ['a', 'b', 'c', 'd']) {
+      await record(store, failing, [{ role: 'user', content: text }] as unknown as AgentMessage[])
+    }
+    store.rows.slice(0, 3).forEach((r) => (r.extractAttempts = 5))
+
+    await retry(store, async () => taught)
+
+    expect(store.rows[3].extract).toEqual(taught)
+    expect(store.rows.filter((r) => r.extract !== null)).toHaveLength(3)
   })
 
   it('does not throw when listing fails', async () => {
