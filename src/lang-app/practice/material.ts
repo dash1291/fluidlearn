@@ -90,10 +90,15 @@ export function practiceMaterial(args: {
   compactions?: CompactionRecord[]
   extractedThrough?: number | null
 }): string {
+  const conversation = learnConversation(args.messages, args.extractedThrough ?? null)
+  const noConversation =
+    args.extractedThrough != null && (args.messages ?? []).length > 0
+      ? 'The recent Learn conversation is already listed in the items above.'
+      : 'No Learn conversation yet.'
   return [
     section('Words and patterns stored for this learner', storedMaterial(args.memory), 'Nothing is stored yet.'),
     section('Taught in Learn, by date', taughtInLearn(args.compactions ?? []), 'Nothing saved yet.'),
-    section('Learn conversation since the last saved compaction', learnConversation(args.messages, args.extractedThrough ?? null), 'No Learn conversation yet.'),
+    section('Learn conversation since the last saved compaction', conversation, noConversation),
     section('Past practice results', pastResults(args.sessions), 'No practice results yet.'),
   ].join('\n\n')
 }

@@ -119,6 +119,13 @@ describe('practiceMaterial', () => {
       expect(text).not.toContain('SECRET-SUMMARY-TEXT')
     })
 
+    it('says the conversation is already listed when every message is extracted', () => {
+      const text = practiceMaterial({ memory: null, messages: [earlier, later], sessions: [], extractedThrough: 5 })
+
+      expect(text).toContain('The recent Learn conversation is already listed in the items above.')
+      expect(text).not.toContain('No Learn conversation yet.')
+    })
+
     it('prints every message when there is no marker', () => {
       const text = practiceMaterial({ memory: null, messages: [earlier, later], sessions: [], extractedThrough: null })
 
