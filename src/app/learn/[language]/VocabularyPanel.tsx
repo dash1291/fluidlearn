@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { LanguageMemoryStore } from '@/lang-app/memory/store'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
+import { matchesQuery } from './matchesQuery'
 
 interface Props {
   store: LanguageMemoryStore
@@ -13,8 +14,13 @@ interface Props {
 export function VocabularyPanel({ store, languageName, extractItems = [] }: Props) {
   const [open, setOpen] = useState(false)
   const [version, setVersion] = useState(0)
+  const [query, setQuery] = useState('')
   const vocab = open ? store.getVocabulary(extractItems) : null
   const total = vocab ? vocab.fromPlan.length + vocab.fromCards.length : 0
+  const plan = vocab?.fromPlan.filter(p => matchesQuery([p.native, p.romanized, p.english], query)) ?? []
+  const cards = vocab?.fromCards.filter(w => matchesQuery([w.word, w.pronunciation, w.translation], query)) ?? []
+  const practised = vocab?.practised.filter(w => matchesQuery([w.word, w.meaning], query)) ?? []
+  const hasItems = !!vocab && total + vocab.practised.length > 0
 
   // Words scored before their meaning was recorded get one looked up once.
   useEffect(() => {
@@ -63,12 +69,28 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
               <p className="vocab-empty">Nothing recorded yet. Words appear here as your tutor introduces them.</p>
             )}
 
-            {vocab.fromPlan.length > 0 && (
+            {hasItems && (
+              <input
+                className="vocab-search"
+                type="search"
+                placeholder="Search"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            )}
+
+            {hasItems && plan.length + cards.length + practised.length === 0 && (
+              <p className="vocab-empty">No matches.</p>
+            )}
+
+            {plan.length > 0 && (
               <section className="vocab-section">
                 <h3>From your units</h3>
                 <table className="vocab-table">
                   <tbody>
-                    {vocab.fromPlan.map(p => (
+                    {plan.map(p => (
                       <tr key={`${p.unitId}-${p.native}`}>
                         <td className="vocab-native">{p.native}</td>
                         <td className="vocab-roman">{p.romanized}</td>
@@ -80,12 +102,12 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
               </section>
             )}
 
-            {vocab.fromCards.length > 0 && (
+            {cards.length > 0 && (
               <section className="vocab-section">
                 <h3>Introduced in lessons</h3>
                 <table className="vocab-table">
                   <tbody>
-                    {vocab.fromCards.map(w => (
+                    {cards.map(w => (
                       <tr key={w.word}>
                         <td className="vocab-native">{w.word}</td>
                         <td className="vocab-roman">{w.pronunciation ?? ''}</td>
@@ -97,12 +119,12 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
               </section>
             )}
 
-            {vocab.practised.length > 0 && (
+            {practised.length > 0 && (
               <section className="vocab-section" key={version}>
                 <h3>Practised in exercises</h3>
                 <table className="vocab-table">
                   <tbody>
-                    {vocab.practised.map(w => (
+                    {practised.map(w => (
                       <tr key={w.word} className={w.incorrect > w.correct ? 'vocab-weak' : undefined}>
                         <td className="vocab-native">{w.word}</td>
                         <td>{w.meaning ?? ''}</td>
