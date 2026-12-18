@@ -1,0 +1,8561 @@
+[
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "அமர்க்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "அமர்த்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "அமர்ப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "அமர்க்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்க்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்த்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்ப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்க்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "அமர்க்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "அமர்க்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "அமர்த்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "அமர்ப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "அமர்க்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "அமர்க்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "அமர்த்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "அமர்ப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "அமர்க்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "அமர்க்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "அமர்த்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "அமர்ப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "அமர்க்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "அமர்க்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "அமர்த்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "அமர்க்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "அமர்க்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "அமர்க்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "அமர்த்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "அமர்ப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "அமர்க்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்க்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்த்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்ப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமருங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்க்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "அமர்க்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "அமர்க்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "அமர்த்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "அமர்ப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "அமர்க்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "அமர்க்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "அமர்த்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "அமர்ப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "அமர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "அமர்க்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "அமர்க்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "அமர்த்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "அமர்க்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "அமர்க்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "அமர்க்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "அமர்த்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "அமர்ப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "அமர்க்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "அமர்க்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "அமர்த்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "அமர்ப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "அமர்க்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "அமர்க்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "அமர்த்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "அமர்ப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "அமர்க்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "அமர்க்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "அமர்த்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "அமர்ப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "அமர்க்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "அமர்க்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "அமர்த்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "அமர்ப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "அமர்க்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "அமர்க்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "அமர்த்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "அமர்ப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "அமர்க்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்க்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்க்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்க்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்த்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்த்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "அமர்த்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "அமர்க்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "அமர்",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "அமர்க்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "சேர்க்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "சேர்த்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "சேர்ப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "சேர்க்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்க்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்த்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்ப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்க்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "சேர்க்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "சேர்க்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "சேர்த்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "சேர்ப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "சேர்க்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "சேர்க்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "சேர்த்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "சேர்ப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "சேர்க்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "சேர்க்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "சேர்த்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "சேர்ப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "சேர்க்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "சேர்க்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "சேர்த்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "சேர்க்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "சேர்க்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "சேர்க்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "சேர்த்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "சேர்ப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "சேர்க்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்க்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்த்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்ப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேருங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்க்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "சேர்க்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "சேர்க்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "சேர்த்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "சேர்ப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "சேர்க்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "சேர்க்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "சேர்த்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "சேர்ப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "சேர்க்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "சேர்க்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "சேர்க்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "சேர்த்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "சேர்க்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "சேர்க்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "சேர்க்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "சேர்த்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "சேர்ப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "சேர்க்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "சேர்க்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "சேர்த்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "சேர்ப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "சேர்க்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "சேர்க்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "சேர்த்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "சேர்ப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "சேர்க்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "சேர்க்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "சேர்த்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "சேர்ப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "சேர்க்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "சேர்க்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "சேர்த்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "சேர்ப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "சேர்க்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "சேர்க்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "சேர்த்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "சேர்ப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "சேர்க்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்க்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்க்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்க்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்த்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்த்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "சேர்த்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "சேர்க்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "சேர்",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "சேர்க்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "முடிக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "முடித்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "முடிப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "முடிக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "முடிக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "முடித்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "முடிப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "முடி"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "முடிக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "முடிக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "முடிக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "முடித்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "முடிப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "முடிக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "முடிக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "முடித்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "முடிப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "முடிக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "முடிக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "முடித்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "முடிப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "முடிக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "முடிக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "முடித்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "முடிக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "முடிக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "முடிக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "முடித்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "முடிப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "முடிக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடிக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடித்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடிப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடியுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடிக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "முடிக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "முடிக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "முடித்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "முடிப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "முடிக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "முடிக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "முடித்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "முடிப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "முடிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "முடிக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "முடிக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "முடித்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "முடிக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "முடிக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "முடிக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "முடித்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "முடிப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "முடிக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "முடிக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "முடித்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "முடிப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "முடிக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "முடிக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "முடித்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "முடிப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "முடிக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "முடிக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "முடித்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "முடிப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "முடிக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "முடிக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "முடித்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "முடிப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "முடிக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "முடிக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "முடித்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "முடிப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "முடிக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "முடிக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "முடிக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "முடிக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "முடித்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "முடித்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "முடித்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "முடிக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "முடி",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "முடிக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "தெரிக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "தெரித்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "தெரிப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "தெரிக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரிக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரித்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரிப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரி"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரிக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "தெரிக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "தெரிக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "தெரித்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "தெரிப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "தெரிக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "தெரிக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "தெரித்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "தெரிப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "தெரிக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "தெரிக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "தெரித்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "தெரிப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "தெரிக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "தெரிக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "தெரித்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "தெரிக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "தெரிக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "தெரிக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "தெரித்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "தெரிப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "தெரிக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரிக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரித்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரிப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரியுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரிக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "தெரிக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "தெரிக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "தெரித்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "தெரிப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "தெரிக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "தெரிக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "தெரித்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "தெரிப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "தெரிக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "தெரிக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "தெரிக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "தெரித்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "தெரிக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "தெரிக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "தெரிக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "தெரித்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "தெரிப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "தெரிக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "தெரிக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "தெரித்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "தெரிப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "தெரிக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "தெரிக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "தெரித்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "தெரிப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "தெரிக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "தெரிக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "தெரித்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "தெரிப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "தெரிக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "தெரிக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "தெரித்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "தெரிப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "தெரிக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "தெரிக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "தெரித்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "தெரிப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "தெரிக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "தெரிக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "தெரிக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "தெரிக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "தெரித்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "தெரித்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "தெரித்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "தெரிக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "தெரி",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "தெரிக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "நுழைக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "நுழைத்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "நுழைப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "நுழைக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைத்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "நுழைக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "நுழைக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "நுழைத்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "நுழைப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "நுழைக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "நுழைக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "நுழைத்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "நுழைப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "நுழைக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "நுழைக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "நுழைத்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "நுழைப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "நுழைக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "நுழைக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "நுழைத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "நுழைக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "நுழைக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "நுழைக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "நுழைத்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "நுழைப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "நுழைக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைத்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழையுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "நுழைக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "நுழைக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "நுழைத்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "நுழைப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "நுழைக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "நுழைக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "நுழைத்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "நுழைப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "நுழைக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "நுழைக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "நுழைக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "நுழைத்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "நுழைக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "நுழைக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "நுழைக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "நுழைத்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "நுழைப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "நுழைக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "நுழைக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "நுழைத்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "நுழைப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "நுழைக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "நுழைக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "நுழைத்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "நுழைப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "நுழைக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "நுழைக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "நுழைத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "நுழைப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "நுழைக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "நுழைக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "நுழைத்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "நுழைப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "நுழைக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "நுழைக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "நுழைத்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "நுழைப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "நுழைக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைத்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைத்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "நுழைத்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "நுழைக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "நுழை",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "நுழைக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "ஆகு",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "ஆகுகின்றன"
+  ],
+  "rule": "stem-mismatch"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "கெடுக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "கெடுத்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "கெடுப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "கெடுக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுத்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடு"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "கெடுக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "கெடுக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "கெடுத்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "கெடுப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "கெடுக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "கெடுக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "கெடுத்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "கெடுப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "கெடுக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "கெடுக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "கெடுத்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "கெடுப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "கெடுக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "கெடுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "கெடுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "கெடுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "கெடுக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "கெடுக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "கெடுத்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "கெடுப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "கெடுக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுத்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "கெடுக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "கெடுக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "கெடுத்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "கெடுப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "கெடுக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "கெடுக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "கெடுத்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "கெடுப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "கெடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "கெடுக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "கெடுக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "கெடுத்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "கெடுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "கெடுக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "கெடுக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "கெடுத்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "கெடுப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "கெடுக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "கெடுக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "கெடுத்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "கெடுப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "கெடுக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "கெடுக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "கெடுத்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "கெடுப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "கெடுக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "கெடுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "கெடுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "கெடுப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "கெடுக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "கெடுக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "கெடுத்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "கெடுப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "கெடுக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "கெடுக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "கெடுத்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "கெடுப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "கெடுக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுத்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுத்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "கெடுத்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "கெடுக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "கெடு",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "கெடுக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "படுக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "படுத்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "படுப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "படுக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "படுக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "படுத்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "படுப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "படு"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "படுக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "படுக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படுக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படுத்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படுப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படுக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படுக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படுத்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படுப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படுக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படுக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படுத்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படுப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படுக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படுக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "படுக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "படுத்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "படுப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "படுக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுத்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படுக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படுக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படுத்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படுப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படுக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படுக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படுத்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படுப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படுக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படுக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படுத்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படுக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படுக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படுத்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படுப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படுக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படுக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படுத்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படுப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படுக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படுக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படுத்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படுப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படுக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படுப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படுக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படுக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படுத்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படுப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படுக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படுக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படுத்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படுப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படுக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "படுக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "படுக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "படுக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "படுத்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "படுத்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "படுத்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "படுக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படு",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "படுக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "விடுக்கிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "விடுத்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "விடுப்பேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "விடுக்கமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுக்கிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுத்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுப்பாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "விடு"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுக்கமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "விடுக்காதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "விடுக்கிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "விடுத்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "விடுப்பான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "விடுக்கமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "விடுக்கிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "விடுத்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "விடுப்பாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "விடுக்கமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "விடுக்கிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "விடுத்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "விடுப்பார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "விடுக்கமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "விடுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "விடுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "விடுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "விடுக்காது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "விடுக்கிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "விடுத்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "விடுப்போம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "விடுக்கமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுக்கிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுத்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுப்பீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுக்கமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "விடுக்காதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "விடுக்கிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "விடுத்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "விடுப்பார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "விடுக்கமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "விடுக்கின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "விடுத்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "விடுப்பன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "விடுக்கவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "விடுக்கா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "விடுக்கிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "விடுத்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "விடுக்கும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "விடுக்காத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "விடுக்கிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "விடுத்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "விடுப்பவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "விடுக்காதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "விடுக்கிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "விடுத்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "விடுப்பவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "விடுக்காதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "விடுக்கிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "விடுத்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "விடுப்பவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "விடுக்காதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "விடுக்கிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "விடுத்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "விடுப்பது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "விடுக்காதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "விடுக்கிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "விடுத்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "விடுப்பவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "விடுக்காதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "விடுக்கிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "விடுத்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "விடுப்பவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "விடுக்காதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "விடுக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "விடுக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "விடுக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "விடுத்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "விடுத்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "விடுத்தல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "விடுக்கல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "விடு",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "விடுக்காமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "படிகிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "படிந்தேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "படிவேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "படியமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "படிகிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "படிந்தாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "படிவாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "படி"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "படியமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "படியாதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படிகிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படிந்தான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படிவான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "படியமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படிகிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படிந்தாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படிவாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "படியமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படிகிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படிந்தார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படிவார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "படியமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படிகிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படிந்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படியும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "படியாது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "படிகிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "படிந்தோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "படிவோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "படியமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படிகிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படிந்தீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படிவீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படியுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படியமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "படியாதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படிகிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படிந்தார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படிவார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "படியமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படிகின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படிந்தன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படிவன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படியவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "படியா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படிகிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படிந்த"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படியும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "படியாத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படிகிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படிந்தவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படிபவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "படியாதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படிகிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படிந்தவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படிபவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "படியாதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படிகிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படிந்தவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படிபவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "படியாதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படிகிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படிந்தது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படிவது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "படியாதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படிகிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படிந்தவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படிபவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "படியாதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படிகிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படிந்தவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படிபவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "படியாதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "படிய"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "படியாமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "படியலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "படியாமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "படியட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "படியாமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "படிந்தால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "படியாவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "படிந்து"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "படியாமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "படிதல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "படியல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "படி",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "படியாமை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "1sg",
+  "forms": [
+   "வைகிறேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "1sg",
+  "forms": [
+   "வைதேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "1sg",
+  "forms": [
+   "வைவேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "1sg",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "1sg",
+  "forms": [
+   "வையமாட்டேன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "2sg",
+  "forms": [
+   "வைகிறாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "2sg",
+  "forms": [
+   "வைதாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "2sg",
+  "forms": [
+   "வைவாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "imperative",
+  "person_detail": "2sg",
+  "forms": [
+   "வை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "2sg",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "2sg",
+  "forms": [
+   "வையமாட்டாய்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "prohibitive",
+  "person_detail": "2sg",
+  "forms": [
+   "வையாதே"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "வைகிறான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "வைதான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "வைவான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3sg_masc",
+  "forms": [
+   "வையமாட்டான்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "வைகிறாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "வைதாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "வைவாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3sg_fem",
+  "forms": [
+   "வையமாட்டாள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "வைகிறார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "வைதார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "வைவார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3sg_honorific",
+  "forms": [
+   "வையமாட்டார்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "வைகிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "வைதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "வையும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3sg_neuter",
+  "forms": [
+   "வையாது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "1pl",
+  "forms": [
+   "வைகிறோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "1pl",
+  "forms": [
+   "வைதோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "1pl",
+  "forms": [
+   "வைவோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "1pl",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "1pl",
+  "forms": [
+   "வையமாட்டோம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வைகிறீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வைதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வைவீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "imperative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வையுங்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வையமாட்டீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "prohibitive",
+  "person_detail": "2pl_polite",
+  "forms": [
+   "வையாதீர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "வைகிறார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "வைதார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "வைவார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3pl_epicene",
+  "forms": [
+   "வையமாட்டார்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "present",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "வைகின்றன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "past",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "வைதன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "வைவன"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "வையவில்லை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "future_negative",
+  "person_detail": "3pl_neuter",
+  "forms": [
+   "வையா"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "வைகிற"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "வைத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "வையும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "adjectival_participle",
+  "forms": [
+   "வையாத"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "வைகிறவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "வைதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "வைபவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_masc",
+  "forms": [
+   "வையாதவன்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "வைகிறவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "வைதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "வைபவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_fem",
+  "forms": [
+   "வையாதவள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "வைகிறவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "வைதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "வைபவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_honorific",
+  "forms": [
+   "வையாதவர்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "வைகிறது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "வைதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "வைவது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_sg_neuter",
+  "forms": [
+   "வையாதது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "வைகிறவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "வைதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "வைபவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_epicene",
+  "forms": [
+   "வையாதவர்கள்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_present",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "வைகிறவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_past",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "வைதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_future",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "வைபவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "nonfinite_negative",
+  "person_detail": "verbal_noun_pl_neuter",
+  "forms": [
+   "வையாதவை"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "infinitive",
+  "person_detail": "plain",
+  "forms": [
+   "வைய"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "infinitive",
+  "person_detail": "negative",
+  "forms": [
+   "வையாமல் இருக்க"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "potential",
+  "person_detail": "plain",
+  "forms": [
+   "வையலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "potential",
+  "person_detail": "negative",
+  "forms": [
+   "வையாமல் இருக்கலாம்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "cohortative",
+  "person_detail": "plain",
+  "forms": [
+   "வையட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "cohortative",
+  "person_detail": "negative",
+  "forms": [
+   "வையாமல் இருக்கட்டும்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "conditional",
+  "person_detail": "plain",
+  "forms": [
+   "வைதால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "conditional",
+  "person_detail": "negative",
+  "forms": [
+   "வையாவிட்டால்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "adverbial_participle",
+  "person_detail": "plain",
+  "forms": [
+   "வைது"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "adverbial_participle",
+  "person_detail": "negative",
+  "forms": [
+   "வையாமல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "gerund",
+  "person_detail": "plain",
+  "forms": [
+   "வைதல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "gerund",
+  "person_detail": "plain_2",
+  "forms": [
+   "வையல்"
+  ],
+  "rule": "second-etymology"
+ },
+ {
+  "lemma": "வை",
+  "tense": "gerund",
+  "person_detail": "negative",
+  "forms": [
+   "வையாமை"
+  ],
+  "rule": "second-etymology"
+ }
+]

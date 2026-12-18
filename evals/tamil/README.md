@@ -1,0 +1,116 @@
+# Tamil written-forms answer key
+
+`written-forms-v1.json` is the answer key for Tamil verb forms: 79 verbs, 7504 cells, written (standard) register only, read from the conjugation tables English Wiktionary prints. No cell comes from model knowledge. Spoken forms are out of scope (same scope as Kannada, accepted 2026-12-18). One set of verbs serves both the rules self-check and the final eval; there is no separate small table set. Source, method and rebuild steps are in `source-README.md`.
+
+## Files
+
+| File | What |
+|---|---|
+| `written-forms-v1.json` | the key; same fields as `evals/kannada/written-forms-v1.json`, plus `source.revision_id` and `source.template` |
+| `verbs.json` | the 79 verbs: gloss, template class as the page gives it, revision id, tables on the page and tables used |
+| `dropped.json` | every cell removed, with its rule |
+| `drop-rules.json` | the rule names and their definitions |
+| `unreadable.json` | pages whose table could not be read (empty: all 79 pages have a readable table) |
+| `examples-v1.json` | the 5 example verbs for the rules prompt |
+| `sample-v1.json` | 150 cell keys for the final eval, none from the example verbs |
+| `check-key.ts` | offline structural check |
+| `build-sample.ts` | writes `sample-v1.json` with `sampleSpread` from `evals/kannada/run-verb-eval.ts` |
+| `scripts/` | fetch, parse, build and live re-check (Python 3, standard library only) |
+| `verbs.txt` | the verb list the build reads |
+
+## Cell shape
+
+`lemma`, `gloss` (the first definition on the page), `tense`, `person`, `person_detail` (same value), `register` (`written`), `native` (list of accepted forms, NFC), `roman` (Wiktionary's transliteration, parallel to `native`), `source` (name, page URL, `revision_id`, `template` = the verb's `ta-conj` call as `name|class`, row and column), `confidence` (`read`, `inferred`, `conflict`), `note`. Key format for samples: `lemma|tense|person_detail|register`.
+
+Confidence: 7494 `read`, 10 `conflict`, 0 `inferred`. The 10 conflict cells are future-tense cells of உண், whose page has two tables under one section (class 5 and class 1) that print different future forms; both forms are in `native`.
+
+## Tenses, moods and persons the tables carry
+
+Finite forms (10 persons each): `present`, `past`, `future`, `imperative` (2sg and 2pl_polite only), `negative` (the past/present negative, one form for every person), `future_negative`, `prohibitive` (2sg and 2pl_polite only). Persons: `1sg`, `2sg`, `3sg_masc`, `3sg_fem`, `3sg_honorific`, `3sg_neuter`, `1pl`, `2pl_polite` (the table labels it "2p pl. (polite sg.)"), `3pl_epicene`, `3pl_neuter`.
+
+Non-finite forms: `nonfinite_present`, `nonfinite_past`, `nonfinite_future`, `nonfinite_negative`, each with `adjectival_participle` and six `verbal_noun_*` rows. Other rows: `infinitive`, `potential`, `cohortative`, `conditional`, `adverbial_participle` (each `plain` and `negative`) and `gerund` (`plain`, `plain_2`, `negative`).
+
+## Verbs and classes
+
+Pool: Category:Tamil verbs has 1522 pages; 1438 call a `ta-conj` template, 84 do not and have no table. First-template classes in the pool: 3 (573), 6 (358), 2 (243), 1 (80), 4 (77), 7 (40), 5 (28), plus a few pages with the manual `ta-conj` and one `ta-conj-table-2`. The 79 verbs were chosen by hand for everyday meaning, spread over all seven classes; Wiktionary gives no frequency. All 20 verbs named in the spec have a table and are in the set. Class is the first argument of the page's `ta-conj-auto` call (`பெறு` uses the manual `ta-conj` call, class 4).
+
+| Class | Verbs |
+|---|---|
+| 1 (9) | செய் அழு கொள் கொல் வெல் செல் பயில் முயல் பெய் |
+| 2 (14) | வா உட்கார் தா அறி அமர் எறி சேர் புரி முடி விழு தெரி வாழ் ஓய் நுழை |
+| 3 (18) | போ சொல் எழுது தூங்கு வாங்கு ஓடு ஆகு ஆடு பாடு அனுப்பு கட்டு தேடு நம்பு பேசு நீந்து திரும்பு தள்ளு தங்கு |
+| 4 (10) | சாப்பிடு இடு கெடு சுடு தொடு படு போடு விடு பெறு நடு |
+| 5 (6) | கேள் நில் தின் காண் பூண் கல் |
+| 5 and 1 (1) | உண் (two tables under one section, merged) |
+| 6 (14) | கொடு எடு பார் படி சிரி குடி வை அழை இழு சமை நினை பிடி குளி குதி |
+| 7 (7) | இரு நட திற பற மற கிட கட |
+
+11 pages print a second conjugation table (`அமர்` `சேர்` `முடி` `தெரி` `நுழை` `கெடு` `படு` `விடு` `படி` `வை` under a second etymology or verb section, and `உண்` under the same section). The first section's table is the key's paradigm; the second is dropped by rule `second-etymology`, so one lemma has one paradigm. For `உண்` the two tables are merged.
+
+## Cells per tense
+
+| Tense | Cells |
+|---|---|
+| present | 789 |
+| past | 790 |
+| future | 790 |
+| negative | 790 |
+| future_negative | 790 |
+| imperative | 158 |
+| prohibitive | 158 |
+| nonfinite_present | 553 |
+| nonfinite_past | 553 |
+| nonfinite_future | 553 |
+| nonfinite_negative | 553 |
+| infinitive | 158 |
+| potential | 158 |
+| cohortative | 158 |
+| conditional | 158 |
+| adverbial_participle | 158 |
+| gerund | 237 |
+
+## Drop rules
+
+All mechanical, on the printed forms, applied in `scripts/build.py`. A cell with several printed forms and one bad form keeps the good forms (`other_forms_kept` in `dropped.json`). Every dropped cell is in `dropped.json` with its rule (951 cells).
+
+| Rule | Test | Cells dropped |
+|---|---|---|
+| `unrendered-or-non-tamil` | form is empty or has a character outside the Tamil block and space | 0 |
+| `doubled-vowel-sign` | two dependent vowel signs, or a virama then a vowel sign, in a row after NFC | 0 |
+| `person-ending` | present, past, future or future negative form lacks its person's ending | 0 |
+| `stem-mismatch` | stem (form minus person ending) differs from the stem most persons of that verb and tense share; present 3sg_neuter and 3pl_neuter are checked against it too | 1 |
+| `wrong-headword` | finite form does not start with the lemma's first letter | 0 |
+| `equals-other-tense` | one person has the same form in two of present, past, future, future_negative | 0 |
+| `verbal-noun-shape` | verbal noun is not the same tense's adjectival participle plus the suffix | 0 |
+| `second-etymology` | table under a second etymology or verb section of the page | 950 |
+
+The Kannada tables needed many drops (unrendered placeholders, doubled vowel signs, rows in another row's shape, tables on the wrong stem). The Tamil tables are generated from a few stems per verb and none of those faults showed up in the 79 pages: the checks above found one cell. The one drop is `ஆகு` present 3pl_neuter `ஆகுகின்றன`, whose stem (`ஆகு`) differs from the stem every other present form of the verb uses (`ஆ`).
+
+Not dropped although they look odd: past forms of class 3 verbs use `-இன-` for persons and `-இய` for the 3sg neuter (`எழுதினேன்`, `எழுதியது`), and 3pl neuter past is `-இன` (`எழுதின`). They are printed that way on every class 3 page.
+
+## Example verbs and the sample
+
+Example verbs for the rules prompt (`examples-v1.json`): செய் (class 1), வா (2), போ (3), சாப்பிடு (4), கொடு (6). One verb from each of classes 1, 2, 3, 4 and 6; classes 5 and 7 have no example, and the rules text has to carry them.
+
+`sample-v1.json`: 150 cells from the other 74 verbs, seed 1, round robin over the 17 tenses above, at most 3 cells per verb, `sampleSpread` from `evals/kannada/run-verb-eval.ts` on the key without the example verbs. The round robin covers non-finite and other rows as well as finite tenses, so about 9 cells per tense; restrict the tenses in `build-sample.ts` if the tutor prompt only covers finite forms.
+
+## What the tables lack
+
+- No separate 1pl exclusive and inclusive forms (`நாம்` and `நாங்கள்` share one cell).
+- No separate 2sg honorific: `2pl_polite` is the polite singular and the plural.
+- Imperative and prohibitive only for 2sg and 2pl_polite; no 3rd-person imperative, no polite singular imperative other than the plural form.
+- No perfect, continuous or other compound tenses; no spoken forms.
+- Negative is a single form for every person; the person-marked negatives are in `future_negative`.
+
+## Rebuild
+
+```
+python3 evals/tamil/scripts/list_pool.py     # category members, classes, revision ids (cached)
+python3 evals/tamil/scripts/fetch_pages.py   # parse output for each verb in verbs.txt (cached)
+python3 evals/tamil/scripts/build.py         # key, verbs.json, dropped.json, unreadable.json, drop-rules.json
+npx tsx evals/tamil/build-sample.ts          # sample-v1.json
+npx tsx evals/tamil/check-key.ts             # structural check, offline
+python3 evals/tamil/scripts/verify_live.py 15 1   # re-fetch 15 random kept cells live and compare
+```
+
+The cache is `evals/tamil/.cache/` (gitignored). A rerun with the cache present makes no requests; delete it to refetch. Requests wait 1.05 s between calls and back off on 429 or 503.

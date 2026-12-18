@@ -1,0 +1,793 @@
+[
+ {
+  "lemma": "செய்",
+  "gloss": "to do, perform, create, make, accomplish",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 96275055,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அழு",
+  "gloss": "to cry, weep",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95723490,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கொள்",
+  "gloss": "(transitive) to seize, grasp",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95726667,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கொல்",
+  "gloss": "to kill, slay, murder",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95724469,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வெல்",
+  "gloss": "to win, be victorious",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95727449,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "செல்",
+  "gloss": "(intransitive) to go",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95726685,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பயில்",
+  "gloss": "to practise",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95727134,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "முயல்",
+  "gloss": "to try, make an effort",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95723409,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பெய்",
+  "gloss": "to fall (as rain, snow, hail etc.)",
+  "class": [
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 88645577,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வா",
+  "gloss": "to come, arrive",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95723382,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "உட்கார்",
+  "gloss": "to sit, sit down; squat; (of birds) perch",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95726621,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தா",
+  "gloss": "to give",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 86111473,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அறி",
+  "gloss": "to know, understand, recognize, perceive by the senses, comprehend",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95725193,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அமர்",
+  "gloss": "to wish, desire",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95726753,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "எறி",
+  "gloss": "to throw, to fling, to cast",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95731733,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சேர்",
+  "gloss": "(intransitive) to become united, incorporated; to join together",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95724863,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "புரி",
+  "gloss": "(intransitive) to be understood",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 93459457,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "முடி",
+  "gloss": "(intransitive) to end, to conclude, to be complete, as in sense",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95723459,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "விழு",
+  "gloss": "to fall",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 96277201,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தெரி",
+  "gloss": "(intransitive) to be seen, perceived, ascertained by the senses or mind; to be apparent; to be known",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95725294,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வாழ்",
+  "gloss": "to live, sustain life",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95725947,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "ஓய்",
+  "gloss": "to cease, come to an end, stop, subside",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95726519,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நுழை",
+  "gloss": "(intransitive) to enter",
+  "class": [
+   "ta-conj-auto|2"
+  ],
+  "revision_id": 95728226,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "போ",
+  "gloss": "to go, go away, proceed, depart",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 96315832,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சொல்",
+  "gloss": "to say, speak, tell, utter, mention, express",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 96337450,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "எழுது",
+  "gloss": "to write",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95724101,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தூங்கு",
+  "gloss": "to sleep, slumber",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726617,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வாங்கு",
+  "gloss": "(transitive) to buy, purchase",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726634,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "ஓடு",
+  "gloss": "to run, flee, fasten",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95722957,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "ஆகு",
+  "gloss": "alternative form of ஆ (ā, “to be, to become”).",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726709,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "ஆடு",
+  "gloss": "to move, stir, wave, swing, shake, vibrate; to shiver, tremble",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 96315776,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பாடு",
+  "gloss": "to sing, chant",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 96276014,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அனுப்பு",
+  "gloss": "to send",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 66387082,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கட்டு",
+  "gloss": "to harden, consolidate, form (as concretions); to congeal, coagulate",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95724073,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தேடு",
+  "gloss": "to search, seek, look for, enquire after",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726752,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நம்பு",
+  "gloss": "to trust, believe",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 84848628,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பேசு",
+  "gloss": "to speak, talk",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95723751,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நீந்து",
+  "gloss": "(intransitive) to swim in water",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95724598,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "திரும்பு",
+  "gloss": "to turn, turn back, return",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 96275354,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தள்ளு",
+  "gloss": "to move out of the way",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726220,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தங்கு",
+  "gloss": "to stay in (i.e. a hotel)",
+  "class": [
+   "ta-conj-auto|3"
+  ],
+  "revision_id": 95726902,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சாப்பிடு",
+  "gloss": "to eat, take food",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95726618,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "இடு",
+  "gloss": "to lay, place",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95731698,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கெடு",
+  "gloss": "to be ruined, spoiled, damaged, tarnished, decayed, rotten, marred, blighted, worn out",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95726911,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சுடு",
+  "gloss": "(intransitive) to be hot, burn",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95726126,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "தொடு",
+  "gloss": "(transitive) to touch",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95724120,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "படு",
+  "gloss": "to strike, land on, fall on, touch, come into contact with",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 96392764,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "போடு",
+  "gloss": "to put, apply, lay",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 96315838,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "விடு",
+  "gloss": "(transitive) to let go",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95724395,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பெறு",
+  "gloss": "(transitive) to receive, get, gain, obtain, secure",
+  "class": [
+   "ta-conj|4"
+  ],
+  "revision_id": 95727223,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நடு",
+  "gloss": "to plant",
+  "class": [
+   "ta-conj-auto|4"
+  ],
+  "revision_id": 95722971,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கேள்",
+  "gloss": "(transitive) to listen to, hear",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 95724582,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நில்",
+  "gloss": "to stand",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 95731690,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "உண்",
+  "gloss": "to eat",
+  "class": [
+   "ta-conj-auto|5",
+   "ta-conj-auto|1"
+  ],
+  "revision_id": 95723528,
+  "tables_on_page": 2,
+  "tables_used": 2
+ },
+ {
+  "lemma": "தின்",
+  "gloss": "to eat, consume, feed",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 95726887,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "காண்",
+  "gloss": "(transitive) to see, look, perceive, view, descry",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 95726982,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பூண்",
+  "gloss": "to wear, put on",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 89027819,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கல்",
+  "gloss": "to learn, study",
+  "class": [
+   "ta-conj-auto|5"
+  ],
+  "revision_id": 95723271,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கொடு",
+  "gloss": "to give, grant, supply",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95726155,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "எடு",
+  "gloss": "to take, pick up, carry",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 88599778,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பார்",
+  "gloss": "to see, look at, view, notice, observe, watch",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95723074,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "படி",
+  "gloss": "to read, recite, chant",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 96315811,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சிரி",
+  "gloss": "to laugh, smile",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95726620,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "குடி",
+  "gloss": "to drink",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 96337684,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "வை",
+  "gloss": "(transitive) to put, place, lay, set, keep, deposit",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95726712,
+  "tables_on_page": 2,
+  "tables_used": 1
+ },
+ {
+  "lemma": "அழை",
+  "gloss": "to invite, summon",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95726917,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "இழு",
+  "gloss": "to drag, pull",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 89207472,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "சமை",
+  "gloss": "to cook",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 87544405,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நினை",
+  "gloss": "to think",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95724600,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பிடி",
+  "gloss": "(transitive) to catch, grasp, seize, clutch",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95725202,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "குளி",
+  "gloss": "(intransitive) to bathe, shower",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95725177,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "குதி",
+  "gloss": "to jump, leap, spring, bound, skip",
+  "class": [
+   "ta-conj-auto|6"
+  ],
+  "revision_id": 95726630,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "இரு",
+  "gloss": "to be, exist, be present",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 95730725,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "நட",
+  "gloss": "to walk, go, pass, proceed",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 95742142,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "திற",
+  "gloss": "to open",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 87403222,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "பற",
+  "gloss": "to fly",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 95726905,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "மற",
+  "gloss": "(transitive) to forget",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 89158625,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கிட",
+  "gloss": "(intransitive) to lie, lie down, as in sleep, in inactivity",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 95731713,
+  "tables_on_page": 1,
+  "tables_used": 1
+ },
+ {
+  "lemma": "கட",
+  "gloss": "(transitive) to cross, to pass",
+  "class": [
+   "ta-conj-auto|7"
+  ],
+  "revision_id": 90404837,
+  "tables_on_page": 1,
+  "tables_used": 1
+ }
+]
