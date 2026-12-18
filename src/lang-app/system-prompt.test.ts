@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getSystemPrompt } from './system-prompt'
 import { renderKannadaVerbTable } from './reference/kannada-verbs'
-import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES, verbReferenceFor } from './reference/kannada-rules'
+import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES } from './reference/kannada-rules'
+import { verbReferenceFor } from './reference/verb-reference'
 
 describe('getSystemPrompt reference table', () => {
   it('is unchanged when no table is passed', () => {
@@ -26,8 +27,8 @@ describe('getSystemPrompt reference table', () => {
   })
 
   it('gives other languages no table, so their prompt is unchanged', () => {
-    expect(verbReferenceFor('tamil')).toBeUndefined()
-    expect(getSystemPrompt('tamil', 'Tamil', null, verbReferenceFor('tamil'))).toBe(getSystemPrompt('tamil', 'Tamil', null))
+    expect(verbReferenceFor('hindi')).toBeUndefined()
+    expect(getSystemPrompt('hindi', 'Hindi', null, verbReferenceFor('hindi'))).toBe(getSystemPrompt('hindi', 'Hindi', null))
   })
 
   it('gives Kannada the rules and example verbs, not the per-verb table', () => {

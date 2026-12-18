@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createWithItems, word } from './fixtures'
 import { getPracticePrompt, practicePromptFromParams, PRACTICE_START_TRIGGER } from './prompt'
-import { verbReferenceFor } from '../reference/kannada-rules'
+import { verbReferenceFor } from '../reference/verb-reference'
 import { loadPracticeAreasBlock, PRACTICE_AREAS_TRIGGER } from './areas'
 import { createMemoryPracticeStore } from './store'
 import { getSystemPrompt } from '../system-prompt'

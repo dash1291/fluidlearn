@@ -1,14 +1,5 @@
 import verbForms from '../../../evals/kannada/verb-forms-v0.json'
-
-export interface VerbForm {
-  lemma: string
-  gloss: string
-  tense: string
-  person: string
-  person_detail: string
-  register: 'spoken' | 'written'
-  native: string[]
-}
+import type { VerbForm } from './verb-form'
 
 export const KANNADA_VERB_FORMS = verbForms as unknown as VerbForm[]
 

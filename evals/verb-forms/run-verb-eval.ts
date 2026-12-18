@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { parseArgs, promisify } from 'node:util'
 import { getSystemPrompt } from '../../src/lang-app/system-prompt'
-import { KANNADA_LEMMAS, renderKannadaVerbTable, type VerbForm } from '../../src/lang-app/reference/kannada-verbs'
-import { KANNADA_WRITTEN_RULES_AND_EXAMPLES } from '../../src/lang-app/reference/kannada-rules'
+import { KANNADA_LEMMAS, renderKannadaVerbTable } from '../../src/lang-app/reference/kannada-verbs'
+import type { VerbForm } from '../../src/lang-app/reference/verb-form'
+import { verbReferenceFor } from '../../src/lang-app/reference/verb-reference'
+import { LANGUAGES, type LanguageSettings } from './languages'
 import { scoreAnswer } from './score'
 
 const execFileAsync = promisify(execFile)
@@ -51,7 +53,7 @@ type Ask = (
 
 const ZERO_USAGE: Usage = { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
 
-export function buildUserPrompt(cell: VerbForm): string {
+export function buildUserPrompt(cell: VerbForm, language: LanguageSettings): string {
   const register = cell.register === 'spoken' ? 'spoken (colloquial)' : 'written (literary)'
   return [
     `Verb: ${cell.lemma} (${cell.gloss})`,
@@ -59,7 +61,7 @@ export function buildUserPrompt(cell: VerbForm): string {
     `Person: ${cell.person_detail}`,
     `Register: ${register}`,
     '',
-    'Give this one verb form. Answer in Kannada script only.',
+    `Give this one verb form. Answer in ${language.name} script only.`,
   ].join('\n')
 }
 
@@ -77,17 +79,16 @@ export function costOf(usage: Usage): number {
   )
 }
 
-function stubAsk(mode: 'correct' | 'wrong'): Ask {
-  return async (_system, _user, cell) => ({ answer: mode === 'correct' ? cell.native[0] : 'ಅಅಅ', usage: ZERO_USAGE })
+function stubAsk(mode: 'correct' | 'wrong', language: LanguageSettings): Ask {
+  return async (_system, _user, cell) => ({ answer: mode === 'correct' ? cell.native[0] : language.wrongAnswer, usage: ZERO_USAGE })
 }
 
-const FORM_SCHEMA_OBJECT = {
+const formSchema = (language: LanguageSettings) => ({
   type: 'object',
-  properties: { form: { type: 'string', description: 'The verb form in Kannada script only' } },
+  properties: { form: { type: 'string', description: `The verb form in ${language.name} script only` } },
   required: ['form'],
   additionalProperties: false,
-}
-const FORM_SCHEMA = JSON.stringify(FORM_SCHEMA_OBJECT)
+})
 
 interface OpenRouterResponse {
   choices?: { message?: { content?: string } }[]
@@ -101,7 +102,7 @@ interface OpenRouterResponse {
   }
 }
 
-function openRouterAsk(model: string): Ask {
+function openRouterAsk(model: string, language: LanguageSettings): Ask {
   const key = process.env.OPENROUTER_API_KEY
   if (!key) throw new Error('OPENROUTER_API_KEY is not set')
   return async (system, user) => {
@@ -111,7 +112,7 @@ function openRouterAsk(model: string): Ask {
         { role: 'system', content: system },
         { role: 'user', content: user },
       ],
-      response_format: { type: 'json_schema', json_schema: { name: 'form', strict: true, schema: FORM_SCHEMA_OBJECT } },
+      response_format: { type: 'json_schema', json_schema: { name: 'form', strict: true, schema: formSchema(language) } },
       usage: { include: true },
     })
     let text = ''
@@ -156,7 +157,7 @@ function openRouterAsk(model: string): Ask {
 }
 
 // Runs on the Claude Code CLI login (subscription). The API key and OAuth token are removed from the child environment.
-function claudeCliAsk(model: string): Ask {
+function claudeCliAsk(model: string, language: LanguageSettings): Ask {
   const env = { ...process.env }
   delete env.ANTHROPIC_API_KEY
   delete env.ANTHROPIC_OAUTH_TOKEN
@@ -175,7 +176,7 @@ function claudeCliAsk(model: string): Ask {
         '--system-prompt',
         system,
         '--json-schema',
-        FORM_SCHEMA,
+        JSON.stringify(formSchema(language)),
         '--output-format',
         'json',
         user,
@@ -207,12 +208,12 @@ function mulberry32(seed: number): () => number {
   }
 }
 
-export function sampleCells(cells: VerbForm[], split: SplitFile, n: number, seed: number): VerbForm[] {
+export function sampleCells(cells: VerbForm[], split: SplitFile, n: number, seed: number, registers: string[]): VerbForm[] {
   const rand = mulberry32(seed)
-  const perStratum = Math.floor(n / 4)
+  const perStratum = Math.floor(n / (2 * registers.length))
   const out: VerbForm[] = []
   for (const part of ['table', 'heldout'] as const) {
-    for (const register of ['spoken', 'written']) {
+    for (const register of registers) {
       const pool = cells.filter(c => c.register === register && split[part].includes(c.lemma))
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(rand() * (i + 1))
@@ -269,14 +270,28 @@ export function formatReport(rows: Row[]): string {
   }
   for (const split of ['table', 'heldout'] as const) {
     line(split, rows.filter(r => r.split === split))
-    for (const register of ['spoken', 'written']) {
+    for (const register of (['spoken', 'written'] as const).filter(g => rows.some(r => r.register === g))) {
       line(`  ${split} / ${register}`, rows.filter(r => r.split === split && r.register === register))
     }
   }
   return lines.join('\n')
 }
 
+function referenceFor(language: string, variant: Variant, split?: SplitFile): string | undefined {
+  if (variant === 'rules') {
+    const reference = verbReferenceFor(language)
+    if (!reference) throw new Error(`${language} has no verb-form reference`)
+    return reference
+  }
+  if (variant === 'table') {
+    if (language !== 'kannada') throw new Error(`the table variant is only built for kannada`)
+    return renderKannadaVerbTable(split ? split.table : KANNADA_LEMMAS)
+  }
+  return undefined
+}
+
 export async function runEval(opts: {
+  language: string
   variant: Variant
   concurrency: number
   maxCost: number
@@ -286,10 +301,9 @@ export async function runEval(opts: {
   ask: Ask
   logPath?: string
 }): Promise<{ rows: Row[]; cost: number; stopped: boolean }> {
-  const tableLemmas = opts.split ? opts.split.table : KANNADA_LEMMAS
-  const referenceText =
-    opts.variant === 'table' ? renderKannadaVerbTable(tableLemmas) : opts.variant === 'rules' ? KANNADA_WRITTEN_RULES_AND_EXAMPLES : undefined
-  const system = getSystemPrompt('kannada', 'Kannada', null, referenceText)
+  const language = LANGUAGES[opts.language]
+  const referenceText = referenceFor(opts.language, opts.variant, opts.split)
+  const system = getSystemPrompt(opts.language, language.name, null, referenceText)
   const splitOf = (lemma: string): Split => (!opts.split ? 'all' : opts.split.table.includes(lemma) ? 'table' : 'heldout')
   const cells = opts.cells
   const otherForms = (cell: VerbForm): string[] =>
@@ -314,8 +328,8 @@ export async function runEval(opts: {
     }
     let row: Row
     try {
-      const { answer, usage, cost: reported, meta } = await opts.ask(system, buildUserPrompt(cell), cell)
-      row = { ...base, answer, correct: scoreAnswer(answer, cell.native, otherForms(cell)), usage, cost: reported ?? costOf(usage), meta }
+      const { answer, usage, cost: reported, meta } = await opts.ask(system, buildUserPrompt(cell, language), cell)
+      row = { ...base, answer, correct: scoreAnswer(answer, cell.native, otherForms(cell), language.canonical), usage, cost: reported ?? costOf(usage), meta }
     } catch (e) {
       row = { ...base, answer: '', correct: false, usage: ZERO_USAGE, cost: 0, error: String(e) }
     }
@@ -340,7 +354,7 @@ export async function runEval(opts: {
   return { rows, cost, stopped }
 }
 
-export function rescoreReport(logPath: string, cells: VerbForm[], split?: SplitFile): string {
+export function rescoreReport(logPath: string, cells: VerbForm[], language: LanguageSettings, split?: SplitFile): string {
   const key = (c: { lemma: string; tense: string; person_detail: string; register: string }) =>
     `${c.lemma}|${c.tense}|${c.person_detail}|${c.register}`
   const old = readFileSync(logPath, 'utf8').trim().split('\n').map(l => JSON.parse(l) as Row)
@@ -350,7 +364,7 @@ export function rescoreReport(logPath: string, cells: VerbForm[], split?: SplitF
     const others = cells
       .filter(c => c.lemma === cell.lemma && c.tense === cell.tense && c.register === cell.register && c !== cell)
       .flatMap(c => c.native)
-    return { ...r, accepted: cell.native, split: (!split ? 'all' : split.table.includes(r.lemma) ? 'table' : 'heldout') as Split, correct: scoreAnswer(r.answer, cell.native, others) }
+    return { ...r, accepted: cell.native, split: (!split ? 'all' : split.table.includes(r.lemma) ? 'table' : 'heldout') as Split, correct: scoreAnswer(r.answer, cell.native, others, language.canonical) }
   })
   const changed = rows.filter((r, i) => r.correct !== inKey[i].correct)
   return [
@@ -365,6 +379,7 @@ export function rescoreReport(logPath: string, cells: VerbForm[], split?: SplitF
 async function main() {
   const { values } = parseArgs({
     options: {
+      language: { type: 'string', default: 'kannada' },
       model: { type: 'string', default: 'claude-sonnet-5' },
       variant: { type: 'string', default: 'table' },
       concurrency: { type: 'string', default: '4' },
@@ -380,21 +395,26 @@ async function main() {
   const variant = values.variant as Variant
   if (!['baseline', 'none', 'table', 'rules'].includes(variant)) throw new Error('--variant must be none, baseline, table or rules')
   const model = values.model as string
-  const cells = JSON.parse(readFileSync(join(HERE, values.data ?? 'verb-forms-v0.json'), 'utf8')) as VerbForm[]
-  const split = values.data ? undefined : (JSON.parse(readFileSync(join(HERE, 'split.json'), 'utf8')) as SplitFile)
+  const languageCode = values.language as string
+  const language = LANGUAGES[languageCode]
+  if (!language) throw new Error(`--language must be one of ${Object.keys(LANGUAGES).join(', ')}`)
+  const dir = join(HERE, language.dir)
+  const cells = JSON.parse(readFileSync(join(dir, values.data ?? language.dataFile), 'utf8')) as VerbForm[]
+  const split =
+    values.data || !language.splitFile ? undefined : (JSON.parse(readFileSync(join(dir, language.splitFile), 'utf8')) as SplitFile)
 
   if (values.rescore) {
-    console.log(rescoreReport(values.rescore, cells, split))
+    console.log(rescoreReport(values.rescore, cells, language, split))
     return
   }
 
   let ask: Ask
-  if (model === 'stub:correct') ask = stubAsk('correct')
-  else if (model === 'stub:wrong') ask = stubAsk('wrong')
-  else if (model.startsWith('openrouter:')) ask = openRouterAsk(model.slice('openrouter:'.length))
+  if (model === 'stub:correct') ask = stubAsk('correct', language)
+  else if (model === 'stub:wrong') ask = stubAsk('wrong', language)
+  else if (model.startsWith('openrouter:')) ask = openRouterAsk(model.slice('openrouter:'.length), language)
   else {
     if (!model.startsWith('claude-')) throw new Error(`no provider for model ${model}`)
-    ask = claudeCliAsk(model)
+    ask = claudeCliAsk(model, language)
   }
 
   // --sample-file lists cells by lemma|tense|person_detail|register; --spread-sample N writes one first when the file is absent.
@@ -402,7 +422,7 @@ async function main() {
     `${c.lemma}|${c.tense}|${c.person_detail}|${c.register}`
   const pickCells = (): VerbForm[] => {
     if (values['sample-file']) {
-      const path = join(HERE, values['sample-file'])
+      const path = join(dir, values['sample-file'])
       if (!existsSync(path)) {
         const picked = sampleSpread(cells, Number(values['spread-sample']), Number(values.seed))
         writeFileSync(path, JSON.stringify(picked.map(cellKey), null, 1) + '\n')
@@ -410,14 +430,15 @@ async function main() {
       const keys = JSON.parse(readFileSync(path, 'utf8')) as string[]
       return keys.map(k => cells.find(c => cellKey(c) === k) ?? (() => { throw new Error(`sample cell not in data: ${k}`) })())
     }
-    return values.sample && split ? sampleCells(cells, split, Number(values.sample), Number(values.seed)) : cells
+    return values.sample && split ? sampleCells(cells, split, Number(values.sample), Number(values.seed), language.registers) : cells
   }
 
-  mkdirSync(join(HERE, 'runs'), { recursive: true })
+  mkdirSync(join(dir, 'runs'), { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  const logPath = join(HERE, 'runs', `${stamp}-${model.replace(/[:/]/g, '-')}-${variant}.jsonl`)
+  const logPath = join(dir, 'runs', `${stamp}-${model.replace(/[:/]/g, '-')}-${variant}.jsonl`)
   writeFileSync(logPath, '')
   const { rows, cost, stopped } = await runEval({
+    language: languageCode,
     variant,
     concurrency: Number(values.concurrency),
     maxCost: Number(values['max-cost']),
@@ -427,7 +448,7 @@ async function main() {
     ask,
     logPath,
   })
-  console.log(`model ${model}, variant ${variant}`)
+  console.log(`language ${languageCode}, model ${model}, variant ${variant}`)
   console.log(formatReport(rows))
   console.log(`errors: ${rows.filter(r => r.error).length}`)
   console.log(`cost from recorded usage: $${cost.toFixed(4)}${stopped ? ' (stopped at the cost limit)' : ''}`)

@@ -1,5 +1,5 @@
 import { languageNotes } from '../system-prompt'
-import { verbReferenceFor } from '../reference/kannada-rules'
+import { verbReferenceFor } from '../reference/verb-reference'
 import { itemLabel } from './summary'
 import type { PracticeItem } from './types'
 
