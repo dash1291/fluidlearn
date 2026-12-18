@@ -71,6 +71,16 @@ describe('practice prompt', () => {
   it('includes the Kannada verb reference', () => {
     expect(prompt).toContain('Written Kannada verb forms')
   })
+
+  it('does not mention Kannada in a Tamil practice prompt', () => {
+    const tamil = getPracticePrompt({
+      language: 'tamil',
+      languageName: 'Tamil',
+      referenceTable: verbReferenceFor('tamil'),
+    })
+    expect(tamil).toContain('verb reference')
+    expect(tamil).not.toMatch(/kannada/i)
+  })
 })
 
 describe('practice prompt learner preferences', () => {
