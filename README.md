@@ -65,6 +65,50 @@ create table language_time (
   updated_at timestamp with time zone default now(),
   primary key (user_id, language)
 );
+
+create table practice_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users not null,
+  language text not null,
+  created_at timestamp with time zone not null default now(),
+  finished_at timestamp with time zone,
+  abandoned_at timestamp with time zone,
+  items jsonb not null default '[]',
+  results jsonb not null default '[]',
+  messages jsonb not null default '[]',
+  score integer
+);
+
+-- existing tables only:
+alter table practice_sessions add column abandoned_at timestamptz;
+
+create index practice_sessions_user_language_idx
+  on practice_sessions (user_id, language, created_at desc);
+
+alter table practice_sessions enable row level security;
+
+create policy "Users manage their own practice sessions"
+  on practice_sessions for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create table learn_compactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users not null,
+  language text not null,
+  created_at timestamptz default now(),
+  dropped_key text not null,
+  messages jsonb not null,
+  summary text,
+  extract jsonb,
+  extract_error text,
+  unique (user_id, language, dropped_key)
+);
+create index learn_compactions_user_language_idx on learn_compactions (user_id, language, created_at);
+alter table learn_compactions enable row level security;
+create policy "Users read their own compactions" on learn_compactions for select using (auth.uid() = user_id);
+create policy "Users add their own compactions" on learn_compactions for insert with check (auth.uid() = user_id);
+create policy "Users update their own compaction extracts" on learn_compactions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 
 Enable **Row Level Security** and add policies so users can only read/write their own rows.

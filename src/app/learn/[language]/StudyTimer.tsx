@@ -1,13 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-
-function formatSeconds(total: number): string {
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-}
+import { formatSessionTime, formatStudyTime } from './formatStudyTime'
 
 interface Props {
   initialTotalSeconds: number
@@ -19,7 +13,6 @@ export function StudyTimer({ initialTotalSeconds }: Props) {
 
   useEffect(() => {
     let lastTime = Date.now()
-    let id = 0
 
     const tick = () => {
       if (!document.hidden) {
@@ -31,21 +24,18 @@ export function StudyTimer({ initialTotalSeconds }: Props) {
           lastTime = now
         }
       }
-      id = requestAnimationFrame(tick)
     }
 
-    id = requestAnimationFrame(tick)
+    const id = setInterval(tick, 1000)
 
-    return () => cancelAnimationFrame(id)
+    return () => clearInterval(id)
   }, [])
 
   return (
     <div className="study-timer">
-      <span className="study-timer-session">{formatSeconds(sessionSeconds)}</span>
-      <span className="study-timer-divider">/</span>
-      <span className="study-timer-total" title="Total study time">
-        {formatSeconds(totalSeconds)}
-      </span>
+      <span className="study-timer-session">This session {formatSessionTime(sessionSeconds)}</span>
+      <span className="study-timer-divider">&middot;</span>
+      <span className="study-timer-total">Total {formatStudyTime(totalSeconds)}</span>
     </div>
   )
 }

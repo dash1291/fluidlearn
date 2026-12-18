@@ -41,3 +41,20 @@ describe('getSystemPrompt reference table', () => {
     expect(prompt).not.toContain('ಮಾತನಾಡು (')
   })
 })
+
+describe('getSystemPrompt grading', () => {
+  it('has the tutor judge every answer and record it with the verdict tool', () => {
+    const prompt = getSystemPrompt('kannada', 'Kannada', null)
+    expect(prompt).not.toContain('Checked in code')
+    expect(prompt).toContain('record_answer_result')
+  })
+})
+
+describe('getSystemPrompt taught forms', () => {
+  it('limits extra material to taught forms and drops the spoken-endings rule', () => {
+    const prompt = getSystemPrompt('kannada', 'Kannada', null)
+    expect(prompt).not.toContain('spoken endings included')
+    expect(prompt).toContain('uses forms already taught in this conversation or the current unit')
+    expect(prompt).toContain('Do not introduce an alternative-register form')
+  })
+})

@@ -633,11 +633,11 @@ button {
 
 .option-selected { border-color: var(--color-accent); background: #eff6ff; color: var(--color-accent); }
 
-.option-correct { border-color: var(--color-correct); background: var(--color-correct-bg); color: var(--color-correct); }
+.option-correct { border-color: var(--color-correct); background: var(--color-correct-bg); cursor: default; }
 
-.option-wrong { border-color: var(--color-wrong); background: var(--color-wrong-bg); color: var(--color-wrong); }
+.option-wrong { border-color: var(--color-wrong); background: var(--color-wrong-bg); cursor: default; }
 
-.option-disabled { opacity: 0.5; cursor: default; }
+.option-disabled { opacity: 0.7; cursor: default; }
 
 .option-letter {
   width: 22px;
@@ -689,27 +689,25 @@ button {
 .blank-correct {
   color: var(--color-correct);
   font-weight: 600;
+  background: var(--color-correct-bg);
   border-bottom: 2px solid var(--color-correct);
-  padding: 2px 4px;
+  border-radius: 4px;
+  padding: 2px 6px;
 }
 
 .blank-wrong {
   color: var(--color-wrong);
   font-weight: 600;
+  background: var(--color-wrong-bg);
   border-bottom: 2px solid var(--color-wrong);
-  padding: 2px 4px;
+  border-radius: 4px;
+  padding: 2px 6px;
 }
 
 .translation-hint {
   font-size: 13px;
   color: var(--color-text-muted);
   font-style: italic;
-  margin: 0;
-}
-
-.exercise-hint {
-  font-size: 13px;
-  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -1324,4 +1322,65 @@ button {
   .bubble-assistant table {
     font-size: 12px;
   }
+}
+
+/* ---- Practice mode ---- */
+
+.learn-header { gap: 8px; }
+.study-timer { margin-left: auto; color: var(--color-text-muted); font-size: 12px; font-weight: 400; gap: 6px; }
+.study-timer-session { font-variant-numeric: tabular-nums; font-size: 12px; background: none; padding: 0; color: var(--color-text-muted); }
+.study-timer-divider { color: var(--color-text-muted); }
+.study-timer + .user-menu { margin-left: 0; }
+.study-timer, .study-timer span, .user-menu-signout, .learn-title { white-space: nowrap; }
+.learn-header .user-menu-name { display: none; }
+
+.mode-switch { display: inline-flex; border: 1px solid var(--color-accent); border-radius: 8px; overflow: visible; margin-left: 4px; }
+.mode-part { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 14px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--color-accent); background: var(--color-card); white-space: nowrap; }
+.mode-part:first-child { border-radius: 7px 0 0 7px; }
+.mode-part:last-child { border-radius: 0 7px 7px 0; }
+.mode-part.on { background: var(--color-accent); color: #fff; }
+.mode-part:not(.on):hover { background: #eff6ff; }
+
+.progress { display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--color-card); border-bottom: 1px solid var(--color-border); height: 32px; max-width: 680px; margin: 0 auto; width: 100%; }
+.progress-track { flex: 1; height: 4px; background: #eff6ff; border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--color-accent); border-radius: 2px; }
+.progress-action { font: inherit; font-size: 12px; line-height: 1.4; padding: 2px 10px; color: var(--color-text-muted); background: none; border: 1px solid var(--color-border); border-radius: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background 0.12s; }
+.progress-action:hover:not(:disabled) { background: var(--color-surface); }
+.progress-action:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.progress-action:disabled { cursor: default; opacity: 0.6; }
+.progress-text { font-size: 11px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.practice-page, .learn-client { display: flex; flex-direction: column; height: 100%; }
+.practice-page .conversation-container, .learn-client .conversation-container { flex: 1; height: auto; width: 100%; }
+.practice-page .conversation-toolbar { display: none; }
+
+.score-card { gap: 14px; }
+.score-total { font-size: 32px; font-weight: 700; line-height: 1.1; margin: 0; }
+.score-total span { font-size: 15px; font-weight: 400; color: var(--color-text-muted); }
+.score-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.score-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--color-border); font-size: 13px; align-items: start; }
+.score-row:first-child { border-top: none; }
+.score-n { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.score-item { min-width: 0; overflow-wrap: anywhere; }
+.score-item strong { font-weight: 600; }
+.score-sub { grid-column: 2 / 4; color: var(--color-text-muted); }
+.score-sub .score-correction { color: var(--color-text); }
+.score-mark { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; white-space: nowrap; }
+.score-mark.right { background: var(--color-correct-bg); color: var(--color-correct); border: 1px solid var(--color-correct); }
+.score-mark.wrong { background: var(--color-wrong-bg); color: var(--color-wrong); border: 1px solid var(--color-wrong); }
+.history { border-top: 1px solid var(--color-border); padding-top: 12px; }
+.history svg { width: 100%; height: auto; display: block; }
+.areas { border-top: 1px solid var(--color-border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.areas-list { margin: 0; padding-left: 18px; list-style: disc; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.areas-list strong { font-weight: 600; }
+.score-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.score-actions a { text-decoration: none; }
+.btn-secondary { padding: 10px 20px; background: var(--color-card); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; }
+.btn-secondary:hover { background: var(--color-surface); }
+
+@media (max-width: 480px) {
+  .learn-header { flex-wrap: wrap; }
+  .mode-switch { order: 10; flex-basis: 100%; margin-left: 0; }
+  .mode-part { flex: 1; padding: 6px 14px; }
+  .progress { padding: 0 12px; }
 }

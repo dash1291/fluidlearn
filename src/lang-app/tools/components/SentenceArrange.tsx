@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
-import { gradeArrange } from '@/lang-app/grading/grade'
-import type { ArrangeGraded } from '@/lang-app/grading/grade'
+import { useCardVerdict } from './practiceVerdicts'
 
 interface ArrangeInput {
   words: string[]
@@ -12,9 +11,16 @@ interface ArrangeInput {
   translation?: string
 }
 
-type ArrangeResult = { order: string[] } & Partial<ArrangeGraded>
+type ArrangeResult = { order: string[]; toolCallId?: string }
 
-export function SentenceArrange({ input, submitted, result, onSubmit }: ExerciseComponentProps<ArrangeInput, ArrangeResult>) {
+function chipClass(submitted: boolean, isCorrect: boolean | undefined): string {
+  if (submitted && isCorrect === true) return 'word-chip-correct'
+  if (submitted && isCorrect === false) return 'word-chip-wrong'
+  return 'word-chip-placed word-chip-disabled'
+}
+
+export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit }: ExerciseComponentProps<ArrangeInput, ArrangeResult>) {
+  const verdict = useCardVerdict(toolCallId)
   const [available, setAvailable] = useState(() => [...input.words])
   const [arranged, setArranged] = useState<string[]>([])
 
@@ -31,10 +37,11 @@ export function SentenceArrange({ input, submitted, result, onSubmit }: Exercise
   }
 
   const handleSubmit = () => {
-    onSubmit({ order: arranged, ...gradeArrange(input, arranged) })
+    onSubmit({ order: arranged, toolCallId })
   }
 
   const skipped = isSkipped(result)
+  const isCorrect = verdict?.correct
   const displayWords = submitted ? (skipped ? [] : (result?.order ?? arranged)) : arranged
 
   return (
@@ -53,7 +60,7 @@ export function SentenceArrange({ input, submitted, result, onSubmit }: Exercise
         {displayWords.map((word, idx) => (
           <button
             key={`${word}-${idx}`}
-            className="word-chip-placed word-chip-disabled"
+            className={chipClass(submitted, isCorrect)}
             onClick={() => removeWord(word, idx)}
             disabled={submitted}
           >
@@ -61,6 +68,9 @@ export function SentenceArrange({ input, submitted, result, onSubmit }: Exercise
           </button>
         ))}
       </div>
+      {submitted && !skipped && verdict?.correct === false && (
+        <p className="correction-text">Answer: {verdict.correctForm}</p>
+      )}
       {!submitted && (
         <div className="arrange-available">
           {available.map((word, idx) => (

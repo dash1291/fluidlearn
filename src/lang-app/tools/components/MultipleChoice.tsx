@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
-import { gradeChoice } from '@/lang-app/grading/grade'
-import type { ChoiceGraded } from '@/lang-app/grading/grade'
+import { optionClass } from './optionClass'
+import { useCardVerdict } from './practiceVerdicts'
 
 interface MultipleChoiceInput {
   question: string
@@ -13,30 +13,30 @@ interface MultipleChoiceInput {
   explanation?: string
 }
 
-interface MultipleChoiceResult extends Partial<ChoiceGraded> {
+interface MultipleChoiceResult {
   selected_index: number
+  selected?: string
+  toolCallId?: string
 }
 
 export function MultipleChoice({
   input,
   submitted,
+  toolCallId,
   result,
   onSubmit,
 }: ExerciseComponentProps<MultipleChoiceInput, MultipleChoiceResult>) {
+  const verdict = useCardVerdict(toolCallId)
   const [selected, setSelected] = useState<number | null>(result?.selected_index ?? null)
 
   const handleSelect = (idx: number) => {
     if (submitted) return
     setSelected(idx)
-    onSubmit({ selected_index: idx, ...gradeChoice(input, idx) })
+    onSubmit({ selected_index: idx, selected: input.options[idx], toolCallId })
   }
 
-  const getOptionClass = (idx: number) => {
-    if (!submitted) return selected === idx ? 'option-selected' : 'option-default'
-    if (isSkipped(result)) return 'option-default option-disabled'
-    if (idx === selected) return 'option-selected option-disabled'
-    return 'option-default option-disabled'
-  }
+  const getOptionClass = (idx: number) =>
+    optionClass(idx, { submitted, skipped: isSkipped(result), selected, correctIndex: input.correct_index, tutorCorrect: verdict?.correct })
 
   return (
     <div className="exercise-card">

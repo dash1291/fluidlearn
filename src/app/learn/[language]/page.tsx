@@ -1,21 +1,23 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import { getLanguage } from '@/lang-app/config'
 import { createClient } from '@/lib/supabase/server'
 import { LearnClient } from './LearnClient'
-import { StudyTimer } from './StudyTimer'
-import { UserMenu } from '@/app/components/UserMenu'
+import { LearnHeader } from './LearnHeader'
 import { Footer } from '@/app/components/Footer'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
+import { areasToWorkOn } from '@/lang-app/practice/session'
+import { createSupabasePracticeStore, isSessionId } from '@/lang-app/practice/store'
 
 export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ language: string }>
+  searchParams: Promise<{ practiceSession?: string | string[] }>
 }
 
-export default async function LearnPage({ params }: Props) {
+export default async function LearnPage({ params, searchParams }: Props) {
   const { language } = await params
+  const { practiceSession } = await searchParams
   const lang = getLanguage(language)
   if (!lang) notFound()
 
@@ -25,6 +27,7 @@ export default async function LearnPage({ params }: Props) {
   let initialMessages: unknown[] = []
   let initialMemory: LanguageMemoryData | null = null
   let timeResult = null
+  let practiceHandoff: { sessionId: string; areaCount: number } | null = null
 
   if (user) {
     const [convResult, memResult, tResult] = await Promise.all([
@@ -50,26 +53,35 @@ export default async function LearnPage({ params }: Props) {
     initialMessages = convResult.data?.messages ?? []
     initialMemory = memResult.data?.data ?? null
     timeResult = tResult
+
+    const practiceStore = createSupabasePracticeStore(supabase)
+    if (isSessionId(practiceSession)) {
+      try {
+        const session = await practiceStore.getById(user.id, practiceSession)
+        const areaCount = session?.finishedAt != null ? areasToWorkOn(session).length : 0
+        if (areaCount > 0) practiceHandoff = { sessionId: practiceSession, areaCount }
+      } catch {
+        practiceHandoff = null
+      }
+    }
   }
 
   const initialTotalSeconds = timeResult?.data?.total_seconds ?? 0
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-      <div className="learn-header">
-        <Link href="/" className="back-link">Back</Link>
-        <span className="learn-flag">{lang.flag}</span>
-        <h1 className="learn-title">{lang.name}</h1>
-        <StudyTimer initialTotalSeconds={initialTotalSeconds} />
-        <UserMenu />
-      </div>
+      <LearnHeader
+        language={lang}
+        active="learn"
+        initialTotalSeconds={initialTotalSeconds}
+      />
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <LearnClient
           language={lang.code}
           languageName={lang.name}
           initialMessages={initialMessages}
           initialMemory={initialMemory}
-          initialTotalSeconds={initialTotalSeconds}
+          practiceHandoff={practiceHandoff}
           authenticated={!!user}
         />
       </div>
