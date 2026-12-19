@@ -14,7 +14,7 @@ export default async function Loading({ params }: Props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-      <LearnHeader language={lang} active={null} initialTotalSeconds={0} />
+      <LearnHeader language={lang} active={null} initialTotalSeconds={null} />
       <div
         style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         role="status"

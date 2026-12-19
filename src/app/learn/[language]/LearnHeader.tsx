@@ -6,7 +6,7 @@ import { StudyTimer } from './StudyTimer'
 interface Props {
   language: { code: string; name: string; flag: string }
   active: 'learn' | 'practice' | null
-  initialTotalSeconds: number
+  initialTotalSeconds: number | null
 }
 
 export function LearnHeader({ language, active, initialTotalSeconds }: Props) {
@@ -26,7 +26,7 @@ export function LearnHeader({ language, active, initialTotalSeconds }: Props) {
           <UserMenu />
         </div>
       </div>
-      <StudyTimer initialTotalSeconds={initialTotalSeconds} />
+      {initialTotalSeconds !== null && <StudyTimer initialTotalSeconds={initialTotalSeconds} />}
     </div>
   )
 }
