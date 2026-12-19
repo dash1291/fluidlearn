@@ -198,9 +198,13 @@ describe('practice prompt grading', () => {
 describe('practice prompt sentence rules', () => {
   const p = getPracticePrompt({ language: 'kannada', languageName: 'Kannada', })
 
-  it("keeps words of items without a result out of a card's sentence", () => {
-    expect(p).toContain("A card's sentence must not contain a word from any listed item that still has no result, other than the item the card asks about")
+  it("keeps words and forms of items without a result out of a card's sentence and options", () => {
+    expect(p).toContain("A card's sentence and its options must not contain a word or form from any listed item that still has no result, other than the item the card asks about")
     expect(p).toContain('Items that already have a result may appear')
+  })
+
+  it('takes distractors only from items with a result or items outside the session list', () => {
+    expect(p).toContain("Take distractors from the learner's other items that already have a result, or from items not in this session's list; never from a listed item that still has no result.")
   })
 
   it('gives every card a different sentence', () => {
