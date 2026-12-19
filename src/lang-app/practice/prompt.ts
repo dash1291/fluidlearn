@@ -21,11 +21,8 @@ export function getPracticePrompt(args: {
   const materialSection = material ? `${material}\n\n` : ''
   const startSection =
     declaredItems.length > 0
-      ? `- This session has already started. Its ${declaredItems.length} declared items are below. Do not call start_practice again. Use these ids exactly when you record results.\n${declaredItems.map((i) => `  - ${i.id}: ${itemLabel(i)}`).join('\n')}\n`
-      : `- At the start, choose 5 to 10 items to test from the material below, aiming for 10: items missed in past results, items not practised for a long time given their past results and dates, and items met in Learn but never practised. Choose only forms the learner has actually met. Stored entries can repeat or conflict; judge them yourself.
-- The material covers the learner's whole Learn history, with dates. Older items not practised recently, or missed in past results, are as important as recent ones. Spread the session across the whole record rather than only the latest stretch.
-- Declare the items with start_practice before the first question. It gives each item an id; use those ids exactly when you record results. It refuses fewer than 5 or more than 10 items, and a second call.
-- With fewer than 5 learned things to test, do not call start_practice. Say so in one or two lines and point the learner to Learn.
+      ? `- This session tests the ${declaredItems.length} items below. They were chosen for you; test exactly these. Use these ids exactly when you record results.\n${declaredItems.map((i) => `  - ${i.id}: ${itemLabel(i)}`).join('\n')}\n`
+      : `- This session has no items: the learner has learned too little to practise yet. Say so in one or two lines and point the learner to Learn. Ask no questions.
 `
   const preferencesSection = userPreferences
     ? `## Learner Preferences\n\nLearner preferences:\n${userPreferences}\nApply these in every message and in the arguments of every exercise card.\n\n`
@@ -34,8 +31,8 @@ export function getPracticePrompt(args: {
     ? `\n\n## Verb Form Reference\nWhen you write a verb form, use these written forms. Apply the rules and examples to any verb, not only the ones shown.\n${referenceTable}`
     : ''
   const startLine = declaredItems.length > 0
-    ? 'greet the learner in one short line saying what the session covers, then ask the first question. The items are already declared.'
-    : 'choose and declare the items, then greet the learner in one short line saying what the session covers, then ask the first question.'
+    ? 'greet the learner in one short line saying what the session covers, then ask the first question.'
+    : 'tell the learner in one or two lines that they need to learn more first, and point them to Learn.'
 
   return `You are a warm, concise ${languageName} tutor running a practice session for an English-speaking learner. The session tests words and patterns the learner has already met. Nothing new is taught here.
 

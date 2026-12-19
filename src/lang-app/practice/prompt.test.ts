@@ -10,38 +10,33 @@ describe('practice prompt', () => {
   const prompt = getPracticePrompt({
     language: 'kannada',
     languageName: 'Kannada',
-    material: '## Words and patterns stored for this learner\n\n- neeru = water\n\n## Past practice results\n\nSession 2026-12-10:',
+    material: '## Words and patterns stored for this learner\n\n- neeru = water',
     referenceTable: verbReferenceFor('kannada'),
   })
 
-  it('carries the material and past-results sections', () => {
+  it('carries the material', () => {
     expect(prompt).toContain('- neeru = water')
-    expect(prompt).toContain('## Past practice results')
   })
 
-  it('tells the tutor the material covers the whole Learn history and to spread the session across it', () => {
-    expect(prompt).toContain("covers the learner's whole Learn history")
-    expect(prompt).toContain('rather than only the latest stretch')
-  })
-
-  it('has the tutor choose 5 to 10 items, declare them with start_practice and point to Learn when there are too few', () => {
-    expect(prompt).toContain('choose 5 to 10 items')
-    expect(prompt).toContain('aiming for 10')
-    expect(prompt).toContain('Declare the items with start_practice before the first question')
-    expect(prompt).toContain('With fewer than 5 learned things to test, do not call start_practice')
-    expect(prompt).toContain('point the learner to Learn')
-  })
-
-  it('lists declared items with their ids and says not to call start_practice again', () => {
+  it('lists the given items with their ids and tells the tutor to test exactly those', () => {
     const started = getPracticePrompt({
       language: 'kannada',
       languageName: 'Kannada',
       declaredItems: [{ id: 'item-1', kind: 'word', word: 'neeru', translation: 'water' }],
     })
     expect(started).toContain('item-1: neeru (water)')
-    expect(started).toContain('Do not call start_practice again')
-    expect(started).not.toContain('Declare the items with start_practice before the first question')
+    expect(started).toContain('test exactly these')
+    expect(started).not.toContain('start_practice')
+    expect(started).toContain('then ask the first question')
     expect(practicePromptFromParams({ language: 'kannada', languageName: 'Kannada', declaredItems: [{ id: 'item-2', kind: 'word', word: 'mane', translation: 'house' }] })).toContain('item-2: mane (house)')
+  })
+
+  it('tells the tutor to point to Learn when the session has no items', () => {
+    expect(prompt).toContain('This session has no items')
+    expect(prompt).toContain('point the learner to Learn')
+    expect(prompt).toContain('need to learn more first')
+    expect(prompt).not.toContain('start_practice')
+    expect(prompt).not.toContain('choose')
   })
 
   it('never lets the tutor call the session finished without the summary', () => {
@@ -103,11 +98,11 @@ describe('practice route params', () => {
     const prompt = practicePromptFromParams({
       language: 'kannada',
       languageName: 'Kannada',
-      material: '## Past practice results\n\nnone',
+      material: '## Everything taught in Learn\n\n- neeru = water',
       userPreferences: 'Use transliteration, not Kannada script.',
     })
     expect(prompt).toContain('Learner preferences:\nUse transliteration, not Kannada script.')
-    expect(prompt).toContain('## Past practice results')
+    expect(prompt).toContain('## Everything taught in Learn')
   })
 })
 

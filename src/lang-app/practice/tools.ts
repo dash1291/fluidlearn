@@ -4,12 +4,7 @@ import { createLanguageTools } from '../tools/piDefinitions'
 import { recordResult } from './session'
 import type { PracticeStore } from './store'
 import { buildPracticeSummary, itemLabel, PRACTICE_SUMMARY_TOOL } from './summary'
-import type { PracticeItem } from './types'
 import { PRACTICE_RECORD_TOOL } from './verdict'
-
-export const PRACTICE_START_TOOL = 'start_practice'
-export const MIN_DECLARED_ITEMS = 5
-export const MAX_DECLARED_ITEMS = 10
 
 const ABANDONED_TEXT = 'session_abandoned: the learner started over, so this session is closed. Do not call practice tools; the learner is moving to a new session.'
 
@@ -39,103 +34,13 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
       return run
     }
 
-  const start: AgentTool<any> = {
-    name: PRACTICE_START_TOOL,
-    label: 'Start practice',
-    description:
-      'Declare the items this session tests, 5 to 10, aiming for 10. Call once, before the first question. Each item is a word (kind word, with word and meaning) or a pattern (kind pattern, with pattern and meaning). The reply gives the id of each item; use those ids in record_practice_result.',
-    parameters: Type.Object({
-      items: Type.Array(
-        Type.Object({
-          kind: Type.Union([Type.Literal('word'), Type.Literal('pattern')]),
-          word: Type.Optional(Type.String({ description: 'The word, for kind word.' })),
-          pattern: Type.Optional(Type.String({ description: 'The pattern, for kind pattern.' })),
-          meaning: Type.String({ description: 'What it means in English.' }),
-          pronunciation: Type.Optional(Type.String({ description: 'Kind word only.' })),
-          examples: Type.Optional(
-            Type.Array(Type.Object({ native: Type.String(), romanized: Type.String(), english: Type.String() })),
-          ),
-          trap: Type.Optional(Type.String({ description: 'Kind pattern only: the common mistake.' })),
-        }),
-      ),
-    }),
-    execute: serialized(async (_toolCallId, params) => {
-      const p = params as {
-        items: {
-          kind: 'word' | 'pattern'
-          word?: string
-          pattern?: string
-          meaning: string
-          pronunciation?: string
-          examples?: { native: string; romanized: string; english: string }[]
-          trap?: string
-        }[]
-      }
-      const refuse = (reason: string, message = reason) => text(`Refused: ${message}`, { started: false, reason })
-
-      const userId = await deps.getUserId()
-      if (!userId) return refuse('not_signed_in')
-      const store = await deps.store()
-      const session = await store.getById(userId, deps.sessionId)
-      if (!session) return refuse('session_not_found')
-      if (session.finishedAt !== null) return refuse('session_finished')
-      if (session.abandonedAt !== null) return refuse('session_abandoned', ABANDONED_TEXT)
-      if (session.items.length > 0) {
-        const listed = session.items.map((i) => `${i.id}: ${itemLabel(i)}`).join('\n')
-        return text(`Refused: already_started: this session already has its items. Do not call start_practice again. Use these ids:\n${listed}`, {
-          started: false,
-          reason: 'already_started',
-          items: session.items.map((i) => ({ id: i.id, label: itemLabel(i) })),
-        })
-      }
-      if (p.items.length < MIN_DECLARED_ITEMS || p.items.length > MAX_DECLARED_ITEMS) {
-        return refuse(
-          'item_count',
-          `item_count: declare ${MIN_DECLARED_ITEMS} to ${MAX_DECLARED_ITEMS} items, not ${p.items.length}`,
-        )
-      }
-
-      const items: PracticeItem[] = []
-      for (const [index, raw] of p.items.entries()) {
-        const id = `item-${index + 1}`
-        if (raw.kind === 'word') {
-          if (!raw.word) return refuse('invalid_item', `invalid_item: item ${index + 1} is a word with no word`)
-          items.push({
-            id,
-            kind: 'word',
-            word: raw.word,
-            translation: raw.meaning,
-            ...(raw.pronunciation ? { pronunciation: raw.pronunciation } : {}),
-          })
-        } else {
-          if (!raw.pattern) return refuse('invalid_item', `invalid_item: item ${index + 1} is a pattern with no pattern`)
-          items.push({
-            id,
-            kind: 'pattern',
-            pattern: raw.pattern,
-            meaning: raw.meaning,
-            examples: raw.examples ?? [],
-            ...(raw.trap ? { trap: raw.trap } : {}),
-          })
-        }
-      }
-
-      await store.setItems(userId, deps.sessionId, items)
-      const declared = items.map((i) => ({ id: i.id, label: itemLabel(i) }))
-      return text(
-        `Declared ${items.length} items. Use these ids in record_practice_result:\n${declared.map((d) => `${d.id}: ${d.label}`).join('\n')}`,
-        { started: true, size: items.length, items: declared },
-      )
-    }),
-  }
-
   const record: AgentTool<any> = {
     name: PRACTICE_RECORD_TOOL,
     label: 'Record result',
     description:
       'Record the result for one practice item. Call exactly once per item, after judging the learner\'s answer. The reply says whether it was recorded, which items still have no result, and the score when the session is finished.',
     parameters: Type.Object({
-      itemId: Type.String({ description: 'Id of the tested item, as returned by start_practice.' }),
+      itemId: Type.String({ description: 'Id of the tested item, as listed in the system prompt.' }),
       correct: Type.Boolean(),
       answer: Type.String({ description: 'What the learner answered.' }),
       correctForm: Type.String({ description: 'The correct form.' }),
@@ -165,7 +70,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
       if (!session) return refuse('session_not_found')
       if (session.abandonedAt !== null) return refuse('session_abandoned')
       if (session.items.length === 0) {
-        return text('Refused: call start_practice first to declare the items.', { recorded: false, reason: 'not_started' })
+        return text('Refused: this session has no items.', { recorded: false, reason: 'not_started' })
       }
       const causeItemId = p.causeItemId || null
       if (!p.correct && causeItemId !== null && !session.items.some((i) => i.id === causeItemId)) {
@@ -227,5 +132,5 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
     }),
   }
 
-  return [...exerciseTools, start, record]
+  return [...exerciseTools, record]
 }
