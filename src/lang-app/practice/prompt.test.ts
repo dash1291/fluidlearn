@@ -43,6 +43,10 @@ describe('practice prompt', () => {
     expect(prompt).toContain('still have no result, and ask only about those')
   })
 
+  it('allows the closing line only when the recorded item is the last one without a result', () => {
+    expect(prompt).toContain('never write a closing line, unless the item being recorded is the only item left without a result')
+  })
+
   it('has no due or new count', () => {
     expect(prompt).not.toMatch(/due today|are new to practice/)
   })
