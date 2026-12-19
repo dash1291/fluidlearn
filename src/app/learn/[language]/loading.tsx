@@ -1,16 +1,14 @@
-import { notFound } from 'next/navigation'
+'use client'
+
+import { useParams } from 'next/navigation'
 import { getLanguage } from '@/lang-app/config'
 import { Footer } from '@/app/components/Footer'
 import { LearnHeader } from './LearnHeader'
 
-interface Props {
-  params: Promise<{ language: string }>
-}
-
-export default async function Loading({ params }: Props) {
-  const { language } = await params
+export default function Loading() {
+  const { language } = useParams<{ language: string }>()
   const lang = getLanguage(language)
-  if (!lang) notFound()
+  if (!lang) return null
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
