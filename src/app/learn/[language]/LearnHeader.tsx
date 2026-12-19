@@ -5,7 +5,7 @@ import { StudyTimer } from './StudyTimer'
 
 interface Props {
   language: { code: string; name: string; flag: string }
-  active: 'learn' | 'practice'
+  active: 'learn' | 'practice' | null
   initialTotalSeconds: number
 }
 
