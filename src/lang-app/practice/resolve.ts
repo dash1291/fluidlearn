@@ -1,10 +1,9 @@
-import { createSupabaseCompactionStore } from './compactions'
 import type { CompactionRecord } from './compactions'
 import { selectPracticeItems } from './select'
 import type { PracticeStore } from './store'
 import { createSupabasePracticeStore } from './store'
 import type { PracticeSession } from './types'
-import { createClient } from '@/lib/supabase/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type ResolvedPractice =
   | { status: 'ready'; session: PracticeSession; resumed: boolean }
@@ -41,16 +40,19 @@ export async function resolveSession(args: {
   return { status: 'ready', session: await withItems(await store.create(userId, language, now)), resumed: false }
 }
 
-export async function resolvePracticeSession(language: string): Promise<ResolvedPractice> {
-  const supabase = await createClient()
-  const { data } = await supabase.auth.getUser()
-  if (!data.user) return { status: 'unauthenticated' }
+export async function resolvePracticeSession(args: {
+  supabase: SupabaseClient
+  userId: string
+  language: string
+  compactions: Promise<CompactionRecord[]>
+}): Promise<ResolvedPractice> {
+  const { supabase, userId, language, compactions } = args
   return resolveSession({
     store: createSupabasePracticeStore(supabase),
-    userId: data.user.id,
+    userId,
     language,
     now: Date.now(),
-    listCompactions: () => createSupabaseCompactionStore(supabase).listForLanguage(data.user.id, language),
+    listCompactions: () => compactions,
     random: Math.random,
   })
 }

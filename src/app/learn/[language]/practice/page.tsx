@@ -25,8 +25,10 @@ export default async function PracticePage({ params }: Props) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 
+  const compactionsPending = createSupabaseCompactionStore(supabase).listForLanguage(user.id, lang.code)
+
   const [resolved, memResult, convResult, timeResult, compactions] = await Promise.all([
-    resolvePracticeSession(lang.code),
+    resolvePracticeSession({ supabase, userId: user.id, language: lang.code, compactions: compactionsPending }),
     supabase
       .from('language_memory')
       .select('data')
@@ -45,9 +47,7 @@ export default async function PracticePage({ params }: Props) {
       .eq('user_id', user.id)
       .eq('language', lang.code)
       .maybeSingle(),
-    createSupabaseCompactionStore(supabase)
-      .listForLanguage(user.id, lang.code)
-      .catch(() => []),
+    compactionsPending.catch(() => []),
   ])
   if (resolved.status === 'unauthenticated') redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 

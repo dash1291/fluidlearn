@@ -33,7 +33,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
   let practiceHandoff: { sessionId: string; areaCount: number } | null = null
 
   if (user) {
-    const [convResult, memResult, tResult] = await Promise.all([
+    const [convResult, memResult, tResult, compactions] = await Promise.all([
       supabase
         .from('conversation_history')
         .select('messages')
@@ -52,14 +52,14 @@ export default async function LearnPage({ params, searchParams }: Props) {
         .eq('user_id', user.id)
         .eq('language', lang.code)
         .maybeSingle(),
+      createSupabaseCompactionStore(supabase)
+        .listForLanguage(user.id, lang.code)
+        .catch(() => []),
     ])
     initialMessages = convResult.data?.messages ?? []
     initialMemory = memResult.data?.data ?? null
     timeResult = tResult
 
-    const compactions = await createSupabaseCompactionStore(supabase)
-      .listForLanguage(user.id, lang.code)
-      .catch(() => [])
     extractItems = compactions.flatMap(c => c.extract?.items ?? [])
 
     const practiceStore = createSupabasePracticeStore(supabase)

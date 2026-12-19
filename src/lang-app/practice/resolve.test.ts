@@ -109,4 +109,25 @@ describe('resolveSession', () => {
 
     expect(out.status === 'ready' && out.session.items).toEqual(open.items)
   })
+
+  it('writes nothing when the compactions read rejects', async () => {
+    const store = createMemoryPracticeStore()
+    const empty = await store.create('u1', 'kannada', 5)
+
+    await expect(
+      resolveSession({ ...args(store), listCompactions: async () => { throw new Error('read failed') } }),
+    ).rejects.toThrow('read failed')
+
+    expect(store.sessions.size).toBe(1)
+    expect((await store.getById('u1', empty.id))!.items).toEqual([])
+  })
+
+  it('resumes a session with items without reading compactions', async () => {
+    const store = createMemoryPracticeStore()
+    const open = await createWithItems(store, 'u1', 'kannada', [word('w0')], 5)
+
+    const out = await resolveSession({ ...args(store), listCompactions: async () => { throw new Error('read failed') } })
+
+    expect(out).toMatchObject({ status: 'ready', resumed: true, session: { id: open.id } })
+  })
 })

@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 interface Props {
   language: string
-  active: 'learn' | 'practice'
+  active: 'learn' | 'practice' | null
 }
 
 export function ModeSwitch({ language, active }: Props) {
