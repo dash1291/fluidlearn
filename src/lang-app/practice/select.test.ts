@@ -132,6 +132,19 @@ describe('selectPracticeItems', () => {
     expect(keys(items).sort()).toEqual(all)
   })
 
+  it('tops up from the last session when new and review give 7: 10 items, the 3 extra from the last session', () => {
+    const items = pick({
+      compactions: [compaction(1, [...names('o', 3), ...names('l', 5)]), compaction(2, names('n', 4))],
+      sessions: [session('s1', 100, names('o', 3)), session('s2', 200, names('l', 5))],
+    })
+
+    expect(items).toHaveLength(10)
+    expect(keys(items).slice(0, 4)).toEqual(['n1', 'n2', 'n3', 'n4'])
+    expect(keys(items).slice(4, 7)).toHaveLength(3)
+    expect(keys(items).slice(4, 7).every((k) => k!.startsWith('o'))).toBe(true)
+    expect(keys(items).slice(7).every((k) => k!.startsWith('l'))).toBe(true)
+  })
+
   it('counts "Nandri" and "nandri." once, learned at the earliest compaction', () => {
     const items = pick({
       compactions: [compaction(20, ['nandri.', 'x1']), compaction(10, ['Nandri', 'x2', 'x3', 'x4', 'x5'])],

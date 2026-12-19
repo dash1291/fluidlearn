@@ -99,10 +99,10 @@ export function selectPracticeItems(args: {
   reviewCount = Math.min(review.length, reviewCount + Math.max(0, NEW_PER_SESSION - newCount), SESSION_SIZE - newCount)
   newCount = Math.min(fresh.length, newCount + Math.max(0, REVIEW_PER_SESSION - reviewCount), SESSION_SIZE - reviewCount)
 
-  let chosen = [...fresh.slice(0, newCount), ...review.slice(0, reviewCount)]
-  if (chosen.length === 0) {
+  const chosen = [...fresh.slice(0, newCount), ...review.slice(0, reviewCount)]
+  if (chosen.length < SESSION_SIZE) {
     const repeat = shuffled(pool.filter((p) => lastKeys.has(p.key)), args.random)
-    chosen = repeat.slice(0, SESSION_SIZE)
+    chosen.push(...repeat.slice(0, SESSION_SIZE - chosen.length))
   }
   return chosen.map(toSessionItem)
 }
