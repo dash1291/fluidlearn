@@ -5,6 +5,7 @@ import type { ExerciseComponentProps } from '@fluid/ui'
 import { Volume2 } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { SUPPORTED_LANGUAGES } from '@/lang-app/config'
+import { cardClass } from './FeedbackBand'
 
 type FlashcardMode = 'listening' | 'production' | 'reading'
 
@@ -88,7 +89,7 @@ export function Flashcard({ input, submitted, onSubmit }: ExerciseComponentProps
   )
 
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Flashcard</span>
       </div>

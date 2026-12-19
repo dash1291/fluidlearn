@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { SUPPORTED_LANGUAGES } from '@/lang-app/config'
 import { useState } from 'react'
 import { Volume2 } from 'lucide-react'
+import { cardClass } from './FeedbackBand'
 
 interface VocabularyInput {
   words: Array<{ word: string; tts_text?: string; translation: string; pronunciation?: string; example?: string }>
@@ -19,7 +20,7 @@ export function VocabularyList({ input, submitted, onSubmit }: ExerciseComponent
 
   const speechCode = currentLanguage?.speechCode || 'en'
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Vocabulary</span>
       </div>

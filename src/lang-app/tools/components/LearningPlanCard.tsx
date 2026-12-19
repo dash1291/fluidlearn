@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import type { DesignedMilestone } from '@/lang-app/memory/types'
+import { cardClass } from './FeedbackBand'
 
 interface LearningPlanInput {
   goal?: string
@@ -38,7 +39,7 @@ export function LearningPlanCard({
 
   if (isUpdate) {
     return (
-      <div className="exercise-card">
+      <div className={cardClass(submitted)}>
         <div className="exercise-card-header">
           <span className="exercise-label">Progress</span>
         </div>
@@ -51,7 +52,7 @@ export function LearningPlanCard({
 
   if (isReplayedPlan) {
     return (
-      <div className="exercise-card">
+      <div className={cardClass(submitted)}>
         <div className="exercise-card-header">
           <span className="exercise-label">Learning Plan</span>
         </div>
@@ -59,7 +60,7 @@ export function LearningPlanCard({
         {submitted ? (
           <p className="submitted-label">Learning plan accepted</p>
         ) : (
-          <button className="btn-rating-good" onClick={() => onSubmit({ accepted: true })}>
+          <button className="btn-primary" onClick={() => onSubmit({ accepted: true })}>
             Continue
           </button>
         )}
@@ -70,13 +71,13 @@ export function LearningPlanCard({
   const unitCount = milestones.reduce((n, m) => n + m.units.length, 0)
 
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Learning Plan</span>
       </div>
 
       <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{input.goal}</h3>
-      <p style={{ margin: '0 0 12px', fontSize: '0.9rem', opacity: 0.7 }}>
+      <p style={{ margin: '0 0 12px', fontSize: 15, opacity: 'var(--faded)' }}>
         {milestones.length} milestones, {unitCount} units
         {input.level ? ` · starting from: ${input.level}` : ''}
       </p>
@@ -87,8 +88,8 @@ export function LearningPlanCard({
             key={m.id}
             style={{
               padding: '10px 12px',
-              border: '1px solid #ddd',
-              borderRadius: '8px',
+              border: '1px solid var(--color-border)',
+              borderRadius: '6px',
               marginBottom: '8px',
             }}
           >
@@ -96,9 +97,9 @@ export function LearningPlanCard({
               {index + 1}. {m.title}
             </div>
             {m.description && (
-              <div style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '2px' }}>{m.description}</div>
+              <div style={{ fontSize: 15, opacity: 'var(--faded)', marginTop: '2px' }}>{m.description}</div>
             )}
-            <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: '0.9rem', opacity: 0.85 }}>
+            <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: 15, opacity: 'var(--faded)' }}>
               {m.units.map(u => (
                 <li key={u.id}>{u.title}</li>
               ))}
@@ -108,7 +109,7 @@ export function LearningPlanCard({
       </div>
 
       {!submitted && (
-        <button className="btn-rating-good" onClick={() => onSubmit({ accepted: true })}>
+        <button className="btn-primary" onClick={() => onSubmit({ accepted: true })}>
           Start Learning
         </button>
       )}

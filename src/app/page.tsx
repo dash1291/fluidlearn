@@ -14,9 +14,8 @@ export default function Home() {
       <div className="language-grid">
         {SUPPORTED_LANGUAGES.map(lang => (
           <Link key={lang.code} href={`/learn/${lang.code}`} className="language-card">
-            <span className="language-flag">{lang.flag}</span>
-            <span className="language-name">{lang.name}</span>
             <span className="language-native">{lang.nativeName}</span>
+            <span className="language-name">{lang.name}</span>
           </Link>
         ))}
       </div>

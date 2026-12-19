@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
+import { cardClass } from './FeedbackBand'
 
 interface ChoiceOption {
   label: string
@@ -31,8 +32,12 @@ export function ChoicePrompt({
     onSubmit({ choice: label })
   }
 
+  if (submitted && selected) {
+    return <div className="choice-chip">You chose: {selected}</div>
+  }
+
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted)}>
       <p className="question-text">{input.question}</p>
       <div className="options-list">
         {input.options.map(opt => (
