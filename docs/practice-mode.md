@@ -16,7 +16,9 @@ Practice is a second tutor session beside Learn. When a session opens, code choo
 | The practice tool and its refusals | `createPracticeTools` in `src/lang-app/practice/tools.ts`: `record_practice_result` (`PRACTICE_RECORD_TOOL`, in `src/lang-app/practice/verdict.ts`) beside the exercise card tools |
 | Result rules, score, areas to work on | `recordResult`, `areasToWorkOn` in `src/lang-app/practice/session.ts` |
 | Practice prompt | `getPracticePrompt`, `practicePromptFromParams` in `src/lang-app/practice/prompt.ts` |
-| Practice material | `practiceMaterial` in `src/lang-app/practice/material.ts` |
+| Practice material (what the tutor gets, built from `poolFrom`) | `practiceMaterial` in `src/lang-app/practice/material.ts` |
+| Pause after a card, and stop after a batch that holds one | fluid-ui: `createAgent` and the `details.__awaiting` result; `createPracticeTools` returns the exercise card tools from `createLanguageTools` (`src/lang-app/tools/piDefinitions.ts`), whose results carry `details.__awaiting` |
+| Why these rules | `docs/adr/0001-code-chooses-practice-items.md`, `docs/adr/0002-one-model-call-per-answer.md` |
 | Score card | `buildPracticeSummary` (`PRACTICE_SUMMARY_TOOL`) in `src/lang-app/practice/summary.ts`; `src/app/learn/[language]/practice/PracticeScoreCard.tsx`; per-answer card `src/app/learn/[language]/practice/PracticeVerdict.tsx` |
 | Learn handoff | `loadPracticeAreasBlock` in `src/lang-app/practice/areas.ts` (`PRACTICE_AREAS_TRIGGER`, `PRACTICE_AREAS_MESSAGE`); the score card links to `?practiceSession=<id>`, `src/app/learn/[language]/page.tsx` reads it, `src/app/learn/[language]/LearnClient.tsx` sends it as `practiceSessionId`, the `loadHistory` in `src/app/api/agent/message/route.ts` calls `loadPracticeAreasBlock` |
 | Learn grading through the tutor's verdict | `createLearnVerdictTool` (`record_answer_result`) in `src/lang-app/tools/learnVerdict.ts`; `createVerdictRecorder` in `src/lang-app/memory/verdictRecorder.ts`; card components `src/lang-app/tools/components/practiceVerdicts.tsx` |
@@ -25,15 +27,16 @@ Practice is a second tutor session beside Learn. When a session opens, code choo
 
 ## The rules
 
-- **Code chooses the items; the tutor never does.** `resolveSession` calls `selectPracticeItems` when it creates a session row, or reuses an open session that has no items, and stores the result with `store.setItems` before the tutor's first turn. There is no tool for the tutor to declare items.
+- **Code chooses the items; the tutor never does.** The tutor only writes and grades questions for them. When the tutor chose, it never saw when each item was last practised, so sessions leaned on recent items and repeated words ([ADR 0001](adr/0001-code-chooses-practice-items.md)). `resolveSession` calls `selectPracticeItems` when it creates a session row, or reuses an open session that has no items, and stores the result with `store.setItems` before the tutor's first turn. There is no tool for the tutor to declare items.
 - **The pool is the items in `learn_compactions.extract.items` for the user and language.** `language_memory` is not a source.
 - **An item's key is its `text` normalised** by `itemKey`: trimmed, lowercased, NFD with combining marks removed, inner whitespace collapsed, trailing `.?!` removed. Entries with the same key are one item. Its learned time is the earliest compaction `created_at` containing it, and its fields (kind, text, meaning, romanized) come from that earliest entry; ties keep extract order.
 - **An item is practised if a past session (finished or abandoned, not the current one) has a result for a session item with that key.** New session items carry `sourceKey`. Items stored before that field existed are matched by `itemKey` of their `word` or `pattern`. Items declared without a result do not count.
-- **A session is 10 items: 6 never practised, oldest learned first, and 4 already practised, picked at random.** The already-practised pool leaves out items with a result in the most recent past session that has any result. If one pool is short, the other fills the gap, up to 10. If the two pools give fewer than 10, items from the last session (at random) top it up until 10 or until the whole pool is used. The random source is injected (`random` in `resolveSession`, `Math.random` in production).
+- **A session is 10 items: 6 never practised, oldest learned first, and 4 already practised, picked at random.** Random, not longest-ago first, because longest-ago first would mostly drill the oldest material; practised items need repeating to stick. The already-practised pool leaves out items with a result in the most recent past session that has any result. If one pool is short, the other fills the gap, up to 10. If the two pools give fewer than 10, items from the last session (at random) top it up until 10 or until the whole pool is used. The random source is injected (`random` in `resolveSession`, `Math.random` in production).
 - **With fewer than 5 items in the pool, no items are set.** The prompt then tells the tutor to say the learner needs to learn more first and to point to Learn.
 - **Pattern items become `PatternItem`, everything else a `WordItem`.** `pattern` kind: `pattern` = text, `meaning`, no examples. `word`, `verb_form` and `phrase`: `word` = text, `translation` = meaning, `pronunciation` = romanized. Ids are `item-1` to `item-N`.
 - **The material is built when the practice page loads (`page.tsx`); session items are read from the row on every request.** `loadHistory` sets `params.declaredItems` and `getPracticePrompt` lists them, so the tutor never guesses ids.
-- **The tutor grades every answer through `record_practice_result`**. It never says a session is finished unless that tool returned the summary (`finishedAt` is set only by `recordResult` when no item is left).
+- **The tutor grades every answer, in its response, through `record_practice_result`.** Code never grades, because code matching is too rigid. A separate small grading call was measured and judged translation answers more strictly than the tutor, so grading stays in the tutor's response. It never says a session is finished unless the item being recorded is the last without a result (`finishedAt` is set only by `recordResult` when no item is left).
+- **One model call per answer.** The tutor's single response holds optional text, `record_practice_result` for the answered item, then the exercise card for the next item. On the last item it holds the closing text, then `record_practice_result` only. `record_practice_result` returns `terminate: true` only when the session finishes (`createPracticeTools` in `tools.ts`); the card's `details.__awaiting` stops the loop after the batch. The second call per answer cost about 3 s, so it is gone. The consequence is that the verdict arrives together with the next card ([ADR 0002](adr/0002-one-model-call-per-answer.md)).
 - **No "due" count in the UI**.
 - **Start over abandons, never deletes**. It sets `abandoned_at`. Results of abandoned sessions still count as practised in item selection; an abandoned session with no results is skipped.
 - **Opening practice resumes the latest open session that has items**. An open session with no items is reused with its messages reset, not replaced by a new row, and gets its items chosen then.
@@ -86,8 +89,14 @@ Rules:
 - **The session in progress reaches the panel only through lesson cards and `show_vocabulary`** until the next visit to Learn runs the extraction.
 - **The practice page hides a missing compactions table.** It reads compactions for the material with `.catch(() => [])`, so a missing `learn_compactions` shows an empty section with no error. `resolveSession` does not hide it: with no compactions it sets no items, so the tutor tells the learner to learn more first. Run the `README.md` SQL before deploying.
 - **Selection runs once per session row.** Items are chosen when the row first gets items; resuming never re-chooses. Learning more after that does not change an open session.
+- **A mid-session `record_practice_result` must not terminate.** The loop would end with no next card and the session would stall. Only the call that finishes the session returns `terminate: true`.
+- **The tutor must track which items still lack a result from the item list and the history.** The reply of `record_practice_result` arrives after the next card is already chosen, so it cannot steer that choice. `prompt.ts` says so and the reply lists the items still without a result for later turns.
+- **The closing line is allowed only when the answered item is the last without a result.** Anywhere else it ends the conversation with items left; `prompt.ts` states the rule and `prompt.test.ts` checks it.
+- **Item identity is the normalised text (`itemKey`).** Different spellings of one word stay separate items and can both be chosen.
+- **Testing a fluid-ui change locally:** Turbopack rejects a symlinked package outside the project root. Copy fluid-ui's `src` into `node_modules/@fluid/ui` instead of linking it, and restore with `npm ci`.
+- **fluidapp's `@earendil-works/pi-agent-core` must resolve to the version fluid-ui pins** (`^0.74.2` here, fluid-ui pins `0.74.2`). Another version installs two copies of the package. Check with `npm ls @earendil-works/pi-agent-core`.
 - **The model can issue two tool calls in one turn.** The practice tools read, change and write the session row, so they run one at a time through the queue (`serialized`) in `createPracticeTools`. A new tool that writes the session row must go through it.
-- **The app depends on fluid-ui features:** `onCompact`, `compaction` as a function of `(params, request)`, the `serializeForSummary` export, tool call ids on components and the answered tool call id in `buildTools`. The `@fluid/ui` pin in `package.json` must point at a fluid-ui ref that has them.
+- **The app depends on fluid-ui features:** `onCompact`, `compaction` as a function of `(params, request)`, the `serializeForSummary` export, tool call ids on components, the answered tool call id in `buildTools`, and the stop after a batch that holds an awaiting card. The `@fluid/ui` pin in `package.json` must point at a fluid-ui ref that has them.
 
 ## Before deploying
 
@@ -95,11 +104,15 @@ Rules:
 - `learn_compactions` (`README.md`): the table with `extract_attempts` (or the `extract_attempts` alter on an existing table), its index and its three policies.
 - `conversation_history.extracted_through_ts` (`README.md`): `alter table conversation_history add column extracted_through_ts bigint;`.
 - The base tables in `README.md` (`conversation_history`, `language_memory`, `language_time`) and Supabase auth must already exist.
-- The `@fluid/ui` pin in `package.json` must name `feat/tool-call-ids` or a later fluid-ui ref that contains it.
+- The `@fluid/ui` pin in `package.json` must name `feat/stop-on-awaiting-card` or a later fluid-ui ref that contains it.
 
 With `practice_sessions` or one of its columns missing, the practice page and message route fail on first use: the store's `create`, `save` and `listForLanguage` do not swallow errors.
 
 ## How to extend it
+
+**Change the 6/4 split.** Edit `NEW_PER_SESSION`, `REVIEW_PER_SESSION` and `SESSION_SIZE` in `src/lang-app/practice/select.ts` (they must add up) and the cases in `src/lang-app/practice/select.test.ts`. The prompt does not mention the split, and `MIN_POOL` is the least pool that gives a session.
+
+**A new card type.** Add its `show_*` tool to `createLanguageTools` (`src/lang-app/tools/piDefinitions.ts`) with a result that carries `details.__awaiting`, register its component in `languageComponentRegistry` (`src/lang-app/tools/registry.ts`), and tell the tutor when to use it in the "How the Session Runs" bullets of `prompt.ts` (with a case in `prompt.test.ts`). A card without `__awaiting` does not stop the loop.
 
 **A new field on each result**
 
