@@ -49,6 +49,7 @@ describe('record_practice_result', () => {
     const out = await call({ itemId: 'word:a' })
 
     expect(out.details).toEqual({ recorded: true, remaining: ['word:b'], answered: 1, size: 2 })
+    expect(out).not.toHaveProperty('terminate')
     expect((await store.getById('u1', session.id))!.results).toHaveLength(1)
   })
 
@@ -212,6 +213,7 @@ describe('record_practice_result', () => {
     })
 
     expect(out.details).toMatchObject({ finished: true, score: 1 })
+    expect(out).toMatchObject({ terminate: true })
     expect((await store.getById('u1', session.id))).toMatchObject({ finishedAt: 2000, score: 1 })
     expect(sent.map((e) => e.toolName)).toEqual([PRACTICE_RECORD_TOOL, PRACTICE_RECORD_TOOL, PRACTICE_SUMMARY_TOOL])
     expect(sent[2].args).toMatchObject({

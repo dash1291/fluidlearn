@@ -19,8 +19,8 @@ export interface PracticeToolDeps {
   answeredToolCallId?: string
 }
 
-function text(message: string, details: unknown) {
-  return { content: [{ type: 'text' as const, text: message }], details }
+function text(message: string, details: unknown, terminate?: boolean) {
+  return { content: [{ type: 'text' as const, text: message }], details, ...(terminate ? { terminate } : {}) }
 }
 
 export function createPracticeTools(send: (event: object) => void, deps: PracticeToolDeps): AgentTool<any>[] {
@@ -38,7 +38,7 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
     name: PRACTICE_RECORD_TOOL,
     label: 'Record result',
     description:
-      'Record the result for one practice item. Call exactly once per item, after judging the learner\'s answer. The reply says whether it was recorded, which items still have no result, and the score when the session is finished.',
+      'Record the result for one practice item. Call exactly once per item, after judging the learner\'s answer, in the same response as the next exercise card: this call first, then the card for an item that has no result yet. On the last item call it alone, after the closing text. The reply says whether it was recorded and which items still have no result.',
     parameters: Type.Object({
       itemId: Type.String({ description: 'Id of the tested item, as listed in the system prompt.' }),
       correct: Type.Boolean(),
@@ -126,8 +126,9 @@ export function createPracticeTools(send: (event: object) => void, deps: Practic
         args: buildPracticeSummary(outcome.session, past),
       })
       return text(
-        `Recorded. The session is finished: ${outcome.session.score} of ${outcome.session.items.length} right. The score card is shown; close briefly.`,
+        `Recorded. The session is finished: ${outcome.session.score} of ${outcome.session.items.length} right. The score card is shown.`,
         { ...shown, remaining, finished: true, score: outcome.session.score },
+        true,
       )
     }),
   }

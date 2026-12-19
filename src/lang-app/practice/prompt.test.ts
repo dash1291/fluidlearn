@@ -39,16 +39,22 @@ describe('practice prompt', () => {
     expect(prompt).not.toContain('choose')
   })
 
-  it('never lets the tutor call the session finished without the summary', () => {
-    expect(prompt).toContain('Never tell the learner the session is finished unless record_practice_result')
+  it('has the tutor track the items without a result itself', () => {
+    expect(prompt).toContain('still have no result, and ask only about those')
   })
 
   it('has no due or new count', () => {
     expect(prompt).not.toMatch(/due today|are new to practice/)
   })
 
+  it('asks for one response per answer: record first, then the next card, and only the record on the last item', () => {
+    expect(prompt).toContain('reply in ONE response')
+    expect(prompt).toContain('record_practice_result for the answered item (exactly once), then the exercise card for the next item')
+    expect(prompt).toContain('then record_practice_result only, and no exercise card')
+  })
+
   it('states the recording rules and the start trigger', () => {
-    expect(prompt).toContain('record_practice_result exactly once')
+    expect(prompt).toContain('(exactly once)')
     expect(prompt).toContain('causeItemId')
     expect(prompt).toContain('missNote')
     expect(prompt).toContain(PRACTICE_START_TRIGGER)
