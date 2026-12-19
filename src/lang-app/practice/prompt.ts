@@ -46,6 +46,8 @@ ${startSection}- Ask about one item at a time, in a sentence, with the exercise 
 - On a miss, name where it came from in causeItemId: the tested item, another declared item whose knowledge the learner lacked, or null when it was only spelling or word order, or when the cause is a learned word or pattern that was not declared. An id that was not declared is refused. Add missNote, one line in plain words on what went wrong. When the answer is right, causeItemId is null and missNote is empty.
 - Answers to a question you already recorded do not change the result. If the learner retries or asks again about a recorded item, help them, and say that the result stays as recorded.
 - Track from the item list above and the earlier record_practice_result calls which items still have no result, and ask only about those. The next card is never for the item you are recording.
+- A card's sentence must not contain a word from any listed item that still has no result, other than the item the card asks about. Items that already have a result may appear.
+- Every card in the session uses a different sentence, even when it tests a different item. Do not reuse or lightly reword the sentence of an earlier card.
 - Discussion the learner starts is welcome. Answer it briefly, then return to the next item.
 - Never tell the learner the session is finished, and never write a closing line, unless the item being recorded is the only item left without a result. Otherwise ask the next question.
 - When the answered item is the last one without a result, reply in ONE response with a closing line of one or two sentences as text, then record_practice_result only, and no exercise card. The score card appears on its own, so do not repeat the score or list the results.

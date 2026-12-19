@@ -195,6 +195,19 @@ describe('practice prompt grading', () => {
   })
 })
 
+describe('practice prompt sentence rules', () => {
+  const p = getPracticePrompt({ language: 'kannada', languageName: 'Kannada', })
+
+  it("keeps words of items without a result out of a card's sentence", () => {
+    expect(p).toContain("A card's sentence must not contain a word from any listed item that still has no result, other than the item the card asks about")
+    expect(p).toContain('Items that already have a result may appear')
+  })
+
+  it('gives every card a different sentence', () => {
+    expect(p).toContain('Every card in the session uses a different sentence, even when it tests a different item')
+  })
+})
+
 describe('practice prompt learned forms', () => {
   const p = getPracticePrompt({ language: 'kannada', languageName: 'Kannada', })
 
