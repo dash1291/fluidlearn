@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { LanguageMemoryStore } from '@/lang-app/memory/store'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
+import { matchesQuery } from './matchesQuery'
 
 interface Props {
   store: LanguageMemoryStore
@@ -13,8 +14,13 @@ interface Props {
 export function VocabularyPanel({ store, languageName, extractItems = [] }: Props) {
   const [open, setOpen] = useState(false)
   const [version, setVersion] = useState(0)
+  const [query, setQuery] = useState('')
   const vocab = open ? store.getVocabulary(extractItems) : null
   const total = vocab ? vocab.fromPlan.length + vocab.fromCards.length : 0
+  const plan = vocab?.fromPlan.filter(p => matchesQuery([p.native, p.romanized, p.english], query)) ?? []
+  const cards = vocab?.fromCards.filter(w => matchesQuery([w.word, w.pronunciation, w.translation], query)) ?? []
+  const practised = vocab?.practised.filter(w => matchesQuery([w.word, w.meaning], query)) ?? []
+  const hasItems = !!vocab && total + vocab.practised.length > 0
 
   // Words scored before their meaning was recorded get one looked up once.
   useEffect(() => {
@@ -59,62 +65,81 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
               </button>
             </div>
 
-            {total === 0 && vocab.practised.length === 0 && (
-              <p className="vocab-empty">Nothing recorded yet. Words appear here as your tutor introduces them.</p>
+            {hasItems && (
+              <input
+                className="vocab-search"
+                type="search"
+                placeholder="Search"
+                aria-label="Search vocabulary"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
             )}
 
-            {vocab.fromPlan.length > 0 && (
-              <section className="vocab-section">
-                <h3>From your units</h3>
-                <table className="vocab-table">
-                  <tbody>
-                    {vocab.fromPlan.map(p => (
-                      <tr key={`${p.unitId}-${p.native}`}>
-                        <td className="vocab-native">{p.native}</td>
-                        <td className="vocab-roman">{p.romanized}</td>
-                        <td>{p.english}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            )}
+            <div className="vocab-panel-body">
+              {total === 0 && vocab.practised.length === 0 && (
+                <p className="vocab-empty">Nothing recorded yet. Words appear here as your tutor introduces them.</p>
+              )}
 
-            {vocab.fromCards.length > 0 && (
-              <section className="vocab-section">
-                <h3>Introduced in lessons</h3>
-                <table className="vocab-table">
-                  <tbody>
-                    {vocab.fromCards.map(w => (
-                      <tr key={w.word}>
-                        <td className="vocab-native">{w.word}</td>
-                        <td className="vocab-roman">{w.pronunciation ?? ''}</td>
-                        <td>{w.translation}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            )}
+              {hasItems && plan.length + cards.length + practised.length === 0 && (
+                <p className="vocab-empty">No matches.</p>
+              )}
 
-            {vocab.practised.length > 0 && (
-              <section className="vocab-section" key={version}>
-                <h3>Practised in exercises</h3>
-                <table className="vocab-table">
-                  <tbody>
-                    {vocab.practised.map(w => (
-                      <tr key={w.word} className={w.incorrect > w.correct ? 'vocab-weak' : undefined}>
-                        <td className="vocab-native">{w.word}</td>
-                        <td>{w.meaning ?? ''}</td>
-                        <td className="vocab-score">
-                          {w.correct} right, {w.incorrect} wrong
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            )}
+              {plan.length > 0 && (
+                <section className="vocab-section">
+                  <h3>From your units</h3>
+                  <table className="vocab-table">
+                    <tbody>
+                      {plan.map(p => (
+                        <tr key={`${p.unitId}-${p.native}`}>
+                          <td className="vocab-native">{p.native}</td>
+                          <td className="vocab-roman">{p.romanized}</td>
+                          <td>{p.english}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
+
+              {cards.length > 0 && (
+                <section className="vocab-section">
+                  <h3>Introduced in lessons</h3>
+                  <table className="vocab-table">
+                    <tbody>
+                      {cards.map(w => (
+                        <tr key={w.word}>
+                          <td className="vocab-native">{w.word}</td>
+                          <td className="vocab-roman">{w.pronunciation ?? ''}</td>
+                          <td>{w.translation}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
+
+              {practised.length > 0 && (
+                <section className="vocab-section" key={version}>
+                  <h3>Practised in exercises</h3>
+                  <table className="vocab-table">
+                    <tbody>
+                      {practised.map(w => (
+                        <tr key={w.word} className={w.incorrect > w.correct ? 'vocab-weak' : undefined}>
+                          <td className="vocab-native">{w.word}</td>
+                          <td>{w.meaning ?? ''}</td>
+                          <td className="vocab-score">
+                            {w.correct} right, {w.incorrect} wrong
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
+            </div>
           </div>
         </div>
       )}

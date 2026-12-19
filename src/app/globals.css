@@ -235,9 +235,10 @@ button {
 .vocab-panel {
   width: min(440px, 100%);
   height: 100%;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background: var(--color-card);
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  padding: calc(16px + env(safe-area-inset-top)) 16px 0;
   box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
 }
 .vocab-panel-header {
@@ -245,6 +246,15 @@ button {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.vocab-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
 .vocab-panel-title {
   font-size: 15px;
@@ -266,7 +276,23 @@ button {
   line-height: 1;
   cursor: pointer;
   color: var(--color-text-muted);
+  min-width: 44px;
+  min-height: 44px;
 }
+.vocab-search {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  font-size: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+}
+.vocab-search:focus { border-color: var(--color-accent); }
 .vocab-empty { color: var(--color-text-muted); font-size: 13px; }
 .vocab-section { margin-bottom: 18px; }
 .vocab-section h3 {
