@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { resolveSession } from './resolve'
 import { createMemoryPracticeStore } from './store'
+import type { CompactionRecord } from './compactions'
 import { createWithItems, word } from './fixtures'
 
-const args = (store: ReturnType<typeof createMemoryPracticeStore>) => ({ store, userId: 'u1', language: 'kannada', now: 10 })
+const taught = (n: number): CompactionRecord => ({
+  createdAt: 1,
+  extract: { items: Array.from({ length: n }, (_, i) => ({ kind: 'word' as const, text: `t${i + 1}`, meaning: `m${i + 1}` })) },
+})
+
+const args = (store: ReturnType<typeof createMemoryPracticeStore>, compactions: CompactionRecord[] = []) => ({
+  store,
+  userId: 'u1',
+  language: 'kannada',
+  now: 10,
+  listCompactions: async () => compactions,
+  random: () => 0,
+})
 
 describe('resolveSession', () => {
   it('creates a new row with no items when there is no unfinished session', async () => {
@@ -58,5 +71,42 @@ describe('resolveSession', () => {
 
     expect(out.status === 'ready' && out.session.id).not.toBe(empty.id)
     expect(store.sessions.size).toBe(2)
+  })
+
+  it('stores the chosen items on a new row before the tutor starts', async () => {
+    const store = createMemoryPracticeStore()
+
+    const out = await resolveSession(args(store, [taught(12)]))
+
+    expect(out.status === 'ready' && out.session.items).toHaveLength(10)
+    expect(out.status === 'ready' && out.session.items[0]).toMatchObject({ id: 'item-1', word: 't1', sourceKey: 't1' })
+    expect((await store.getById('u1', out.status === 'ready' ? out.session.id : ''))!.items).toHaveLength(10)
+  })
+
+  it('stores the chosen items on a reused itemless session', async () => {
+    const store = createMemoryPracticeStore()
+    const empty = await store.create('u1', 'kannada', 5)
+
+    const out = await resolveSession(args(store, [taught(6)]))
+
+    expect(out.status === 'ready' && out.session.id).toBe(empty.id)
+    expect((await store.getById('u1', empty.id))!.items).toHaveLength(6)
+  })
+
+  it('leaves the session without items when fewer than 5 items were learned', async () => {
+    const store = createMemoryPracticeStore()
+
+    const out = await resolveSession(args(store, [taught(4)]))
+
+    expect(out.status === 'ready' && out.session.items).toEqual([])
+  })
+
+  it('does not choose again for a session that already has items', async () => {
+    const store = createMemoryPracticeStore()
+    const open = await createWithItems(store, 'u1', 'kannada', [word('w0')], 5)
+
+    const out = await resolveSession(args(store, [taught(12)]))
+
+    expect(out.status === 'ready' && out.session.items).toEqual(open.items)
   })
 })

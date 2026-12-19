@@ -4,6 +4,7 @@ export interface WordItem {
   word: string
   translation: string
   pronunciation?: string
+  sourceKey?: string
 }
 
 export interface PatternItem {
@@ -14,6 +15,7 @@ export interface PatternItem {
   meaning: string
   examples: { native: string; romanized: string; english: string }[]
   trap?: string
+  sourceKey?: string
 }
 
 export type PracticeItem = WordItem | PatternItem

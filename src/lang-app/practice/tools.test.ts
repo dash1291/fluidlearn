@@ -4,6 +4,7 @@ import { createWithItems, word } from './fixtures'
 import { createMemoryPracticeStore } from './store'
 import { createPracticeTools } from './tools'
 import { PRACTICE_SUMMARY_TOOL } from './summary'
+import type { PracticeItem } from './types'
 import { PRACTICE_RECORD_TOOL } from './verdict'
 
 vi.mock('../tools/piDefinitions', () => ({
@@ -12,8 +13,8 @@ vi.mock('../tools/piDefinitions', () => ({
 
 const items = [word('a'), word('b')]
 
-const declared = (n: number) =>
-  Array.from({ length: n }, (_, i) => ({ kind: 'word' as const, word: `w${i + 1}`, meaning: `m${i + 1}` }))
+const numbered = (n: number): PracticeItem[] =>
+  Array.from({ length: n }, (_, i) => ({ id: `item-${i + 1}`, kind: 'word', word: `w${i + 1}`, translation: `m${i + 1}` }))
 
 async function setup(userId: string | null = 'u1', answeredToolCallId?: string, sessionItems = items) {
   const store = createMemoryPracticeStore()
@@ -38,12 +39,7 @@ async function setup(userId: string | null = 'u1', answeredToolCallId?: string, 
       missNote: '',
       ...args,
     } as any) as Promise<{ content: { text: string }[]; details: any }>
-  const start = (n: number) =>
-    tools.find((t) => t.name === 'start_practice')!.execute('call0', { items: declared(n) } as any) as Promise<{
-      content: { text: string }[]
-      details: any
-    }>
-  return { store, session, sent, tools, call, start }
+  return { store, session, sent, tools, call }
 }
 
 describe('record_practice_result', () => {
@@ -53,6 +49,7 @@ describe('record_practice_result', () => {
     const out = await call({ itemId: 'word:a' })
 
     expect(out.details).toEqual({ recorded: true, remaining: ['word:b'], answered: 1, size: 2 })
+    expect(out).not.toHaveProperty('terminate')
     expect((await store.getById('u1', session.id))!.results).toHaveLength(1)
   })
 
@@ -116,17 +113,6 @@ describe('record_practice_result', () => {
     expect(out.details).toEqual({ recorded: false, reason: 'session_abandoned' })
     expect(out.content[0].text).toContain('started over')
     expect((await store.getById('u1', session.id))!.results).toHaveLength(0)
-  })
-
-  it('start_practice refuses an abandoned session', async () => {
-    const { start, store, session } = await setup('u1', undefined, [])
-    await store.abandon('u1', session.id, 1500)
-
-    const out = await start(5)
-
-    expect(out.details).toEqual({ started: false, reason: 'session_abandoned' })
-    expect(out.content[0].text).toContain('started over')
-    expect((await store.getById('u1', session.id))!.items).toEqual([])
   })
 
   it('refuses an item that is not in the session', async () => {
@@ -227,6 +213,7 @@ describe('record_practice_result', () => {
     })
 
     expect(out.details).toMatchObject({ finished: true, score: 1 })
+    expect(out).toMatchObject({ terminate: true })
     expect((await store.getById('u1', session.id))).toMatchObject({ finishedAt: 2000, score: 1 })
     expect(sent.map((e) => e.toolName)).toEqual([PRACTICE_RECORD_TOOL, PRACTICE_RECORD_TOOL, PRACTICE_SUMMARY_TOOL])
     expect(sent[2].args).toMatchObject({
@@ -262,91 +249,26 @@ describe('record_practice_result', () => {
     expect(names).not.toContain('set_learning_plan')
     expect(names).toContain('show_fill_blank')
   })
-})
 
-describe('start_practice', () => {
-  const empty = () => setup('u1', undefined, [])
+  it('does not offer a way to choose the session items', async () => {
+    const { tools } = await setup()
 
-  it('refuses 4 items', async () => {
-    const { start, store, session } = await empty()
-
-    expect((await start(4)).details).toMatchObject({ started: false, reason: 'item_count' })
-    expect((await store.getById('u1', session.id))!.items).toEqual([])
-  })
-
-  it('refuses 11 items', async () => {
-    const { start } = await empty()
-
-    expect((await start(11)).details).toMatchObject({ started: false, reason: 'item_count' })
-  })
-
-  it('accepts 5 items and stores them with ids', async () => {
-    const { start, store, session } = await empty()
-
-    const out = await start(5)
-
-    expect(out.details).toMatchObject({ started: true, size: 5 })
-    expect(out.details.items[0]).toEqual({ id: 'item-1', label: 'w1 (m1)' })
-    expect((await store.getById('u1', session.id))!.items).toHaveLength(5)
-    expect((await store.getById('u1', session.id))!.items[0]).toEqual({ id: 'item-1', kind: 'word', word: 'w1', translation: 'm1' })
-  })
-
-  it('stores a pattern with its examples and trap', async () => {
-    const { tools, store, session } = await empty()
-    const items = [
-      { kind: 'pattern', pattern: 'p1', meaning: 'm1', trap: 't', examples: [{ native: 'n', romanized: 'r', english: 'e' }] },
-      ...declared(4),
-    ]
-
-    await tools.find((t) => t.name === 'start_practice')!.execute('c', { items } as any)
-
-    expect((await store.getById('u1', session.id))!.items[0]).toMatchObject({
-      kind: 'pattern',
-      pattern: 'p1',
-      meaning: 'm1',
-      trap: 't',
-      examples: [{ native: 'n', romanized: 'r', english: 'e' }],
-    })
-  })
-
-  it('refuses a second call', async () => {
-    const { start } = await empty()
-    await start(5)
-
-    const out = await start(5)
-
-    expect(out.details).toMatchObject({ started: false, reason: 'already_started' })
-    expect(out.details.items[0]).toEqual({ id: 'item-1', label: 'w1 (m1)' })
-    expect(out.content[0].text).toContain('item-5: w5 (m5)')
-  })
-
-  it('refuses on a finished session', async () => {
-    const { start, store, session } = await empty()
-    await store.save('u1', { ...session, finishedAt: 5, score: 0 })
-
-    expect((await start(5)).details).toMatchObject({ started: false, reason: 'session_finished' })
-  })
-
-  it('refuses when not signed in', async () => {
-    const { start } = await setup(null, undefined, [])
-
-    expect((await start(5)).details).toMatchObject({ started: false, reason: 'not_signed_in' })
+    expect(tools.map((t) => t.name)).not.toContain('start_practice')
   })
 })
 
-describe('record_practice_result before and after start_practice', () => {
-  it('refuses before start_practice and says to call it first', async () => {
+describe('record_practice_result on a session', () => {
+  it('refuses when the session has no items', async () => {
     const { call } = await setup('u1', undefined, [])
 
     const out = await call({ itemId: 'item-1' })
 
     expect(out.details).toEqual({ recorded: false, reason: 'not_started' })
-    expect(out.content[0].text).toContain('start_practice')
+    expect(out.content[0].text).toContain('no items')
   })
 
-  it('refuses an id the tutor did not declare', async () => {
-    const { call, start } = await setup('u1', undefined, [])
-    await start(5)
+  it('refuses an id that is not one of the session items', async () => {
+    const { call } = await setup('u1', undefined, numbered(5))
 
     const out = await call({ itemId: 'item-9' })
 
@@ -355,9 +277,8 @@ describe('record_practice_result before and after start_practice', () => {
     expect(out.content[0].text).toContain('Still without a result: item-1, item-2, item-3, item-4, item-5')
   })
 
-  it('finishes and scores after the last declared item', async () => {
-    const { call, start, store, session } = await setup('u1', undefined, [])
-    await start(5)
+  it('finishes and scores after the last item', async () => {
+    const { call, store, session } = await setup('u1', undefined, numbered(5))
 
     for (let i = 1; i <= 4; i++) expect((await call({ itemId: `item-${i}`, correct: i !== 2, correction: 'c', missNote: 'n' })).details.recorded).toBe(true)
     expect((await store.getById('u1', session.id))!.finishedAt).toBeNull()
