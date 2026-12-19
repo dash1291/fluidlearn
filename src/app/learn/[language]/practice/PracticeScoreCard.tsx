@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react'
 import Link from 'next/link'
+import { Check, X } from 'lucide-react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { useLanguage } from '@/lang-app/grading/LanguageContext'
 import type { PracticeSummaryData } from '@/lang-app/practice/summary'
@@ -27,23 +28,23 @@ function ScoreHistory({ summary }: { summary: PracticeSummaryData }) {
           <line x1="30" y1="60" x2="310" y2="60" />
           <line x1="30" y1="20" x2="310" y2="20" />
         </g>
-        <g fontSize="10" fill="#6b6b67" textAnchor="end">
+        <g fontSize="10" fill="#5e5e59" textAnchor="end">
           <text x="24" y="103">0</text>
           <text x="24" y="63">{Number.isInteger(half) ? half : half.toFixed(1)}</text>
           <text x="24" y="23">{summary.size}</text>
         </g>
         <polyline
           fill="none"
-          stroke="#2563eb"
+          stroke="#1a1a18"
           strokeWidth="2"
           strokeLinejoin="round"
           points={points.map((p, i) => `${x(i)},${y(p)}`).join(' ')}
         />
         {points.map((p, i) =>
           i === last ? (
-            <circle key={i} cx={x(i)} cy={y(p)} r="5" fill="#2563eb" />
+            <circle key={i} cx={x(i)} cy={y(p)} r="5" fill="#1a1a18" />
           ) : (
-            <circle key={i} cx={x(i)} cy={y(p)} r="3.5" fill="#ffffff" stroke="#2563eb" strokeWidth="2" />
+            <circle key={i} cx={x(i)} cy={y(p)} r="3.5" fill="#ffffff" stroke="#1a1a18" strokeWidth="2" />
           ),
         )}
         <g fontSize="10" fill="#1a1a18" textAnchor="middle">
@@ -51,7 +52,7 @@ function ScoreHistory({ summary }: { summary: PracticeSummaryData }) {
             <text key={i} x={x(i)} y={y(p) - 8} fontWeight={i === last ? 700 : 400}>{p.score}</text>
           ))}
         </g>
-        <g fontSize="10" fill="#6b6b67" textAnchor="middle">
+        <g fontSize="10" fill="#5e5e59" textAnchor="middle">
           {points.map((_, i) => (
             <text key={i} x={x(i)} y="115">{i === last ? 'This' : i + 1}</text>
           ))}
@@ -87,7 +88,10 @@ export function PracticeScoreCard({ input }: ExerciseComponentProps<PracticeSumm
                 <strong>{r.label}</strong>
                 {r.correct && <>: {r.answer}</>}
               </span>
-              <span className={`score-mark ${r.correct ? 'right' : 'wrong'}`}>{r.correct ? 'Right' : 'Wrong'}</span>
+              <span className={`score-mark ${r.correct ? 'right' : 'wrong'}`}>
+                {r.correct ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
+                {r.correct ? 'Correct' : 'Not quite'}
+              </span>
               {!r.correct && (
                 <span className="score-sub">
                   You wrote {r.answer}. <span className="score-correction">Correct: {r.correctForm}.</span>

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
 import { useCardVerdict } from './practiceVerdicts'
+import { cardClass, FeedbackBand } from './FeedbackBand'
 
 interface ArrangeInput {
   words: string[]
@@ -45,7 +46,8 @@ export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit
   const displayWords = submitted ? (skipped ? [] : (result?.order ?? arranged)) : arranged
 
   return (
-    <div className="exercise-card">
+    <>
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Arrange</span>
       </div>
@@ -55,7 +57,7 @@ export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit
           <span className="arrange-placeholder">Tap words below to build the sentence</span>
         )}
         {displayWords.length === 0 && submitted && skipped && (
-          <span className="arrange-placeholder" style={{ opacity: 0.5 }}>—</span>
+          <span className="arrange-placeholder" style={{ opacity: 'var(--faded)' }}>—</span>
         )}
         {displayWords.map((word, idx) => (
           <button
@@ -68,9 +70,6 @@ export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit
           </button>
         ))}
       </div>
-      {submitted && !skipped && verdict?.correct === false && (
-        <p className="correction-text">Answer: {verdict.correctForm}</p>
-      )}
       {!submitted && (
         <div className="arrange-available">
           {available.map((word, idx) => (
@@ -84,5 +83,7 @@ export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit
         <button className="btn-primary" onClick={handleSubmit} disabled={arranged.length === 0}>Check</button>
       )}
     </div>
+    {submitted && !skipped && verdict && <FeedbackBand correct={verdict.correct} answer={verdict.correctForm} />}
+    </>
   )
 }

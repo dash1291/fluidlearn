@@ -5,6 +5,7 @@ import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
 import { optionClass } from './optionClass'
 import { useCardVerdict } from './practiceVerdicts'
+import { cardClass, FeedbackBand } from './FeedbackBand'
 
 interface MultipleChoiceInput {
   question: string
@@ -39,7 +40,8 @@ export function MultipleChoice({
     optionClass(idx, { submitted, skipped: isSkipped(result), selected, correctIndex: input.correct_index, tutorCorrect: verdict?.correct })
 
   return (
-    <div className="exercise-card">
+    <>
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Multiple Choice</span>
       </div>
@@ -53,5 +55,9 @@ export function MultipleChoice({
         ))}
       </div>
     </div>
+    {submitted && !isSkipped(result) && verdict && (
+      <FeedbackBand correct={verdict.correct} answer={verdict.correctForm || input.options[input.correct_index]} />
+    )}
+    </>
   )
 }

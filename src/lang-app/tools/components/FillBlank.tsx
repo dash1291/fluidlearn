@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
 import { useCardVerdict } from './practiceVerdicts'
+import { cardClass, FeedbackBand } from './FeedbackBand'
 
 interface FillBlankInput {
   sentence_template: string
@@ -36,7 +37,8 @@ export function FillBlank({ input, submitted, result, toolCallId, onSubmit }: Ex
   const isCorrect = verdict?.correct
 
   return (
-    <div className="exercise-card">
+    <>
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Fill in the Blank</span>
       </div>
@@ -59,15 +61,12 @@ export function FillBlank({ input, submitted, result, toolCallId, onSubmit }: Ex
         )}
         <span>{parts[1]}</span>
       </div>
-      {submitted && !skipped && isCorrect === false && (
-        <p className="correction-text">
-          Answer: {verdict?.correctForm}
-        </p>
-      )}
       {input.translation && <p className="translation-hint">{input.translation}</p>}
       {!submitted && (
         <button className="btn-primary" onClick={handleSubmit} disabled={!answer.trim()}>Check</button>
       )}
     </div>
+    {submitted && !skipped && verdict && <FeedbackBand correct={verdict.correct} answer={verdict.correctForm} />}
+    </>
   )
 }

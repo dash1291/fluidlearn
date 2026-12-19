@@ -1,6 +1,7 @@
 'use client'
 
 import type { ExerciseComponentProps } from '@fluid/ui'
+import { cardClass } from './FeedbackBand'
 
 interface LessonInput {
   title: string
@@ -12,7 +13,7 @@ export function LessonCard({ input, submitted, onSubmit }: ExerciseComponentProp
   const paragraphs = input.content.split('\n').filter(Boolean)
 
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted, 'lesson-card')}>
       <div className="exercise-card-header">
         <span className="exercise-label">Lesson</span>
         <h3 className="exercise-title">{input.title}</h3>

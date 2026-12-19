@@ -6,6 +6,7 @@ import { isSkipped } from '@fluid/ui'
 import { Mic, Volume2 } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { SUPPORTED_LANGUAGES } from '@/lang-app/config'
+import { cardClass } from './FeedbackBand'
 
 interface PronunciationDrillInput {
   word: string
@@ -145,7 +146,7 @@ export function PronunciationDrill({ input, submitted, result, onSubmit }: Exerc
   }
 
   return (
-    <div className="exercise-card">
+    <div className={cardClass(submitted)}>
       <div className="exercise-card-header">
         <span className="exercise-label">Pronunciation</span>
       </div>
