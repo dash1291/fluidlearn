@@ -18,10 +18,10 @@ export async function resolveSession(args: {
   random: () => number
 }): Promise<ResolvedPractice> {
   const { store, userId, language, now, listCompactions, random } = args
-  const [sessions, compactions] = await Promise.all([store.listForLanguage(userId, language), listCompactions()])
+  const sessions = await store.listForLanguage(userId, language)
   const withItems = async (session: PracticeSession): Promise<PracticeSession> => {
     const items = selectPracticeItems({
-      compactions,
+      compactions: await listCompactions(),
       sessions,
       currentSessionId: session.id,
       random,
