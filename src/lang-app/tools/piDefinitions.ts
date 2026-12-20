@@ -4,6 +4,7 @@ import { getLanguage } from '@/lang-app/config'
 import { designPlan, expandUnit } from '@/lang-app/plan/designer'
 import { findUnit, nextUnitAfter } from '@/lang-app/plan/progress'
 import type { UnitLocation } from '@/lang-app/plan/progress'
+import { readMultipleChoiceOptions } from '@/lang-app/tools/multipleChoiceOptions'
 import type { LearnerBrief, LearningPlan, UnitDetail } from '@/lang-app/memory/types'
 
 type SendFn = (event: object) => void
@@ -64,19 +65,22 @@ function sortedLower(items: string[]): string[] {
 }
 
 // Throwing returns the message to the agent as a tool error so it retries.
-function validateMultipleChoice(p: { question: string; options: string[]; correct_index: number }) {
-  if (!Number.isInteger(p.correct_index) || p.correct_index < 0 || p.correct_index >= p.options.length) {
-    throw new Error(`correct_index ${p.correct_index} is out of range for ${p.options.length} options.`)
+function validateMultipleChoice(p: { question: string; options: unknown; correct_index: number }): string[] {
+  const options = readMultipleChoiceOptions(p.options)
+  if (!options) throw new Error('options must be an array of 2 to 4 strings.')
+  if (!Number.isInteger(p.correct_index) || p.correct_index < 0 || p.correct_index >= options.length) {
+    throw new Error(`correct_index ${p.correct_index} is out of range for ${options.length} options.`)
   }
-  if (new Set(sortedLower(p.options)).size !== p.options.length) {
+  if (new Set(sortedLower(options)).size !== options.length) {
     throw new Error('Options must be distinct. Rewrite the question with four different options.')
   }
-  const leaked = p.options.find(o => containsPhrase(p.question, o))
+  const leaked = options.find(o => containsPhrase(p.question, o))
   if (leaked) {
     throw new Error(
       `The option "${leaked}" appears in the question text, so the question gives away or contradicts its own answer. Ask in one direction only: either show the target-language word and offer English meanings, or show the English (or a number, picture description, etc.) and offer target-language words.`,
     )
   }
+  return options
 }
 
 function validateFillBlank(p: { sentence_template: string; correct_answer: string }) {
@@ -270,9 +274,9 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
         ),
       }),
       execute: async (toolCallId, params) => {
-        const p = params as { question: string; options: string[]; correct_index: number }
-        validateMultipleChoice(p)
-        rejectIfJustIntroduced('word-level multiple choice', p.options[p.correct_index])
+        const p = params as { question: string; options: unknown; correct_index: number }
+        const options = validateMultipleChoice(p)
+        rejectIfJustIntroduced('word-level multiple choice', options[p.correct_index])
         return waitForUser(toolCallId, 'show_multiple_choice', params, send)
       },
     },
