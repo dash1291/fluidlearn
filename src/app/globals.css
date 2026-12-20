@@ -319,6 +319,9 @@ button {
 
 .btn-icon { width: 18px; height: 18px; margin-right: 6px; flex-shrink: 0; }
 
+.back-link { width: 40px; padding: 0; }
+.back-link .btn-icon { margin-right: 0; }
+
 .send-button,
 .search-submit,
 .search-toggle,
