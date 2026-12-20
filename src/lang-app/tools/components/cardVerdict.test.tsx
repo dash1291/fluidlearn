@@ -95,3 +95,25 @@ describe('translation and arrange verdicts', () => {
     expect(html).toContain('Answer: a b')
   })
 })
+
+describe('multiple choice options stored as a JSON string', () => {
+  it('renders the four options', () => {
+    const input = { question: 'q', options: '["ashte", "kooda", "matthu", "jotege"]', correct_index: 1 }
+    const html = render(MultipleChoice, { input, toolCallId: 'card1', result: { selected_index: 0 } }, {})
+    expect(html.match(/option-letter/g)).toHaveLength(4)
+    expect(html).toContain('jotege')
+  })
+
+  it('shows the correct option from the parsed options as the answer', () => {
+    const input = { question: 'q', options: '["ashte", "kooda", "matthu", "jotege"]', correct_index: 1 }
+    const html = render(MultipleChoice, { input, toolCallId: 'card1', result: { selected_index: 0 } }, { card1: { correct: false, correctForm: '' } })
+    expect(html).toContain('Answer: kooda')
+  })
+
+  it('renders an error state for unreadable options', () => {
+    const input = { question: 'q', options: 'ashte, kooda', correct_index: 1 }
+    const html = render(MultipleChoice, { input, toolCallId: 'card1' }, {})
+    expect(html).toContain('This card could not be shown')
+    expect(html).not.toContain('option-letter')
+  })
+})
