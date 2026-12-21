@@ -24,6 +24,7 @@ export async function resolveSession(args: {
       compactions: await listCompactions(),
       sessions,
       currentSessionId: session.id,
+      now,
       random,
     })
     if (items.length === 0) return session

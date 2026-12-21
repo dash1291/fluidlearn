@@ -3,6 +3,8 @@ import type { CompactionRecord } from './compactions'
 import { itemKey, selectPracticeItems } from './select'
 import type { PracticeItem, PracticeResult, PracticeSession } from './types'
 
+const DAY = 86_400_000
+const NOW = 1_000 * DAY
 const names = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`)
 
 const compaction = (createdAt: number, texts: string[]): CompactionRecord => ({
@@ -18,9 +20,9 @@ const wordItem = (id: string, word: string, sourceKey?: string): PracticeItem =>
   ...(sourceKey ? { sourceKey } : {}),
 })
 
-const answered = (itemId: string, at: number): PracticeResult => ({
+const answered = (itemId: string, at: number, correct = true): PracticeResult => ({
   itemId,
-  correct: true,
+  correct,
   answer: 'a',
   correctForm: 'a',
   correction: '',
@@ -53,7 +55,7 @@ function seeded(seed: number) {
 }
 
 const pick = (args: { compactions: CompactionRecord[]; sessions?: PracticeSession[]; random?: () => number }) =>
-  selectPracticeItems({ sessions: [], currentSessionId: 'current', random: seeded(1), ...args })
+  selectPracticeItems({ sessions: [], currentSessionId: 'current', now: NOW, random: seeded(1), ...args })
 
 const keys = (items: PracticeItem[]) => items.map((i) => i.sourceKey)
 
@@ -143,6 +145,34 @@ describe('selectPracticeItems', () => {
     expect(keys(items).slice(4, 7)).toHaveLength(3)
     expect(keys(items).slice(4, 7).every((k) => k!.startsWith('o'))).toBe(true)
     expect(keys(items).slice(7).every((k) => k!.startsWith('l'))).toBe(true)
+  })
+
+  it('gives a review slot to a past-due item before a not-due one', () => {
+    const stale = names('s', 4)
+    const fresh = names('f', 4)
+    const items = pick({
+      compactions: [compaction(1, [...stale, ...fresh, 'x'])],
+      sessions: [
+        session('s1', NOW - 10 * DAY, stale),
+        session('s2', NOW - 1000, fresh),
+        session('s3', NOW - 500, ['x']),
+      ],
+    })
+
+    expect(keys(items).slice(0, 4).sort()).toEqual(stale)
+  })
+
+  it('gives a review slot to a recently missed not-due item before a clean not-due one', () => {
+    const missed = names('m', 4)
+    const clean = names('c', 4)
+    const missedSession = session('s1', NOW - 2000, missed)
+    missedSession.results = missedSession.results.map((r) => ({ ...r, correct: false, missNote: 'slip' }))
+    const items = pick({
+      compactions: [compaction(1, [...missed, ...clean, 'x'])],
+      sessions: [missedSession, session('s2', NOW - 1000, clean), session('s3', NOW - 500, ['x'])],
+    })
+
+    expect(keys(items).slice(0, 4).sort()).toEqual(missed)
   })
 
   it('counts "Nandri" and "nandri." once, learned at the earliest compaction', () => {

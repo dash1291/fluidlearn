@@ -8,6 +8,8 @@ import type { LanguageMemoryData } from '@/lang-app/memory/types'
 import { areasToWorkOn } from '@/lang-app/practice/session'
 import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
+import { loadPracticeNudge } from '@/lang-app/practice/nudge'
+import type { PracticeNudge } from '@/lang-app/practice/nudge'
 import { createSupabasePracticeStore, isSessionId } from '@/lang-app/practice/store'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +33,8 @@ export default async function LearnPage({ params, searchParams }: Props) {
   let timeResult = null
   let extractItems: ExtractItem[] = []
   let practiceHandoff: { sessionId: string; areaCount: number } | null = null
+
+  let practiceNudge: PracticeNudge = null
 
   if (user) {
     const [convResult, memResult, tResult, compactions] = await Promise.all([
@@ -63,6 +67,9 @@ export default async function LearnPage({ params, searchParams }: Props) {
     extractItems = compactions.flatMap(c => c.extract?.items ?? [])
 
     const practiceStore = createSupabasePracticeStore(supabase)
+    if (!isSessionId(practiceSession)) {
+      practiceNudge = await loadPracticeNudge(compactions, () => practiceStore.listForLanguage(user.id, lang.code), Date.now())
+    }
     if (isSessionId(practiceSession)) {
       try {
         const session = await practiceStore.getById(user.id, practiceSession)
@@ -91,6 +98,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
           initialMemory={initialMemory}
           initialExtractItems={extractItems}
           practiceHandoff={practiceHandoff}
+          practiceNudge={practiceNudge}
           authenticated={!!user}
         />
       </div>

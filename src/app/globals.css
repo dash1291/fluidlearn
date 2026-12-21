@@ -94,6 +94,36 @@ button {
   border-radius: 9999px;
 }
 
+.learn-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 680px;
+  margin: 8px auto;
+  padding: 6px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.learn-nudge .btn-primary,
+.learn-nudge .btn-secondary {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  padding: 4px 12px;
+  min-height: 28px;
+}
+
 .summary-note details {
   margin-top: 6px;
   text-align: left;
