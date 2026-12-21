@@ -80,7 +80,7 @@ export function SentenceArrange({ input, submitted, result, toolCallId, onSubmit
         </div>
       )}
       {!submitted && (
-        <button className="btn-primary" onClick={handleSubmit} disabled={arranged.length === 0}>Check</button>
+        <button className="btn-primary" onClick={handleSubmit} disabled={arranged.length === 0}>Submit</button>
       )}
     </div>
     {submitted && !skipped && verdict && <FeedbackBand correct={verdict.correct} answer={verdict.correctForm} />}

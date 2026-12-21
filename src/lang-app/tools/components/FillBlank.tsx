@@ -5,6 +5,7 @@ import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
 import { useCardVerdict } from './practiceVerdicts'
 import { cardClass, FeedbackBand } from './FeedbackBand'
+import { shouldSubmitOnKey } from './shouldSubmitOnKey'
 
 interface FillBlankInput {
   sentence_template: string
@@ -53,7 +54,7 @@ export function FillBlank({ input, submitted, result, toolCallId, onSubmit }: Ex
             className="blank-input"
             value={answer}
             onChange={e => setAnswer(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+            onKeyDown={e => shouldSubmitOnKey(e) && handleSubmit()}
             autoFocus
             autoComplete="off"
             spellCheck={false}
@@ -63,7 +64,7 @@ export function FillBlank({ input, submitted, result, toolCallId, onSubmit }: Ex
       </div>
       {input.translation && <p className="translation-hint">{input.translation}</p>}
       {!submitted && (
-        <button className="btn-primary" onClick={handleSubmit} disabled={!answer.trim()}>Check</button>
+        <button className="btn-primary" onClick={handleSubmit} disabled={!answer.trim()}>Submit</button>
       )}
     </div>
     {submitted && !skipped && verdict && <FeedbackBand correct={verdict.correct} answer={verdict.correctForm} />}
