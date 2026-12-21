@@ -14,6 +14,8 @@ import { createClient } from '@/lib/supabase/client'
 import { lsSet } from '@fluid/ui'
 import { PRACTICE_AREAS_MESSAGE } from '@/lang-app/practice/areas'
 import { sendThroughChatInput } from './sendThroughChatInput'
+import { LearnNudge } from './LearnNudge'
+import type { PracticeNudge } from '@/lang-app/practice/nudge'
 import { VocabularyPanel } from './VocabularyPanel'
 import { lessonExampleWords } from '@/lang-app/memory/lessonExamples'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
@@ -26,10 +28,11 @@ interface Props {
   initialMemory: LanguageMemoryData | null
   initialExtractItems?: ExtractItem[]
   practiceHandoff?: { sessionId: string; areaCount: number } | null
+  practiceNudge?: PracticeNudge
   authenticated?: boolean
 }
 
-export function LearnClient({ language, languageName, initialMessages, initialMemory, initialExtractItems = [], practiceHandoff = null, authenticated = false }: Props) {
+export function LearnClient({ language, languageName, initialMessages, initialMemory, initialExtractItems = [], practiceHandoff = null, practiceNudge = null, authenticated = false }: Props) {
   const router = useRouter()
   const [handoff] = useState(practiceHandoff)
   const handoffSent = useRef(false)
@@ -286,6 +289,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
           <span className="summary-note-label">From practice session: {handoff.areaCount} {handoff.areaCount === 1 ? 'area' : 'areas'}</span>
         </div>
       )}
+      <LearnNudge nudge={practiceNudge} language={language} fromPractice={!!handoff} />
       <AgentView
         agentConfig={agentConfig}
         registry={registry}

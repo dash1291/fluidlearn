@@ -3,6 +3,8 @@ import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import { streamSimpleOpenAICompletions } from '@earendil-works/pi-ai/openai-completions'
 import { TUTOR_MODEL } from '@/lang-app/models'
 import { practicePromptFromParams } from '@/lang-app/practice/prompt'
+import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
+import { promptFactsFor } from '@/lang-app/practice/promptFacts'
 import { createSupabasePracticeStore } from '@/lang-app/practice/store'
 import { createPracticeTools } from '@/lang-app/practice/tools'
 import type { PracticeMessage } from '@/lang-app/practice/types'
@@ -45,9 +47,22 @@ export const POST = createAgentRoute({
   loadHistory: async (params, request) => {
     const user = await getUser(request)
     if (!user) throw new Error('Not signed in.')
-    const session = await (await store()).getById(user.id, params.sessionId as string)
+    const supabase = await createClient()
+    const language = params.language as string
+    const practiceStore = await store()
+    const [session, facts] = await Promise.all([
+      practiceStore.getById(user.id, params.sessionId as string),
+      Promise.all([
+        createSupabaseCompactionStore(supabase).listForLanguage(user.id, language),
+        practiceStore.listForLanguage(user.id, language),
+      ]).catch((error) => {
+        console.error('practice facts failed', error)
+        return null
+      }),
+    ])
     if (!session) throw new Error('Practice session not found.')
     params.declaredItems = session.items
+    if (facts) params.practiceFacts = promptFactsFor({ compactions: facts[0], sessions: facts[1], session, now: Date.now() })
     return session.messages as unknown as AgentMessage[]
   },
   saveHistory: async (messages, params, request) => {

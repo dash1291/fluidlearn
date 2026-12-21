@@ -2,6 +2,8 @@ import { languageNotes } from '../system-prompt'
 import { verbReferenceFor } from '../reference/verb-reference'
 import { itemLabel } from './summary'
 import type { PracticeItem } from './types'
+import { factsSection } from './promptFacts'
+import type { PromptFacts } from './promptFacts'
 
 export const PRACTICE_START_TRIGGER = '__practice_start__'
 
@@ -13,8 +15,9 @@ export function getPracticePrompt(args: {
   referenceTable?: string
   userPreferences?: string | null
   learnSummary?: string | null
+  facts?: PromptFacts | null
 }): string {
-  const { language, languageName, material, declaredItems = [], referenceTable, userPreferences, learnSummary } = args
+  const { language, languageName, material, declaredItems = [], referenceTable, userPreferences, learnSummary, facts } = args
   const learnSummarySection = learnSummary
     ? `## What the tutor knows about this learner from Learn\n\n${learnSummary}\n\nPreferences stated there (script, romanization, level) apply to every message and to the arguments of every exercise card.\n\n`
     : ''
@@ -51,12 +54,13 @@ ${startSection}- Ask about one item at a time, in a sentence, with the exercise 
 - Discussion the learner starts is welcome. Answer it briefly, then return to the next item.
 - Never tell the learner the session is finished, and never write a closing line, unless the item being recorded is the only item left without a result. Otherwise ask the next question.
 - When the answered item is the last one without a result, reply in ONE response with a closing line of one or two sentences as text, then record_practice_result only, and no exercise card. The score card appears on its own, so do not repeat the score or list the results.
+- The closing line may use the history below. When the verdict is learn, it may say it is a good time to learn something new in Learn. When the verdict is practise, it may encourage another practice session soon. When an item was missed in this session or has earlier misses, it may name what is slipping, using its miss note. Never state a count or number of items.
 
 ## Session Start
 
 When the user's first message is "${PRACTICE_START_TRIGGER}", ${startLine}
 
-${learnSummarySection}${materialSection}${preferencesSection}${languageNotes(language, languageName)}${referenceSection}`
+${learnSummarySection}${factsSection(facts)}${materialSection}${preferencesSection}${languageNotes(language, languageName)}${referenceSection}`
 }
 
 export function practicePromptFromParams(params: Record<string, unknown>): string {
@@ -68,5 +72,6 @@ export function practicePromptFromParams(params: Record<string, unknown>): strin
     referenceTable: verbReferenceFor(params.language as string),
     userPreferences: (params.userPreferences as string | null | undefined) ?? null,
     learnSummary: (params.learnSummary as string | null | undefined) ?? null,
+    facts: (params.practiceFacts as PromptFacts | null | undefined) ?? null,
   })
 }
