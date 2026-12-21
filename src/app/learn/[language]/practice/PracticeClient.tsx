@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { AgentView } from '@fluid/ui'
+import { AgentView, type DisplayItem } from '@fluid/ui'
 import { languageComponentRegistry } from '@/lang-app/tools/registry'
 import { LanguageProvider } from '@/lang-app/grading/LanguageContext'
 import { LanguageMemoryStore } from '@/lang-app/memory/store'
@@ -94,6 +94,8 @@ export function PracticeClient({
       startTrigger: PRACTICE_START_TRIGGER,
       formatResult: formatPracticeResult,
       onToolCall: refreshProgress,
+      holdReplyUntil: (item: DisplayItem) =>
+        item.kind === 'exercise' && item.toolName === PRACTICE_RECORD_TOOL,
       onTurnComplete: refreshProgress,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
