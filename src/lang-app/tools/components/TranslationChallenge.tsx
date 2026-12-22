@@ -5,6 +5,7 @@ import type { ExerciseComponentProps } from '@fluid/ui'
 import { isSkipped } from '@fluid/ui'
 import { useCardVerdict } from './practiceVerdicts'
 import { cardClass, FeedbackBand } from './FeedbackBand'
+import { shouldSubmitOnKey } from './shouldSubmitOnKey'
 
 interface TranslationInput {
   prompt: string
@@ -23,6 +24,11 @@ export function TranslationChallenge({ input, submitted, result, toolCallId, onS
   const [answer, setAnswer] = useState(result?.answer ?? '')
   const skipped = isSkipped(result)
 
+  const handleSubmit = () => {
+    if (!answer.trim()) return
+    onSubmit({ answer: answer.trim(), toolCallId })
+  }
+
   return (
     <>
     <div className={cardClass(submitted)}>
@@ -38,6 +44,11 @@ export function TranslationChallenge({ input, submitted, result, toolCallId, onS
           className="translation-input"
           value={answer}
           onChange={e => setAnswer(e.target.value)}
+          onKeyDown={e => {
+            if (!shouldSubmitOnKey(e)) return
+            e.preventDefault()
+            handleSubmit()
+          }}
           placeholder="Type your translation..."
           rows={2}
           autoFocus
@@ -50,8 +61,8 @@ export function TranslationChallenge({ input, submitted, result, toolCallId, onS
         </div>
       )}
       {!submitted && (
-        <button className="btn-primary" onClick={() => onSubmit({ answer: answer.trim(), toolCallId })} disabled={!answer.trim()}>
-          Check
+        <button className="btn-primary" onClick={handleSubmit} disabled={!answer.trim()}>
+          Submit
         </button>
       )}
     </div>
