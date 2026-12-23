@@ -14,6 +14,8 @@ import { markerAdvancer, readMarker } from '@/lang-app/practice/marker'
 import { MAX_SUMMARY_INPUT_CHARS, extractTaught } from '@/lang-app/practice/extractTaught'
 import { loadPracticeAreasBlock } from '@/lang-app/practice/areas'
 import { createSupabasePracticeStore } from '@/lang-app/practice/store'
+import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
+import type { DesignStore } from '@/lang-app/plan/designStore'
 import {
   createSupabaseCompactionStore,
   recordCompaction,
@@ -71,6 +73,7 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 
 // loadHistory runs before buildSystemPrompt and sees the same params object.
 const practiceAreas = new WeakMap<object, string>()
+const designContexts = new WeakMap<object, { store: DesignStore; userId: string }>()
 
 // Curriculum design runs inside a tool call; 300 is the Hobby plan ceiling.
 export const maxDuration = 300
@@ -92,6 +95,7 @@ export const POST = createAgentRoute({
       language: params.language as string | undefined,
       memoryContext: params.memoryContext as string | null | undefined,
       plan: params.plan as LearningPlan | null | undefined,
+      design: designContexts.get(params),
     }),
     createLearnVerdictTool(send, answeredToolCallId),
   ],
@@ -99,6 +103,7 @@ export const POST = createAgentRoute({
     const user = await getUser(request)
     if (!user) return null
     const supabase = await createClient()
+    designContexts.set(params, { store: createSupabaseDesignStore(supabase), userId: user.id })
     if (typeof params.practiceSessionId === 'string') {
       const block = await loadPracticeAreasBlock(
         createSupabasePracticeStore(supabase),

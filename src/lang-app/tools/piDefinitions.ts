@@ -1,7 +1,12 @@
 import { Type } from '@earendil-works/pi-ai'
 import type { AgentTool, AgentToolResult } from '@earendil-works/pi-agent-core'
 import { getLanguage } from '@/lang-app/config'
-import { designPlan, expandUnit } from '@/lang-app/plan/designer'
+import { designPlan, designRoadmap, expandUnit } from '@/lang-app/plan/designer'
+import { runRoadmapDesign } from '@/lang-app/plan/designRun'
+import type { RoadmapDesigner, UnitExpander } from '@/lang-app/plan/designRun'
+import type { DesignStore } from '@/lang-app/plan/designStore'
+import type { LearnerProfile } from '@/lang-app/plan/designer'
+import type { DesignedPlan } from '@/lang-app/memory/types'
 import { findUnit, nextUnitAfter } from '@/lang-app/plan/progress'
 import type { UnitLocation } from '@/lang-app/plan/progress'
 import { readMultipleChoiceOptions } from '@/lang-app/tools/multipleChoiceOptions'
@@ -123,10 +128,17 @@ export interface LanguageToolContext {
   language?: string
   memoryContext?: string | null
   plan?: LearningPlan | null
+  design?: { store: DesignStore; userId: string }
+  designers?: {
+    roadmap: RoadmapDesigner
+    plan: (profile: LearnerProfile) => Promise<DesignedPlan>
+    expand: UnitExpander
+  }
 }
 
 export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {}): AgentTool<any>[] {
-  const { language, memoryContext, plan } = ctx
+  const { language, memoryContext, plan, design } = ctx
+  const designers = ctx.designers ?? { roadmap: designRoadmap, plan: designPlan, expand: expandUnit }
   const languageName = (language && getLanguage(language)?.name) || language || 'the target language'
 
   // Words presented by a vocabulary or lesson card earlier in this same turn.
@@ -405,9 +417,7 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       }),
       execute: async (toolCallId, params) => {
         const p = params as { goal: string; isDefault: boolean; level: string } & LearnerBrief
-        const designed = await designPlan({
-          language: language ?? 'unknown',
-          languageName,
+        const request = {
           goal: p.goal,
           isDefault: p.isDefault,
           level: p.level,
@@ -419,7 +429,18 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
             ...(p.notes ? { notes: p.notes } : {}),
           },
           learnerContext: memoryContext ?? null,
-        })
+        }
+        const lang = language ?? 'unknown'
+        if (design) {
+          const roadmap = await runRoadmapDesign(
+            { store: design.store, design: designers.roadmap },
+            { userId: design.userId, language: lang, languageName },
+            request,
+          )
+          if (!roadmap) return waitForUser(toolCallId, 'set_learning_plan', { goal: p.goal, level: p.level, designFailed: true }, send)
+          return waitForUser(toolCallId, 'set_learning_plan', roadmap, send)
+        }
+        const designed = await designers.plan({ language: lang, languageName, ...request })
         return waitForUser(toolCallId, 'set_learning_plan', designed, send)
       },
     },
@@ -428,7 +449,7 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       name: 'update_learning_plan',
       label: 'Update Learning Plan',
       description:
-        "Record progress on the roadmap. Call it when the learner has met the current unit's mastery criteria; by default this completes the current unit. Pass completedUnitId to complete a specific unit, or completedMilestoneId to complete a whole milestone. The next unit's vocabulary and exercises are prepared as part of this call, which can take a minute or two; tell the learner before calling.",
+        "Record progress on the roadmap. Call it when the learner has met the current unit's mastery criteria; by default this completes the current unit. Pass completedUnitId to complete a specific unit, or completedMilestoneId to complete a whole milestone. The next unit's vocabulary and exercises are prepared in the background after this call; the learner's screen waits for them.",
       parameters: Type.Object({
         completedUnitId: Type.Optional(
           Type.String({ description: 'The [id] of the unit to mark complete, as shown in the roadmap.' }),
@@ -451,19 +472,21 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
         const next = plan ? unitAfterCompletion(plan, p) : null
         if (next && !next.unit.detail) {
           args.nextUnitId = next.unit.id
-          args.nextUnitDetail = await expandUnit(
-            {
-              language: language ?? 'unknown',
-              languageName,
-              goal: plan!.goal,
-              isDefault: plan!.isDefault,
-              level: plan!.level ?? 'unknown',
-              brief: plan!.brief ?? {},
-              learnerContext: memoryContext ?? null,
-            },
-            plan!,
-            next.unit.id,
-          )
+          if (!design) {
+            args.nextUnitDetail = await designers.expand(
+              {
+                language: language ?? 'unknown',
+                languageName,
+                goal: plan!.goal,
+                isDefault: plan!.isDefault,
+                level: plan!.level ?? 'unknown',
+                brief: plan!.brief ?? {},
+                learnerContext: memoryContext ?? null,
+              },
+              plan!,
+              next.unit.id,
+            )
+          }
         }
         return waitForUser(toolCallId, 'update_learning_plan', args, send)
       },
