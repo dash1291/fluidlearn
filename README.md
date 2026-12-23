@@ -114,6 +114,42 @@ create policy "Users update their own compaction extracts" on learn_compactions 
 alter table learn_compactions add column extract_attempts int not null default 0;
 -- existing conversation_history tables:
 alter table conversation_history add column extracted_through_ts bigint;
+
+create table plan_designs (
+  user_id uuid references auth.users not null,
+  language text not null,
+  attempt_id uuid not null,
+  status text not null check (status in ('designing', 'roadmap', 'failed')),
+  request jsonb not null,
+  roadmap jsonb,
+  error text,
+  started_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, language)
+);
+
+create table plan_design_units (
+  user_id uuid references auth.users not null,
+  language text not null,
+  unit_id text not null,
+  status text not null check (status in ('designing', 'ready', 'failed')),
+  detail jsonb,
+  started_at timestamptz not null default now(),
+  primary key (user_id, language, unit_id)
+);
+
+alter table plan_designs enable row level security;
+alter table plan_design_units enable row level security;
+
+create policy "Users manage their own plan designs"
+  on plan_designs for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create policy "Users manage their own plan design units"
+  on plan_design_units for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 ```
 
 Enable **Row Level Security** and add policies so users can only read/write their own rows.

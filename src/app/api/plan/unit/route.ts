@@ -1,0 +1,30 @@
+import { NextResponse } from 'next/server'
+import { getLanguage } from '@/lang-app/config'
+import { expandUnit } from '@/lang-app/plan/designer'
+import { runUnitDesign } from '@/lang-app/plan/designRun'
+import type { ClientPlan } from '@/lang-app/plan/designRun'
+import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
+import { createClient } from '@/lib/supabase/server'
+
+// Designing one unit takes minutes; 300 is the Hobby plan ceiling.
+export const maxDuration = 300
+
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as { language?: unknown; unitId?: unknown; plan?: unknown } | null
+  if (typeof body?.language !== 'string' || typeof body.unitId !== 'string') {
+    return NextResponse.json({ error: 'language and unitId required' }, { status: 400 })
+  }
+  const language = getLanguage(body.language)
+  if (!language) return NextResponse.json({ error: 'Unknown language' }, { status: 400 })
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
+
+  const outcome = await runUnitDesign(
+    { store: createSupabaseDesignStore(supabase), expand: expandUnit },
+    { userId: data.user.id, language: language.code, languageName: language.name },
+    body.unitId,
+    body.plan && typeof body.plan === 'object' ? (body.plan as ClientPlan) : null,
+  )
+  return NextResponse.json({ status: outcome.status })
+}
