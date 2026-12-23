@@ -4,6 +4,8 @@ import { expandUnit } from '@/lang-app/plan/designer'
 import { runUnitDesign } from '@/lang-app/plan/designRun'
 import type { ClientPlan } from '@/lang-app/plan/designRun'
 import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
+import { createSupabaseSharedPlanStore, ensureUnit, sharedProfile } from '@/lang-app/plan/sharedPlans'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 // Designing one unit takes minutes; 300 is the Hobby plan ceiling.
@@ -20,8 +22,19 @@ export async function POST(request: Request) {
   const { data } = await supabase.auth.getUser()
   if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
+  const admin = createAdminClient()
+  const sharedStore = admin ? createSupabaseSharedPlanStore(admin) : null
   const outcome = await runUnitDesign(
-    { store: createSupabaseDesignStore(supabase), expand: expandUnit },
+    {
+      store: createSupabaseDesignStore(supabase),
+      expand: expandUnit,
+      sharedUnit: sharedStore
+        ? (origin, unitId) =>
+            sharedProfile(origin)
+              ? ensureUnit({ store: sharedStore, expand: expandUnit }, { language: language.code, ...origin }, unitId, language.name)
+              : Promise.resolve(null)
+        : undefined,
+    },
     { userId: data.user.id, language: language.code, languageName: language.name },
     body.unitId,
     body.plan && typeof body.plan === 'object' ? (body.plan as ClientPlan) : null,

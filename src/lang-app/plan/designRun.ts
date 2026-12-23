@@ -1,4 +1,4 @@
-import type { DesignedPlan, LearningPlan, UnitDetail } from '@/lang-app/memory/types'
+import type { DesignedPlan, LearningPlan, PlanOrigin, UnitDetail } from '@/lang-app/memory/types'
 import type { LearnerProfile } from './designer'
 import { effectiveStatus } from './designStore'
 import type { DesignRequest, DesignStore, PlanDesignRow, PlanDesignUnitRow, RoadmapStatus, UnitStatus } from './designStore'
@@ -66,10 +66,12 @@ export type UnitOutcome =
   | { status: 'designing' }
   | { status: 'failed' }
 
-export type ClientPlan = Pick<LearningPlan, 'goal' | 'isDefault' | 'level' | 'brief' | 'pronunciationRules' | 'milestones'>
+export type ClientPlan = Pick<LearningPlan, 'goal' | 'isDefault' | 'level' | 'brief' | 'pronunciationRules' | 'milestones' | 'origin'>
+
+export type SharedUnit = (origin: PlanOrigin, unitId: string) => Promise<UnitDetail | null>
 
 export async function runUnitDesign(
-  deps: { store: DesignStore; expand: UnitExpander; now?: () => number },
+  deps: { store: DesignStore; expand: UnitExpander; sharedUnit?: SharedUnit; now?: () => number },
   who: Who,
   unitId: string,
   clientPlan: ClientPlan | null,
@@ -95,7 +97,8 @@ export async function runUnitDesign(
           brief: clientPlan!.brief ?? {},
           learnerContext: null,
         }
-    const detail = await deps.expand(
+    const shared = roadmap.origin && deps.sharedUnit ? await deps.sharedUnit(roadmap.origin, unitId) : null
+    const detail = shared ?? await deps.expand(
       profile,
       {
         pronunciationRules: roadmap.pronunciationRules,

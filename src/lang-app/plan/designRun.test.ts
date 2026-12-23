@@ -37,6 +37,43 @@ describe('runUnitDesign', () => {
     expect(expand).toHaveBeenCalledWith(expect.objectContaining({ goal: 'order food' }), expect.anything(), 'm1u2')
   })
 
+  it('takes the detail from the shared store when the roadmap has an origin, without expanding', async () => {
+    const store = createMemoryDesignStore()
+    await store.startRoadmap('u', 'kannada', 'a1', request, 0)
+    await store.saveRoadmap('u', 'kannada', 'a1', { ...roadmap, origin: { goalId: 'travel', levelId: 'beginner' } }, 0)
+    const expand = vi.fn()
+    const sharedUnit = vi.fn().mockResolvedValue(detail)
+
+    const outcome = await runUnitDesign({ store, expand, sharedUnit }, who, 'm1u1', null)
+
+    expect(outcome).toEqual({ status: 'ready', detail })
+    expect(sharedUnit).toHaveBeenCalledWith({ goalId: 'travel', levelId: 'beginner' }, 'm1u1')
+    expect(expand).not.toHaveBeenCalled()
+    expect((await store.getUnit('u', 'kannada', 'm1u1'))?.detail).toEqual(detail)
+  })
+
+  it('expands the unit itself when the roadmap has no origin', async () => {
+    const store = createMemoryDesignStore()
+    await store.startRoadmap('u', 'kannada', 'a1', request, 0)
+    await store.saveRoadmap('u', 'kannada', 'a1', roadmap, 0)
+    const expand = vi.fn().mockResolvedValue(detail)
+    const sharedUnit = vi.fn()
+
+    await runUnitDesign({ store, expand, sharedUnit }, who, 'm1u1', null)
+
+    expect(sharedUnit).not.toHaveBeenCalled()
+    expect(expand).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses the origin of the plan the client sent when no roadmap is stored', async () => {
+    const store = createMemoryDesignStore()
+    const sharedUnit = vi.fn().mockResolvedValue(detail)
+
+    await runUnitDesign({ store, expand: vi.fn(), sharedUnit }, who, 'm1u1', { ...roadmap, origin: { goalId: 'work', levelId: 'few-words' } } as never)
+
+    expect(sharedUnit).toHaveBeenCalledWith({ goalId: 'work', levelId: 'few-words' }, 'm1u1')
+  })
+
   it('marks the unit failed when the designer throws', async () => {
     const store = createMemoryDesignStore()
     await store.startRoadmap('u', 'kannada', 'a1', request, 0)

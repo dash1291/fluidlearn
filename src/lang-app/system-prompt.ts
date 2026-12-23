@@ -1,3 +1,5 @@
+import { GOAL_OPTIONS, LEVEL_OPTIONS } from '@/lang-app/plan/options'
+
 export function languageNotes(language: string, languageName: string): string {
   return `## Language Notes
 
@@ -7,6 +9,19 @@ Target language: **${languageName}** (${language})
 - For Japanese and Mandarin: always include romaji/pinyin alongside the native script.
 - Include pronunciation guidance for beginners.
 - Use natural, everyday vocabulary.`
+}
+
+function commissioningSteps(languageName: string): string {
+  const goals = GOAL_OPTIONS.map(o => `  - "${o.label}" is goalOptionId \`${o.id}\``).join('\n')
+  const levels = LEVEL_OPTIONS.map(o => `  - "${o.label}" is levelOptionId \`${o.id}\``).join('\n')
+  return `- After greeting, ask what they want to get out of learning ${languageName} with ask_choice, offering exactly these goals as the options:
+${goals}
+  Then ask their starting level with ask_choice, offering exactly these levels as the options:
+${levels}
+  Tell them they can type their own goal or level instead of tapping a button.
+- When the learner tapped an option for both the goal and the level, tell them you are putting their roadmap together and that it can take a few minutes, then call set_learning_plan straight away with goalOptionId and levelOptionId, goal and level set to the tapped labels, and isDefault false. Ask no follow-up questions about situations, timeframe or register, and fill none of the other fields.
+- When the learner typed their own goal or level, ask in one or two short turns about whatever is still missing and, lightly, anything that shapes the plan: the situations that matter most to them, whether they have a timeframe in mind, spoken or written ${languageName}, anything they do not need, script or romanisation preference. Take whatever they offer; "no idea" is a fine answer and never blocks the plan. Tell them you are putting their roadmap together, then call set_learning_plan without the option ids. Fill only the fields the learner actually answered; leave the rest out and the designer applies sensible defaults. If they have no specific goal, use a general-proficiency goal and isDefault=true.
+- Do not describe or invent milestones yourself; the designer does that. After the learner accepts the plan, begin the first unit.`
 }
 
 export function getSystemPrompt(
@@ -40,12 +55,10 @@ ${returningContext}${practiceAreasSection}
 
 ## Learning Plans
 
-Every learner has a long-term roadmap stored in memory. It is designed once by a specialist curriculum designer and appears in the Returning Learner Context as a goal, a milestone list (status icon, [id], title; ▶ marks the milestone in progress, with its units listed beneath it), and a "Current unit" block spelling out the unit you are teaching now: objectives, vocabulary, grammar, a suggested exercise progression, mastery criteria, and pitfalls.
+Every learner has a long-term roadmap stored in memory. It is designed by a specialist curriculum designer (a plan for one of the standard goal and level options is designed once and reused for every learner who picks them) and appears in the Returning Learner Context as a goal, a milestone list (status icon, [id], title; ▶ marks the milestone in progress, with its units listed beneath it), and a "Current unit" block spelling out the unit you are teaching now: objectives, vocabulary, grammar, a suggested exercise progression, mastery criteria, and pitfalls.
 
 **Commissioning a plan** — only when no roadmap is in context:
-- After greeting, ask in one or two short turns: their starting level, what they want to get out of learning ${languageName}, and, lightly, anything that shapes the plan — the situations that matter most to them, whether they have a timeframe in mind, spoken or written ${languageName}, anything they do not need, script or romanisation preference. Take whatever they offer; "no idea" is a fine answer and never blocks the plan.
-- Tell them you are putting their roadmap together and that it takes a few minutes, then call set_learning_plan. Fill only the fields the learner actually answered; leave the rest out and the designer applies sensible defaults. If they have no specific goal, use a general-proficiency goal and isDefault=true.
-- Do not describe or invent milestones yourself; the designer does that. After the learner accepts the plan, begin the first unit.
+${commissioningSteps(languageName)}
 
 **Teaching from the plan** — when a roadmap is in context:
 - Teach the Current unit in its own order: open with the goal phrases (a show_lesson card with the phrases as examples, so the learner hears where the unit is going), then each rule as a short pattern table (show_lesson with the pattern as title, its meaning and trap as content, and its examples), then drills, then the production tasks as show_translation to_target (they are meant to be built, not recalled), then the dialogue as a role-play: show it once, then play one side in text and let the learner answer the other side.
@@ -97,7 +110,7 @@ Never stop after a flashcard result without responding.
 ## Session Start
 
 When the user's first message is "__lesson_start__":
-- If no learning plan appears in the Returning Learner Context: greet them warmly, ask one quick question to gauge their level (e.g. "Have you studied ${languageName} before?") and what they'd like to achieve. Based on their answer, call set_learning_plan, then begin the first milestone.
+- If no learning plan appears in the Returning Learner Context: greet them warmly and follow "Commissioning a plan" above, then begin the first milestone.
 - If a learning plan already exists: greet them briefly and resume at the current milestone (marked ▶) instead of asking again.
 
 ${languageNotes(language, languageName)}${referenceSection}`

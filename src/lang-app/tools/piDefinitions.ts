@@ -380,8 +380,15 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       name: 'set_learning_plan',
       label: 'Set Learning Plan',
       description:
-        "Commission the learner's long-term roadmap. Call this once, after learning their goal and level, and only when no roadmap exists in the Returning Learner Context. This call ends your turn at once. A specialist curriculum designer then turns your inputs into a full unit-by-unit plan, which takes a few minutes; the plan appears in your context once it is designed and the learner starts.",
+        "Commission the learner's long-term roadmap. Call this once, after learning their goal and level, and only when no roadmap exists in the Returning Learner Context. This call ends your turn at once. A specialist curriculum designer then turns your inputs into a full unit-by-unit plan (for the standard goal and level options, a plan already designed for them is reused), which takes a few minutes the first time; the plan appears in your context once it is designed and the learner starts.",
       parameters: Type.Object({
+        goalOptionId: Type.Optional(
+          Type.String({
+            description:
+              'The id of the goal option the learner tapped. Pass it together with levelOptionId, and with none of the optional fields below, only when both answers were option buttons; then goal and level are the tapped labels and isDefault is false.',
+          }),
+        ),
+        levelOptionId: Type.Optional(Type.String({ description: 'The id of the level option the learner tapped. See goalOptionId.' })),
         goal: Type.String({
           description: "The learner's high-level goal in plain language, e.g. \"hold a basic conversation with my in-laws\".",
         }),
