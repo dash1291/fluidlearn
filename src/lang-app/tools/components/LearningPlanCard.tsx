@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
-import type { DesignedMilestone } from '@/lang-app/memory/types'
+import type { DesignedMilestone, UnitDetail } from '@/lang-app/memory/types'
 import { cardClass } from './FeedbackBand'
+import { usePlanDesignActions } from './planDesign'
 
 interface LearningPlanInput {
   goal?: string
@@ -12,6 +13,8 @@ interface LearningPlanInput {
   completedUnitId?: string
   completedMilestoneId?: string
   nextUnitId?: string
+  nextUnitDetail?: UnitDetail
+  designFailed?: boolean
 }
 
 export function LearningPlanCard({
@@ -19,6 +22,7 @@ export function LearningPlanCard({
   submitted,
   onSubmit,
 }: ExerciseComponentProps<LearningPlanInput, { accepted: boolean }>) {
+  const { unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
   const milestones = input.milestones ?? []
   // A plan request replayed from history carries only the tutor's inputs, not
   // the designed milestones; a progress update carries neither.
@@ -26,16 +30,43 @@ export function LearningPlanCard({
   const isReplayedPlan = !isPlan && typeof input.goal === 'string'
   const isUpdate = !isPlan && !isReplayedPlan
 
-  // Progress updates carry nothing for the user to confirm — acknowledge them
-  // automatically so the lesson continues without a click. The ref guard avoids
-  // a double submit under React StrictMode's dev remount.
+  // Progress updates carry nothing for the user to confirm; they are
+  // acknowledged automatically once the next unit's detail has reached the
+  // browser. The ref guard avoids a double submit under React StrictMode's dev
+  // remount.
+  const nextUnitId = isUpdate && !input.nextUnitDetail ? input.nextUnitId : undefined
+  const nextPrep = nextUnitId ? unitPrep(nextUnitId) : 'ready'
   const acknowledged = useRef(false)
   useEffect(() => {
-    if (!isUpdate || submitted || acknowledged.current) return
+    if (!isUpdate || submitted || acknowledged.current || nextPrep !== 'ready') return
     acknowledged.current = true
     onSubmit({ accepted: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextPrep])
+
+  const requested = useRef(false)
+  useEffect(() => {
+    if (!nextUnitId || submitted || requested.current || nextPrep === 'ready') return
+    requested.current = true
+    requestUnit(nextUnitId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (input.designFailed) {
+    return (
+      <div className={cardClass(submitted)}>
+        <div className="exercise-card-header">
+          <span className="exercise-label">Learning Plan</span>
+        </div>
+        <p style={{ margin: '0 0 12px' }}>Plan design did not finish</p>
+        {!submitted && (
+          <button className="btn-secondary" onClick={retryRoadmap}>
+            Try again
+          </button>
+        )}
+      </div>
+    )
+  }
 
   if (isUpdate) {
     return (
@@ -44,8 +75,17 @@ export function LearningPlanCard({
           <span className="exercise-label">Progress</span>
         </div>
         <p style={{ margin: 0 }}>
-          ✓ {input.completedMilestoneId ? 'Milestone' : 'Unit'} complete{input.nextUnitId ? ' — next unit ready.' : '.'}
+          ✓ {input.completedMilestoneId ? 'Milestone' : 'Unit'} complete
+          {input.nextUnitId && nextPrep === 'ready' ? ' — next unit ready.' : '.'}
         </p>
+        {!submitted && nextPrep === 'preparing' && (
+          <p style={{ margin: '8px 0 0', opacity: 'var(--faded)' }}>Preparing your next unit</p>
+        )}
+        {!submitted && nextPrep === 'failed' && nextUnitId && (
+          <button className="btn-secondary" style={{ marginTop: '8px' }} onClick={() => requestUnit(nextUnitId)}>
+            Try again
+          </button>
+        )}
       </div>
     )
   }
@@ -69,6 +109,8 @@ export function LearningPlanCard({
   }
 
   const unitCount = milestones.reduce((n, m) => n + m.units.length, 0)
+  const firstUnit = milestones[0]?.units[0]
+  const firstPrep = !firstUnit || firstUnit.detail ? 'ready' : unitPrep(firstUnit.id)
 
   return (
     <div className={cardClass(submitted)}>
@@ -108,9 +150,14 @@ export function LearningPlanCard({
         ))}
       </div>
 
-      {!submitted && (
-        <button className="btn-primary" onClick={() => onSubmit({ accepted: true })}>
-          Start Learning
+      {!submitted && firstPrep === 'failed' && firstUnit && (
+        <button className="btn-secondary" onClick={() => requestUnit(firstUnit.id)}>
+          Try again
+        </button>
+      )}
+      {!submitted && firstPrep !== 'failed' && (
+        <button className="btn-primary" disabled={firstPrep !== 'ready'} onClick={() => onSubmit({ accepted: true })}>
+          {firstPrep === 'ready' ? 'Start Learning' : 'Preparing your first unit'}
         </button>
       )}
 
