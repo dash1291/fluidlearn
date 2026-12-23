@@ -21,7 +21,7 @@ export function StudyTimer({ initialTotalSeconds }: Props) {
         if (delta > 0) {
           setSessionSeconds(prev => prev + delta)
           setTotalSeconds(prev => prev + delta)
-          lastTime = now
+          lastTime += delta * 1000
         }
       }
     }
