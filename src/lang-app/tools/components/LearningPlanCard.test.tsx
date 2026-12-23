@@ -51,4 +51,11 @@ describe('LearningPlanCard', () => {
 
     expect(html).toContain('Preparing your next unit')
   })
+
+  it('offers Try again on a progress update when the next unit failed', () => {
+    const html = render({ completedUnitId: 'm1u1', nextUnitId: 'm1u2' }, 'failed')
+
+    expect(html).toContain('Try again')
+    expect(html).not.toContain('Preparing your next unit')
+  })
 })
