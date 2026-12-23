@@ -363,9 +363,7 @@ function toSkeleton(args: Record<string, unknown>): DesignedPlan['milestones'] {
   return milestones
 }
 
-// Designs the roadmap skeleton, then fills in the first unit so the tutor can
-// start teaching as soon as the learner accepts the plan.
-export async function designPlan(profile: LearnerProfile): Promise<DesignedPlan> {
+export async function designRoadmap(profile: LearnerProfile): Promise<DesignedPlan> {
   const args = await callDesigner(
     `${designerRole(profile.languageName)}
 
@@ -378,16 +376,28 @@ When the design is complete, call submit_plan exactly once with the full roadmap
     SUBMIT_PLAN,
     16_000,
   )
-  const milestones = toSkeleton(args)
-  const pronunciationRules = strings(args.pronunciationRules).slice(0, 5)
-  const cultureNotes = strings(args.cultureNotes)
+  return {
+    goal: profile.goal,
+    isDefault: profile.isDefault,
+    level: profile.level,
+    brief: profile.brief,
+    pronunciationRules: strings(args.pronunciationRules).slice(0, 5),
+    cultureNotes: strings(args.cultureNotes),
+    milestones: toSkeleton(args),
+    designedBy: DESIGNER_MODEL.id,
+  }
+}
 
-  const first = milestones[0].units[0]
+// Designs the roadmap, then fills in the first unit so the tutor can start
+// teaching as soon as the learner accepts the plan.
+export async function designPlan(profile: LearnerProfile): Promise<DesignedPlan> {
+  const roadmap = await designRoadmap(profile)
+  const first = roadmap.milestones[0].units[0]
   first.detail = await expandUnit(
     profile,
     {
-      pronunciationRules,
-      milestones: milestones.map(m => ({
+      pronunciationRules: roadmap.pronunciationRules,
+      milestones: roadmap.milestones.map(m => ({
         ...m,
         status: 'pending' as const,
         units: m.units.map(u => ({ ...u, status: 'pending' as const })),
@@ -395,15 +405,5 @@ When the design is complete, call submit_plan exactly once with the full roadmap
     },
     first.id,
   )
-
-  return {
-    goal: profile.goal,
-    isDefault: profile.isDefault,
-    level: profile.level,
-    brief: profile.brief,
-    pronunciationRules,
-    cultureNotes,
-    milestones,
-    designedBy: DESIGNER_MODEL.id,
-  }
+  return roadmap
 }
