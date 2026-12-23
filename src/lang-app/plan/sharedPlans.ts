@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { DesignedPlan, PlanOrigin, UnitDetail } from '@/lang-app/memory/types'
 import type { LearnerProfile } from './designer'
+import { runRoadmapDesign } from './designRun'
 import type { RoadmapDesigner, UnitExpander } from './designRun'
+import type { DesignRequest, DesignStore } from './designStore'
 import { STALE_AFTER_MS, effectiveStatus } from './designStore'
 import { findGoalOption, findLevelOption } from './options'
 
@@ -107,6 +109,37 @@ export async function ensureRoadmap(
     },
     'roadmap',
   )
+}
+
+export async function runSharedRoadmapDesign(
+  deps: { design: DesignStore; shared: SharedPlanStore; roadmap: RoadmapDesigner } & Clock,
+  who: { userId: string; language: string; languageName: string },
+  origin: PlanOrigin,
+): Promise<DesignedPlan | null> {
+  const profile = sharedProfile(origin)
+  if (!profile) return null
+  return runRoadmapDesign(
+    {
+      store: deps.design,
+      design: async () => ({
+        ...(await ensureRoadmap({ ...deps, store: deps.shared, design: deps.roadmap }, { language: who.language, ...origin }, who.languageName)),
+        origin,
+      }),
+    },
+    who,
+    { ...profile, origin },
+  )
+}
+
+export function retryRoadmapDesign(
+  deps: { design: DesignStore; shared: SharedPlanStore | null; roadmap: RoadmapDesigner },
+  who: { userId: string; language: string; languageName: string },
+  request: DesignRequest,
+): Promise<DesignedPlan | null> {
+  if (request.origin && deps.shared) {
+    return runSharedRoadmapDesign({ design: deps.design, shared: deps.shared, roadmap: deps.roadmap }, who, request.origin)
+  }
+  return runRoadmapDesign({ store: deps.design, design: deps.roadmap }, who, request)
 }
 
 export async function ensureUnit(

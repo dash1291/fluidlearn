@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { STALE_AFTER_MS } from './designStore'
 import { detail, roadmap } from './fixtures'
-import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit } from './sharedPlans'
+import { createMemoryDesignStore } from './designStore'
+import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit, retryRoadmapDesign } from './sharedPlans'
 
 const key = { language: 'kannada', goalId: 'travel', levelId: 'beginner' }
 const tick = () => new Promise<void>(resolve => setTimeout(resolve, 1))
@@ -181,5 +182,35 @@ describe('ensureUnit', () => {
     await expect(ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).rejects.toThrow('boom')
     expect((await store.getUnit(key, 'm1u1'))?.status).toBe('failed')
     expect(await ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).toEqual(detail)
+  })
+})
+
+describe('retryRoadmapDesign', () => {
+  const who = { userId: 'u', language: 'kannada', languageName: 'Kannada' }
+  const origin = { goalId: 'travel', levelId: 'beginner' }
+  const typed = { goal: 'talk to my in-laws', isDefault: false, level: 'beginner', brief: {}, learnerContext: 'history' }
+
+  it('retries a failed shared design through the shared store and keeps the origin', async () => {
+    const design = createMemoryDesignStore()
+    const shared = createMemorySharedPlanStore()
+    const roadmapDesigner = vi.fn().mockResolvedValue(roadmap)
+    const request = { goal: 'g', isDefault: false, level: 'l', brief: {}, learnerContext: null, origin }
+
+    const result = await retryRoadmapDesign({ design, shared, roadmap: roadmapDesigner }, who, request)
+
+    expect(result).toEqual({ ...roadmap, origin })
+    expect(shared.roadmaps.size).toBe(1)
+    expect((await design.getDesign('u', 'kannada'))!.roadmap!.origin).toEqual(origin)
+  })
+
+  it('retries a typed-goal design without touching the shared store', async () => {
+    const shared = createMemorySharedPlanStore()
+    const roadmapDesigner = vi.fn().mockResolvedValue(roadmap)
+
+    const result = await retryRoadmapDesign({ design: createMemoryDesignStore(), shared, roadmap: roadmapDesigner }, who, typed)
+
+    expect(result?.origin).toBeUndefined()
+    expect(shared.roadmaps.size).toBe(0)
+    expect(roadmapDesigner).toHaveBeenCalledWith(expect.objectContaining({ learnerContext: 'history' }))
   })
 })

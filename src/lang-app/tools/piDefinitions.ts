@@ -3,6 +3,7 @@ import type { AgentTool, AgentToolResult } from '@earendil-works/pi-agent-core'
 import { getLanguage } from '@/lang-app/config'
 import { designPlan, expandUnit } from '@/lang-app/plan/designer'
 import type { UnitExpander } from '@/lang-app/plan/designRun'
+import { sharedProfile } from '@/lang-app/plan/sharedPlans'
 import type { DesignStore } from '@/lang-app/plan/designStore'
 import type { LearnerProfile } from '@/lang-app/plan/designer'
 import type { DesignedPlan } from '@/lang-app/memory/types'
@@ -421,12 +422,13 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
         ),
       }),
       execute: async (toolCallId, params) => {
-        const p = params as { goal: string; isDefault: boolean; level: string } & LearnerBrief
+        const p = params as { goal: string; isDefault: boolean; level: string; goalOptionId?: string; levelOptionId?: string } & LearnerBrief
         if (design) return waitForUser(toolCallId, 'set_learning_plan', p, send)
+        const optionsRequest = sharedProfile({ goalId: p.goalOptionId, levelId: p.levelOptionId })
         const request = {
-          goal: p.goal,
-          isDefault: p.isDefault,
-          level: p.level,
+          goal: optionsRequest?.goal ?? p.goal,
+          isDefault: optionsRequest?.isDefault ?? p.isDefault,
+          level: optionsRequest?.level ?? p.level,
           brief: {
             ...(p.timeAvailable ? { timeAvailable: p.timeAvailable } : {}),
             ...(p.register ? { register: p.register } : {}),

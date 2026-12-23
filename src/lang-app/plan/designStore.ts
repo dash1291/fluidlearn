@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { DesignedPlan, UnitDetail } from '@/lang-app/memory/types'
+import type { DesignedPlan, PlanOrigin, UnitDetail } from '@/lang-app/memory/types'
 import type { LearnerProfile } from './designer'
 
 export const STALE_AFTER_MS = 6 * 60 * 1000
@@ -7,7 +7,7 @@ export const STALE_AFTER_MS = 6 * 60 * 1000
 export type RoadmapStatus = 'designing' | 'roadmap' | 'failed'
 export type UnitStatus = 'designing' | 'ready' | 'failed'
 
-export type DesignRequest = Pick<LearnerProfile, 'goal' | 'isDefault' | 'level' | 'brief' | 'learnerContext'>
+export type DesignRequest = Pick<LearnerProfile, 'goal' | 'isDefault' | 'level' | 'brief' | 'learnerContext'> & { origin?: PlanOrigin }
 
 export interface PlanDesignRow {
   attemptId: string
