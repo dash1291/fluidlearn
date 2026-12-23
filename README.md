@@ -34,6 +34,7 @@ cp .env.local.example .env.local
 | `ANTHROPIC_API_KEY` | Anthropic API key; the history summarizer, curriculum designer and preference extraction use it |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional, server only. Reads and writes the shared plan tables; without it every plan is designed for the learner alone |
 
 Optional overrides:
 - `LLM_PROVIDER` — defaults to `anthropic`
@@ -150,6 +151,33 @@ create policy "Users manage their own plan design units"
   on plan_design_units for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+create table shared_plans (
+  language text not null,
+  goal_id text not null,
+  level_id text not null,
+  status text not null check (status in ('designing', 'ready', 'failed')),
+  claimed_at timestamptz not null default now(),
+  roadmap jsonb,
+  designed_by text,
+  created_at timestamptz not null default now(),
+  primary key (language, goal_id, level_id)
+);
+
+create table shared_plan_units (
+  language text not null,
+  goal_id text not null,
+  level_id text not null,
+  unit_id text not null,
+  status text not null check (status in ('designing', 'ready', 'failed')),
+  claimed_at timestamptz not null default now(),
+  detail jsonb,
+  primary key (language, goal_id, level_id, unit_id)
+);
+
+-- no policies: only the service role can read or write the shared plans
+alter table shared_plans enable row level security;
+alter table shared_plan_units enable row level security;
 ```
 
 Enable **Row Level Security** and add policies so users can only read/write their own rows.
