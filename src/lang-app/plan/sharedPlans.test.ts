@@ -183,6 +183,25 @@ describe('ensureUnit', () => {
     expect((await store.getUnit(key, 'm1u1'))?.status).toBe('failed')
     expect(await ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).toEqual(detail)
   })
+
+  it('writes no shared row for a unit id that is not in the shared roadmap', async () => {
+    const store = await readyRoadmap()
+    const expand = vi.fn().mockResolvedValue(detail)
+
+    await expect(ensureUnit({ store, expand }, key, 'nope', 'Kannada')).rejects.toThrow()
+    expect(store.units.size).toBe(0)
+    expect(expand).not.toHaveBeenCalled()
+  })
+
+  it('writes no shared row for a unit while the shared roadmap is not ready', async () => {
+    const store = createMemorySharedPlanStore()
+    await store.claimRoadmap(key, Date.now())
+    const expand = vi.fn().mockResolvedValue(detail)
+
+    await expect(ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).rejects.toThrow()
+    expect(store.units.size).toBe(0)
+    expect((await store.getRoadmap(key))?.status).toBe('designing')
+  })
 })
 
 describe('retryRoadmapDesign', () => {

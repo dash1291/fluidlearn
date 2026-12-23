@@ -62,8 +62,6 @@ interface Clock {
 
 const defaultSleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-// One caller wins the claim and runs the design; the others poll for its result
-// and re-claim when the winner failed or went stale.
 async function fillShared<T>(
   clock: Clock,
   read: () => Promise<T | null>,
@@ -150,6 +148,10 @@ export async function ensureUnit(
 ): Promise<UnitDetail> {
   const profile = sharedProfile(key)
   if (!profile) throw new Error('Unknown goal or level option.')
+  const roadmapRow = await deps.store.getRoadmap(key)
+  const shared = roadmapRow?.status === 'ready' ? roadmapRow.roadmap : null
+  if (!shared) throw new Error('No shared roadmap to design the unit from.')
+  if (!shared.milestones.some(m => m.units.some(u => u.id === unitId))) throw new Error('Unknown unit.')
   return fillShared(
     deps,
     async () => {
@@ -159,13 +161,11 @@ export async function ensureUnit(
     now => deps.store.claimUnit(key, unitId, now),
     async () => {
       try {
-        const row = await deps.store.getRoadmap(key)
-        if (row?.status !== 'ready' || !row.roadmap) throw new Error('No shared roadmap to design the unit from.')
         const detail = await deps.expand(
           { language: key.language, languageName, ...profile },
           {
-            pronunciationRules: row.roadmap.pronunciationRules,
-            milestones: row.roadmap.milestones.map(m => ({
+            pronunciationRules: shared.pronunciationRules,
+            milestones: shared.milestones.map(m => ({
               ...m,
               status: 'pending' as const,
               units: m.units.map(u => ({ ...u, status: 'pending' as const })),
