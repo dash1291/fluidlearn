@@ -59,6 +59,20 @@ All require a signed-in user.
 
 `PlanDesignProvider` (`src/lang-app/tools/components/planDesign.tsx`) gives the cards `roadmapState`, `isLatestPlanCard`, `startRoadmap`, `storedPlan`, `unitPrep`, `requestUnit` and `retryRoadmap`. Outside a provider every unit counts as ready.
 
+## Goal and level options, shared plans
+
+The tutor offers the goals and levels in `src/lang-app/plan/options.ts` as `ask_choice` buttons (the system prompt is built from that file). The learner may type their own goal or level instead.
+
+For a (language, goal option, level option) combination the roadmap and each unit's detail are designed once, by the first learner who needs them, and stored in `shared_plans` and `shared_plan_units`. Later learners reuse them. Progress stays per learner in `language_memory`; nothing a learner does writes to the shared rows.
+
+- **Path decision.** `set_learning_plan` takes the shared path only when the server sees valid `goalOptionId` and `levelOptionId`, none of `timeAvailable`, `register`, `prioritySituations`, `exclusions`, `notes`, a signed-in user with a design store, and a shared store. Anything else takes the per-learner path above unchanged. The tutor does not decide this.
+- **No learner data in a shared plan.** The shared design profile comes only from the options file: `goal = goalText`, `level = levelText`, `isDefault` from the option, `brief = {}`, `learnerContext = null`. The memory context is never passed.
+- **Copy by value.** `ensureRoadmap` returns the shared roadmap; the tool saves a copy, with `origin: { goalId, levelId }`, in the learner's `plan_designs` row, so the browser path is unchanged. `origin` travels in the plan (`DesignedPlan`, `LearningPlan`) and `setPlan` keeps it. `/api/plan/unit` uses `ensureUnit` when the learner's roadmap (stored, or the client fallback) has an `origin` and a shared store exists, and copies the detail into the learner's `plan_design_units` row.
+- **Claim and wait.** The first caller claims the row by insert with ignore-duplicates and designs. Other callers poll every 3 seconds, up to 270 seconds. A `failed` row, or a `designing` row whose `claimed_at` is older than 6 minutes (the same `STALE_AFTER_MS` as the per-learner rows), is re-claimed by a conditional update that checks the affected row count, so exactly one caller takes it over. A `ready` row is never changed. If the wait times out or the design fails, the learner's row is marked `failed` and the tool returns `designFailed`.
+- **Editing an option.** Stored plans are keyed by option id. Changing an option's `goalText` or `levelText` needs a new id; otherwise learners get plans designed for the old wording.
+- **Service-role key.** The shared tables have RLS enabled and no policies, so only `SUPABASE_SERVICE_ROLE_KEY` can read or write them (`src/lib/supabase/admin.ts`, server only, no `NEXT_PUBLIC_` prefix). Without it the shared store is unavailable and every request takes the per-learner path.
+- **Roadmap Try again.** `POST /api/plan/roadmap` reruns `designRoadmap` from the learner's stored request, so a retried shared-path plan is designed for that learner alone and has no `origin`.
+
 ## Pitfalls
 
 - The "Something went wrong" bubble that `useAgent` adds after a dead stream remains; removing it needs a `@fluid/ui` change.
@@ -66,4 +80,4 @@ All require a signed-in user.
 
 ## Tests
 
-`designStore.test.ts` (stale rule, claim), `designRun.test.ts` (unit and roadmap runs, starting a roadmap), `designRequest.test.ts`, `applyDesign.test.ts`, `piDefinitions.test.ts` (plan tools with a fake designer), `LearningPlanCard.test.tsx`, `planCardStart.test.tsx` (card, hook and a fake server), `PlanDesignBanner.test.tsx`, `usePlanDesign.test.tsx`, `LearnClient.test.tsx`. No test calls a model or a database.
+`designStore.test.ts` (stale rule, claim), `sharedPlans.test.ts` (shared claim, wait, copies), `options.test.ts`, `designRun.test.ts` (unit and roadmap runs, starting a roadmap), `designRequest.test.ts`, `applyDesign.test.ts`, `piDefinitions.test.ts` (plan tools with a fake designer), `LearningPlanCard.test.tsx`, `planCardStart.test.tsx` (card, hook and a fake server), `PlanDesignBanner.test.tsx`, `usePlanDesign.test.tsx`, `LearnClient.test.tsx`. No test calls a model or a database.
