@@ -388,8 +388,6 @@ When the design is complete, call submit_plan exactly once with the full roadmap
   }
 }
 
-// Designs the roadmap, then fills in the first unit so the tutor can start
-// teaching as soon as the learner accepts the plan.
 export async function designPlan(profile: LearnerProfile): Promise<DesignedPlan> {
   const roadmap = await designRoadmap(profile)
   const first = roadmap.milestones[0].units[0]

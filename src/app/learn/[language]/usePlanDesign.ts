@@ -28,6 +28,7 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
   const [state, setState] = useState<PlanDesignState | null>(null)
   const [offer, setOffer] = useState<DesignedPlan | null>(null)
   const [requests, setRequests] = useState(0)
+  const [failedUnits, setFailedUnits] = useState<string[]>([])
   const requested = useRef(new Set<string>())
   const autoRequested = useRef(new Set<string>())
   const cardShown = useRef(false)
@@ -56,13 +57,18 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
       if (!enabled || requested.current.has(unitId)) return
       requested.current.add(unitId)
       setRequests(n => n + 1)
+      setFailedUnits(ids => ids.filter(id => id !== unitId))
       fetch('/api/plan/unit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language, unitId, plan: store.getPlan() }),
       })
-        .catch(() => null)
-        .then(() => load())
+        .then(res => res.ok)
+        .catch(() => false)
+        .then(ok => {
+          if (!ok) setFailedUnits(ids => [...ids, unitId])
+          return load()
+        })
         .finally(() => {
           requested.current.delete(unitId)
           setRequests(n => n - 1)
@@ -70,6 +76,17 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
     },
     [enabled, language, store, load],
   )
+
+  const refresh = useCallback(async () => {
+    const next = await load()
+    const first = next?.roadmap?.milestones[0]?.units[0]?.id
+    if (!next || next.status !== 'roadmap' || !first || hasDetail(first) || autoRequested.current.has(first)) return
+    const unit = next.units[first]
+    if (!unit || unit.status === 'failed') {
+      autoRequested.current.add(first)
+      requestUnit(first)
+    }
+  }, [load, hasDetail, requestUnit])
 
   const retryRoadmap = useCallback(() => {
     if (!enabled) return
@@ -81,30 +98,19 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
       body: JSON.stringify({ language }),
     })
       .catch(() => null)
-      .then(() => load())
+      .then(() => refresh())
       .finally(() => setRequests(n => n - 1))
-  }, [enabled, language, load])
+  }, [enabled, language, refresh])
 
   useEffect(() => {
     if (!enabled) return
-    const refresh = () => {
-      load().then(next => {
-        const first = next?.roadmap?.milestones[0]?.units[0]?.id
-        if (!next || next.status !== 'roadmap' || !first || hasDetail(first) || autoRequested.current.has(first)) return
-        const unit = next.units[first]
-        if (!unit || unit.status === 'failed') {
-          autoRequested.current.add(first)
-          requestUnit(first)
-        }
-      })
-    }
-    refresh()
+    void refresh()
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refresh()
+      if (document.visibilityState === 'visible') void refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [enabled, load, hasDetail, requestUnit])
+  }, [enabled, refresh])
 
   const designing =
     requests > 0 || state?.status === 'designing' || Object.values(state?.units ?? {}).some(u => u.status === 'designing')
@@ -123,7 +129,8 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
     status: state?.status ?? 'none',
     offer,
     dismissOffer,
-    unitPrep: (unitId: string) => (enabled ? unitPrep(hasDetail(unitId), state?.units[unitId]?.status) : 'ready'),
+    unitPrep: (unitId: string) =>
+      enabled ? unitPrep(hasDetail(unitId), failedUnits.includes(unitId) ? 'failed' : state?.units[unitId]?.status) : 'ready',
     requestUnit,
     retryRoadmap,
   }

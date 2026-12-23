@@ -30,10 +30,7 @@ export function LearningPlanCard({
   const isReplayedPlan = !isPlan && typeof input.goal === 'string'
   const isUpdate = !isPlan && !isReplayedPlan
 
-  // Progress updates carry nothing for the user to confirm; they are
-  // acknowledged automatically once the next unit's detail has reached the
-  // browser. The ref guard avoids a double submit under React StrictMode's dev
-  // remount.
+  // The ref guard avoids a double submit under React StrictMode's dev remount.
   const nextUnitId = isUpdate && !input.nextUnitDetail ? input.nextUnitId : undefined
   const nextPrep = nextUnitId ? unitPrep(nextUnitId) : 'ready'
   const acknowledged = useRef(false)

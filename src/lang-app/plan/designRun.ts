@@ -18,9 +18,8 @@ interface Who {
 
 const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
-// Marks the design row as designing, runs the designer, and records the
-// outcome under the same attempt id so an older invocation cannot overwrite a
-// newer one. Returns null when the designer failed.
+// The outcome is recorded under the attempt id so an older invocation cannot
+// overwrite a newer one.
 export async function runRoadmapDesign(
   deps: { store: DesignStore; design: RoadmapDesigner; now?: () => number },
   who: Who,
@@ -45,8 +44,6 @@ export type UnitOutcome =
   | { status: 'designing' }
   | { status: 'failed' }
 
-// The plan a client sends for a plan that was stored before the server kept
-// designs.
 export type ClientPlan = Pick<LearningPlan, 'goal' | 'isDefault' | 'level' | 'brief' | 'pronunciationRules' | 'milestones'>
 
 export async function runUnitDesign(

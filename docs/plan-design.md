@@ -45,7 +45,7 @@ All require a signed-in user.
 
 ## States in the browser
 
-`usePlanDesign` (`src/app/learn/[language]/usePlanDesign.ts`) loads `GET /api/plan` on mount and when the page becomes visible, applies it with `applyDesign` and persists if anything changed. It polls every 5 seconds while the roadmap or any unit is designing, or a request of its own is in flight. When a stored roadmap's first unit has no detail locally and its row is missing or failed, it posts the unit once per page load.
+`usePlanDesign` (`src/app/learn/[language]/usePlanDesign.ts`) loads `GET /api/plan` on mount and when the page becomes visible, applies it with `applyDesign` and persists if anything changed. It polls every 5 seconds while the roadmap or any unit is designing, or a request of its own is in flight. When a stored roadmap's first unit has no detail locally and its row is missing or failed, it posts the unit once per page load; the same check runs after a successful roadmap Try again, so the first unit is requested without a reload. A unit request that rejects or returns a non-OK response marks that unit failed in the client, so its card offers Try again even when the server wrote no row.
 
 - **Designing:** `PlanDesignBanner` above `AgentView` says the plan is being designed and the learner can leave.
 - **Failed:** the banner says "Plan design did not finish" with Try again (`/api/plan/roadmap`).
