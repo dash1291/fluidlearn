@@ -27,6 +27,8 @@ ${JSON.stringify(schema, null, 2)}
 `
 }
 
+const USAGE = 'Usage: prompts.ts --language <code> [--goal <id> --level <id>] [--unit]'
+
 function main() {
   const { values } = parseArgs({
     options: {
@@ -34,8 +36,13 @@ function main() {
       goal: { type: 'string' },
       level: { type: 'string' },
       unit: { type: 'boolean', default: false },
+      help: { type: 'boolean', default: false },
     },
   })
+  if (values.help) {
+    console.log(USAGE)
+    return
+  }
   const language = values.language ? getLanguage(values.language) : undefined
   if (!language) {
     throw new Error('--language must be one of the codes in src/lang-app/config.ts.')

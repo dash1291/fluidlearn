@@ -4,8 +4,12 @@ import { describeDryRun, formatResult, loadPlan } from './loadPlans'
 
 async function main(): Promise<boolean> {
   const { values } = parseArgs({
-    options: { language: { type: 'string' }, write: { type: 'boolean', default: false } },
+    options: { language: { type: 'string' }, write: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } },
   })
+  if (values.help) {
+    console.log('Usage: load.ts [--language <code>] [--write]')
+    return true
+  }
   const dirs = listPlanDirs(DATA_ROOT, values.language)
 
   if (!values.write) {

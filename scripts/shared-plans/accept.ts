@@ -7,14 +7,20 @@ import { validateRoadmap, validateUnit } from '../../src/lang-app/plan/validateP
 import type { DesignedPlan } from '../../src/lang-app/memory/types'
 import { planDirOf, readJson } from './common'
 
+const USAGE = 'Usage: accept.ts <data/shared-plans/<language>/<goalId>__<levelId>> --designed-by <text>'
+
 function main(): boolean {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { 'designed-by': { type: 'string' } },
+    options: { 'designed-by': { type: 'string' }, help: { type: 'boolean', default: false } },
   })
+  if (values.help) {
+    console.log(USAGE)
+    return true
+  }
   const designedBy = values['designed-by']?.trim()
   if (positionals.length !== 1 || !designedBy) {
-    throw new Error('Usage: accept.ts <data/shared-plans/<language>/<goalId>__<levelId>> --designed-by <text>')
+    throw new Error(USAGE)
   }
   const { dir, language, goalId, levelId } = planDirOf(positionals[0])
   if (!getLanguage(language)) throw new Error(`${language} is not a language in src/lang-app/config.ts.`)
