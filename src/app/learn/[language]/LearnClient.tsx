@@ -138,11 +138,11 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
 
   // Upsert the full memory blob to Supabase now (not just at session end),
   // so a freshly created/updated plan survives an abrupt tab close.
-  const persistMemory = useCallback(() => {
+  const persistMemory = useCallback((): Promise<void> => {
     const data = memoryStore.getData()
-    if (!data) return
+    if (!data) return Promise.resolve()
     const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    return supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       return supabase.from('language_memory').upsert(
         { user_id: user.id, language, data, updated_at: new Date().toISOString() },
@@ -308,17 +308,24 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       )}
       <LearnNudge nudge={practiceNudge} language={language} fromPractice={!!handoff} />
       <PlanDesignBanner
+        conversation={initialMessages}
         status={planDesign.status}
         offer={planDesign.offer}
         onRetry={planDesign.retryRoadmap}
         onStart={() => sendThroughChatInput('Start learning', planDesign.dismissOffer)}
       />
-      <AgentView
-        agentConfig={agentConfig}
-        registry={registry}
-        placeholder={`Message your ${languageName} tutor...`}
-        toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
-      />
+      {planDesign.chatReady ? (
+        <AgentView
+          agentConfig={agentConfig}
+          registry={registry}
+          placeholder={`Message your ${languageName} tutor...`}
+          toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
+        />
+      ) : planDesign.status === 'none' ? (
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }} role="status" aria-label="Loading">
+          <div className="dot-flashing" />
+        </div>
+      ) : null}
       </div>
       </PlanDesignProvider>
     </PracticeVerdictsProvider>

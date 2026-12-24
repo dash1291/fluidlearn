@@ -4,8 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { PlanDesignBanner } from './PlanDesignBanner'
 import { roadmap } from '@/lang-app/plan/fixtures'
 
-const render = (status: 'none' | 'designing' | 'roadmap' | 'failed', offer = null as typeof roadmap | null) =>
-  renderToStaticMarkup(createElement(PlanDesignBanner, { status, offer, onRetry: () => {}, onStart: () => {} }))
+const planCallMessage = { role: 'assistant', content: [{ type: 'toolCall', id: 't1', name: 'set_learning_plan', arguments: {} }] }
+
+const render = (
+  status: 'none' | 'designing' | 'roadmap' | 'failed',
+  offer = null as typeof roadmap | null,
+  conversation: unknown[] = [],
+) => renderToStaticMarkup(createElement(PlanDesignBanner, { conversation, status, offer, onRetry: () => {}, onStart: () => {} }))
 
 describe('PlanDesignBanner', () => {
   it('says the plan is being designed', () => {
@@ -24,6 +29,16 @@ describe('PlanDesignBanner', () => {
 
     expect(html).toContain('order food')
     expect(html).toContain('Greetings')
+  })
+
+  it('does not show the stored roadmap when the conversation already has the plan card', () => {
+    expect(render('roadmap', roadmap, [planCallMessage])).toBe('')
+  })
+
+  it('shows the recovered card inside the bounded scrollable area', () => {
+    const html = render('roadmap', roadmap)
+
+    expect(html).toMatch(/<div class="learn-nudge learn-nudge-plan">[\s\S]*Greetings/)
   })
 
   it('renders nothing when there is nothing to say', () => {

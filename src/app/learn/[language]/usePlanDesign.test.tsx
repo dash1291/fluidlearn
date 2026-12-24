@@ -27,8 +27,11 @@ let root: Root
 let design: PlanDesign
 const persist = () => {}
 
+let reload: () => void = () => {}
+let persistFn: () => Promise<void> | void = persist
+
 function Probe({ store }: { store: LanguageMemoryStore }) {
-  design = usePlanDesign({ language: 'es', store, enabled: true, persist })
+  design = usePlanDesign({ language: 'es', store, enabled: true, persist: persistFn, reload })
   return null
 }
 
@@ -39,6 +42,8 @@ const mount = async (store: LanguageMemoryStore) => {
 }
 
 beforeEach(() => {
+  reload = () => {}
+  persistFn = persist
   container = document.createElement('div')
   root = createRoot(container)
 })
@@ -63,7 +68,9 @@ describe('usePlanDesign', () => {
         return json(stored)
       }),
     )
-    await mount(fakeStore())
+    const store = fakeStore()
+    store.setPlan(roadmap as never)
+    await mount(store)
     expect(posts).toEqual([])
 
     await act(async () => design.retryRoadmap())
@@ -96,5 +103,91 @@ describe('usePlanDesign', () => {
     await act(async () => design.requestUnit('m1u2'))
 
     expect(design.unitPrep('m1u2')).toBe('failed')
+  })
+
+  it('is not ready for the chat before the first plan load resolves', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    await mount(fakeStore())
+
+    expect(design.chatReady).toBe(false)
+  })
+
+  it('is ready for the chat when there is no design row', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'none', roadmap: null, units: {} })))
+    await mount(fakeStore())
+
+    expect(design.chatReady).toBe(true)
+  })
+
+  it('is ready for the chat when the roadmap is stored', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'roadmap', roadmap, units: {} })))
+    await mount(fakeStore())
+
+    expect(design.chatReady).toBe(true)
+  })
+
+  it('applies a stored roadmap to the store before the chat is ready', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'roadmap', roadmap, units: {} })))
+    const store = fakeStore()
+    await mount(store)
+
+    expect(design.chatReady).toBe(true)
+    expect(store.getPlan()).not.toBeNull()
+  })
+
+  it('holds the chat while the stored design is running and no plan is local', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'designing', roadmap: null, units: {} })))
+    await mount(fakeStore())
+
+    expect(design.status).toBe('designing')
+    expect(design.chatReady).toBe(false)
+  })
+
+  it('does not hold the chat when a plan is already local', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'designing', roadmap: null, units: {} })))
+    const store = fakeStore()
+    store.setPlan(roadmap as never)
+    await mount(store)
+
+    expect(design.chatReady).toBe(true)
+  })
+
+  it('applies, saves, then reloads once when a held design finishes', async () => {
+    let stored: { status: string; roadmap: unknown; units: object } = { status: 'designing', roadmap: null, units: {} }
+    vi.stubGlobal('fetch', vi.fn(async () => json(stored)))
+    const events: string[] = []
+    const store = fakeStore()
+    persistFn = async () => {
+      events.push(`save:${store.getPlan() ? 'plan' : 'noplan'}`)
+      await Promise.resolve()
+      events.push('saved')
+    }
+    reload = () => events.push('reload')
+    await mount(store)
+    expect(events).toEqual([])
+
+    stored = { status: 'roadmap', roadmap, units: {} }
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    expect(events).toEqual(['save:plan', 'saved', 'reload'])
+  })
+
+  it('keeps the chat held and shows the failed state when a held design fails', async () => {
+    let stored: { status: string; roadmap: unknown; units: object } = { status: 'designing', roadmap: null, units: {} }
+    vi.stubGlobal('fetch', vi.fn(async () => json(stored)))
+    await mount(fakeStore())
+    stored = { status: 'failed', roadmap: null, units: {} }
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    expect(design.status).toBe('failed')
+    expect(design.chatReady).toBe(false)
   })
 })

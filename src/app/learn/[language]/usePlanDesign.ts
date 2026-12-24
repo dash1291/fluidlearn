@@ -15,16 +15,18 @@ interface Options {
   language: string
   store: LanguageMemoryStore
   enabled: boolean
-  persist: () => void
+  persist: () => Promise<void> | void
+  reload?: () => void
 }
 
 export interface PlanDesign extends PlanDesignActions {
   status: PlanDesignState['status']
   offer: DesignedPlan | null
   dismissOffer: () => void
+  chatReady: boolean
 }
 
-export function usePlanDesign({ language, store, enabled, persist }: Options): PlanDesign {
+export function usePlanDesign({ language, store, enabled, persist, reload = () => window.location.reload() }: Options): PlanDesign {
   const [state, setState] = useState<PlanDesignState | null>(null)
   const [offer, setOffer] = useState<DesignedPlan | null>(null)
   const [requests, setRequests] = useState(0)
@@ -32,6 +34,11 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
   const requested = useRef(new Set<string>())
   const autoRequested = useRef(new Set<string>())
   const cardShown = useRef(false)
+  const [loaded, setLoaded] = useState(false)
+  const [held, setHeld] = useState(false)
+  const loadedOnce = useRef(false)
+  const heldRef = useRef(false)
+  const reloading = useRef(false)
 
   const hasDetail = useCallback(
     (unitId: string) => {
@@ -42,15 +49,35 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
   )
 
   const load = useCallback(async (): Promise<PlanDesignState | null> => {
+    const first = !loadedOnce.current
     const res = await fetch(`/api/plan?language=${encodeURIComponent(language)}`).catch(() => null)
-    if (!res?.ok) return null
+    if (!res?.ok) {
+      if (first) {
+        loadedOnce.current = true
+        setLoaded(true)
+      }
+      return null
+    }
     const next = (await res.json()) as PlanDesignState
     const hadPlan = !!store.getPlan()
-    if (applyDesign(store, next)) persist()
+    const saved = applyDesign(store, next) ? persist() : undefined
     if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current) setOffer(next.roadmap)
+    if (first) {
+      loadedOnce.current = true
+      if (!store.getPlan() && (next.status === 'designing' || next.status === 'failed')) {
+        heldRef.current = true
+        setHeld(true)
+      }
+      setLoaded(true)
+    }
     setState(next)
+    if (heldRef.current && next.status === 'roadmap' && next.roadmap && !reloading.current) {
+      reloading.current = true
+      await Promise.resolve(saved).catch(() => {})
+      reload()
+    }
     return next
-  }, [language, store, persist])
+  }, [language, store, persist, reload])
 
   const requestUnit = useCallback(
     (unitId: string) => {
@@ -79,6 +106,7 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
 
   const refresh = useCallback(async () => {
     const next = await load()
+    if (reloading.current) return
     const first = next?.roadmap?.milestones[0]?.units[0]?.id
     if (!next || next.status !== 'roadmap' || !first || hasDetail(first) || autoRequested.current.has(first)) return
     const unit = next.units[first]
@@ -129,6 +157,7 @@ export function usePlanDesign({ language, store, enabled, persist }: Options): P
     status: state?.status ?? 'none',
     offer,
     dismissOffer,
+    chatReady: !enabled || (loaded && !held),
     unitPrep: (unitId: string) =>
       enabled ? unitPrep(hasDetail(unitId), failedUnits.includes(unitId) ? 'failed' : state?.units[unitId]?.status) : 'ready',
     requestUnit,
