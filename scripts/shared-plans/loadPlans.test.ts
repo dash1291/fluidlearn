@@ -77,9 +77,15 @@ describe('loadPlan', () => {
   it('does not load a unit against a stored roadmap that differs from the file', async () => {
     const store = createMemorySharedPlanStore()
     await loadPlan(store, dataDir({ 'roadmap.json': { ...accepted(), designedBy: 'someone-else' } }).entry)
+    const before = structuredClone(await store.getRoadmap(key))
     const { entry } = dataDir({ 'roadmap.json': accepted(), 'unit.json': { unitId: 'm1u1', detail } })
 
     const result = await loadPlan(store, entry)
+
+    const after = await store.getRoadmap(key)
+    expect(after?.status).toBe('ready')
+    expect(after?.roadmap?.designedBy).toBe('someone-else')
+    expect(after).toEqual(before)
 
     expect(result.roadmap).toEqual({ status: 'already ready' })
     expect(result.unit).toMatchObject({ unitId: 'm1u1', status: 'failed', reason: expect.stringContaining('not the one in roadmap.json') })
