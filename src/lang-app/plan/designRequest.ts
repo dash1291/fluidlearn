@@ -45,11 +45,14 @@ export function parseDesignRequest(raw: unknown): DesignRequest | null {
   const brief = parseBrief(r.brief)
   if (!brief) return null
   if (r.learnerContext !== undefined && r.learnerContext !== null && !text(r.learnerContext, LONG)) return null
+  const origin =
+    text(r.goalOptionId, SHORT) && text(r.levelOptionId, SHORT) ? { goalId: r.goalOptionId, levelId: r.levelOptionId } : undefined
   return {
     goal: r.goal,
     isDefault: r.isDefault,
     level: r.level,
     brief,
     learnerContext: (r.learnerContext as string | null | undefined) ?? null,
+    ...(origin ? { origin } : {}),
   }
 }

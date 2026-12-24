@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { STALE_AFTER_MS } from './designStore'
+import type { DesignRequest } from './designStore'
+import { startRoadmap } from './designRun'
+import { findGoalOption, findLevelOption } from './options'
 import { detail, roadmap } from './fixtures'
 import { createMemoryDesignStore } from './designStore'
-import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit, retryRoadmapDesign } from './sharedPlans'
+import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit, designRoadmapRequest } from './sharedPlans'
 
 const key = { language: 'kannada', goalId: 'travel', levelId: 'beginner' }
 const tick = () => new Promise<void>(resolve => setTimeout(resolve, 1))
@@ -204,32 +207,108 @@ describe('ensureUnit', () => {
   })
 })
 
-describe('retryRoadmapDesign', () => {
+describe('designRoadmapRequest', () => {
   const who = { userId: 'u', language: 'kannada', languageName: 'Kannada' }
   const origin = { goalId: 'travel', levelId: 'beginner' }
-  const typed = { goal: 'talk to my in-laws', isDefault: false, level: 'beginner', brief: {}, learnerContext: 'history' }
-
-  it('retries a failed shared design through the shared store and keeps the origin', async () => {
-    const design = createMemoryDesignStore()
-    const shared = createMemorySharedPlanStore()
-    const roadmapDesigner = vi.fn().mockResolvedValue(roadmap)
-    const request = { goal: 'g', isDefault: false, level: 'l', brief: {}, learnerContext: null, origin }
-
-    const result = await retryRoadmapDesign({ design, shared, roadmap: roadmapDesigner }, who, request)
-
-    expect(result).toEqual({ ...roadmap, origin })
-    expect(shared.roadmaps.size).toBe(1)
-    expect((await design.getDesign('u', 'kannada'))!.roadmap!.origin).toEqual(origin)
+  const picked = { goal: 'Travel', isDefault: false, level: 'Complete beginner', brief: {}, learnerContext: 'history', origin }
+  const setup = () => ({
+    design: createMemoryDesignStore(),
+    shared: createMemorySharedPlanStore(),
+    roadmap: vi.fn().mockResolvedValue(roadmap),
   })
 
-  it('retries a typed-goal design without touching the shared store', async () => {
-    const shared = createMemorySharedPlanStore()
-    const roadmapDesigner = vi.fn().mockResolvedValue(roadmap)
+  it('takes the shared path for valid option ids, no brief and a shared store, and stores the origin', async () => {
+    const deps = setup()
 
-    const result = await retryRoadmapDesign({ design: createMemoryDesignStore(), shared, roadmap: roadmapDesigner }, who, typed)
+    const result = await designRoadmapRequest(deps, who, picked)
+
+    expect(result).toEqual({ ...roadmap, origin })
+    expect(deps.shared.roadmaps.size).toBe(1)
+    expect((await deps.design.getDesign('u', 'kannada'))!.roadmap!.origin).toEqual(origin)
+    expect((await deps.design.getDesign('u', 'kannada'))!.request.origin).toEqual(origin)
+  })
+
+  it('gives the shared design neither the brief nor the memory context from the request', async () => {
+    const deps = setup()
+
+    await designRoadmapRequest(deps, who, picked)
+
+    expect(deps.roadmap).toHaveBeenCalledWith(expect.objectContaining({ brief: {}, learnerContext: null, goal: findGoalOption('travel')!.goalText }))
+  })
+
+  it('designs for the learner alone, from the option texts, when a brief field is present', async () => {
+    const deps = setup()
+
+    const result = await designRoadmapRequest(deps, who, { ...picked, brief: { notes: 'prefers romanisation' } })
 
     expect(result?.origin).toBeUndefined()
-    expect(shared.roadmaps.size).toBe(0)
-    expect(roadmapDesigner).toHaveBeenCalledWith(expect.objectContaining({ learnerContext: 'history' }))
+    expect(deps.shared.roadmaps.size).toBe(0)
+    expect(deps.roadmap).toHaveBeenCalledWith(
+      expect.objectContaining({
+        goal: findGoalOption('travel')!.goalText,
+        level: findLevelOption('beginner')!.levelText,
+        brief: { notes: 'prefers romanisation' },
+        learnerContext: 'history',
+      }),
+    )
+    expect((await deps.design.getDesign('u', 'kannada'))!.request.origin).toEqual(origin)
+  })
+
+  it('designs for the learner alone, from the learner text, for an unknown option id', async () => {
+    const deps = setup()
+
+    await designRoadmapRequest(deps, who, { ...picked, origin: { goalId: 'skydiving', levelId: 'beginner' } })
+
+    expect(deps.shared.roadmaps.size).toBe(0)
+    expect(deps.roadmap).toHaveBeenCalledWith(expect.objectContaining({ goal: 'Travel', level: 'Complete beginner' }))
+    expect((await deps.design.getDesign('u', 'kannada'))!.request.origin).toBeUndefined()
+  })
+
+  it('designs for the learner alone, from the option texts, when there is no shared store', async () => {
+    const deps = { ...setup(), shared: null }
+
+    await designRoadmapRequest(deps, who, picked)
+
+    expect(deps.roadmap).toHaveBeenCalledWith(
+      expect.objectContaining({ goal: findGoalOption('travel')!.goalText, learnerContext: 'history' }),
+    )
+  })
+
+  it('designs a typed goal without touching the shared store', async () => {
+    const deps = setup()
+    const { origin: _origin, ...typed } = picked
+
+    const result = await designRoadmapRequest(deps, who, { ...typed, goal: 'talk to my in-laws' })
+
+    expect(result?.origin).toBeUndefined()
+    expect(deps.shared.roadmaps.size).toBe(0)
+    expect(deps.roadmap).toHaveBeenCalledWith(expect.objectContaining({ learnerContext: 'history' }))
+  })
+
+  it('Try again on a failed shared request takes the shared path again', async () => {
+    const deps = setup()
+    deps.roadmap.mockRejectedValueOnce(new Error('boom'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const run = (w: typeof who, r: DesignRequest) => designRoadmapRequest(deps, w, r)
+    expect(await startRoadmap({ store: deps.design, design: deps.roadmap, run }, who, picked)).toBe('failed')
+
+    expect(await startRoadmap({ store: deps.design, design: deps.roadmap, run }, who, null)).toBe('roadmap')
+
+    expect(deps.shared.roadmaps.size).toBe(1)
+    expect((await deps.design.getDesign('u', 'kannada'))!.roadmap!.origin).toEqual(origin)
+  })
+
+  it('Try again on a failed request with a brief takes the per-learner path again', async () => {
+    const deps = setup()
+    deps.roadmap.mockRejectedValueOnce(new Error('boom'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const run = (w: typeof who, r: DesignRequest) => designRoadmapRequest(deps, w, r)
+    const withBrief = { ...picked, brief: { notes: 'n' } }
+    await startRoadmap({ store: deps.design, design: deps.roadmap, run }, who, withBrief)
+
+    await startRoadmap({ store: deps.design, design: deps.roadmap, run }, who, null)
+
+    expect(deps.shared.roadmaps.size).toBe(0)
+    expect((await deps.design.getDesign('u', 'kannada'))!.roadmap!.origin).toBeUndefined()
   })
 })

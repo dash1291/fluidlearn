@@ -55,6 +55,17 @@ describe('plan tools', () => {
     expect(designers.expand).not.toHaveBeenCalled()
   })
 
+  it('set_learning_plan passes the option ids through in the card args and designs nothing', async () => {
+    const { sent, store, designers, tool } = setup()
+    const args = { ...planArgs, goalOptionId: 'travel', levelOptionId: 'beginner' }
+
+    await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', args as never)
+
+    expect(sent[0].args).toEqual(args)
+    expect(designers.plan).not.toHaveBeenCalled()
+    expect(await store.getDesign('u', 'kannada')).toBeNull()
+  })
+
   it('set_learning_plan designs the whole plan inline without a user', async () => {
     const { sent, designers, tool } = setup()
 

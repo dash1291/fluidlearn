@@ -129,15 +129,24 @@ export async function runSharedRoadmapDesign(
   )
 }
 
-export function retryRoadmapDesign(
+// The one place that picks the path for a roadmap request: shared only when both
+// option ids are valid, the request carries no brief field and the shared store
+// exists. Anything else is designed for this learner alone, from the option's
+// texts when the ids are valid and from the learner's own text otherwise.
+export function designRoadmapRequest(
   deps: { design: DesignStore; shared: SharedPlanStore | null; roadmap: RoadmapDesigner },
   who: { userId: string; language: string; languageName: string },
   request: DesignRequest,
 ): Promise<DesignedPlan | null> {
-  if (request.origin && deps.shared) {
-    return runSharedRoadmapDesign({ design: deps.design, shared: deps.shared, roadmap: deps.roadmap }, who, request.origin)
+  const { origin: asked, ...own } = request
+  const options = asked ? sharedProfile(asked) : null
+  if (asked && options && deps.shared && Object.keys(request.brief).length === 0) {
+    return runSharedRoadmapDesign({ design: deps.design, shared: deps.shared, roadmap: deps.roadmap }, who, asked)
   }
-  return runRoadmapDesign({ store: deps.design, design: deps.roadmap }, who, request)
+  const stored: DesignRequest = options
+    ? { ...own, goal: options.goal, level: options.level, isDefault: options.isDefault, origin: asked }
+    : own
+  return runRoadmapDesign({ store: deps.design, design: deps.roadmap }, who, stored)
 }
 
 export async function ensureUnit(

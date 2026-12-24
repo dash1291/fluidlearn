@@ -20,7 +20,10 @@ export interface StoredPlanView {
 
 export type RoadmapState = 'unknown' | 'none' | 'designing' | 'roadmap' | 'failed' | 'error'
 
-export type PlanRequestInput = Pick<DesignRequest, 'goal' | 'isDefault' | 'level' | 'brief'>
+export type PlanRequestInput = Pick<DesignRequest, 'goal' | 'isDefault' | 'level' | 'brief'> & {
+  goalOptionId?: string
+  levelOptionId?: string
+}
 
 export interface PlanDesignActions {
   roadmapState: RoadmapState

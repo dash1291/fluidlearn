@@ -162,6 +162,14 @@ describe('LearningPlanCard', () => {
       expect(html).not.toContain('<button')
     })
 
+    it('shows the option labels the learner picked while the design runs', () => {
+      const html = render({ ...replayed, goalOptionId: 'family-and-friends', levelOptionId: 'few-words' }, 'ready', false, null, undefined, { roadmapState: 'designing' })
+
+      expect(html).toContain('Family and friends')
+      expect(html).toContain('starting from: Know a few words')
+      expect(html).not.toContain('Travel')
+    })
+
     it('shows Try again when the design failed', () => {
       const html = render(replayed, 'ready', false, null, undefined, { roadmapState: 'failed' })
 

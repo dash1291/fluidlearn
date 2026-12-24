@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import type { ExerciseComponentProps } from '@fluid/ui'
 import type { DesignedMilestone, UnitDetail } from '@/lang-app/memory/types'
 import { cardClass } from './FeedbackBand'
+import { findGoalOption, findLevelOption } from '@/lang-app/plan/options'
 import { usePlanDesignActions } from './planDesign'
 import type { PlanRequestInput } from './planDesign'
 
@@ -11,6 +12,8 @@ interface LearningPlanInput {
   goal?: string
   level?: string
   isDefault?: boolean
+  goalOptionId?: string
+  levelOptionId?: string
   timeAvailable?: string
   register?: string
   prioritySituations?: string[]
@@ -116,9 +119,11 @@ export function LearningPlanCard({
         <div className="exercise-card-header">
           <span className="exercise-label">Learning Plan</span>
         </div>
-        <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{input.goal}</h3>
-        {input.level && (
-          <p style={{ margin: '0 0 12px', fontSize: 15, opacity: 'var(--faded)' }}>starting from: {input.level}</p>
+        <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{findGoalOption(input.goalOptionId)?.label ?? input.goal}</h3>
+        {(findLevelOption(input.levelOptionId)?.label ?? input.level) && (
+          <p style={{ margin: '0 0 12px', fontSize: 15, opacity: 'var(--faded)' }}>
+            starting from: {findLevelOption(input.levelOptionId)?.label ?? input.level}
+          </p>
         )}
         {roadmapState === 'designing' && (
           <p style={{ margin: 0 }}>Your plan is being designed. This takes a few minutes. You can leave the app.</p>
@@ -207,6 +212,7 @@ function requestOf(input: LearningPlanInput): PlanRequestInput {
     goal: input.goal ?? '',
     isDefault: input.isDefault === true,
     level: input.level ?? '',
+    ...(input.goalOptionId && input.levelOptionId ? { goalOptionId: input.goalOptionId, levelOptionId: input.levelOptionId } : {}),
     brief: {
       ...(input.timeAvailable ? { timeAvailable: input.timeAvailable } : {}),
       ...(input.register ? { register: input.register } : {}),

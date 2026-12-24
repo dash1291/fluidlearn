@@ -4,6 +4,8 @@ import { designRoadmap } from '@/lang-app/plan/designer'
 import { parseDesignRequest } from '@/lang-app/plan/designRequest'
 import { startRoadmap } from '@/lang-app/plan/designRun'
 import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
+import { createSupabaseSharedPlanStore, designRoadmapRequest } from '@/lang-app/plan/sharedPlans'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 // Designing a roadmap takes minutes; 300 is the Hobby plan ceiling.
@@ -19,8 +21,11 @@ export async function POST(request: Request) {
   const { data } = await supabase.auth.getUser()
   if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
 
+  const store = createSupabaseDesignStore(supabase)
+  const admin = createAdminClient()
+  const shared = admin ? createSupabaseSharedPlanStore(admin) : null
   const outcome = await startRoadmap(
-    { store: createSupabaseDesignStore(supabase), design: designRoadmap },
+    { store, design: designRoadmap, run: (who, req) => designRoadmapRequest({ design: store, shared, roadmap: designRoadmap }, who, req) },
     { userId: data.user.id, language: language.code, languageName: language.name },
     designRequest,
   )

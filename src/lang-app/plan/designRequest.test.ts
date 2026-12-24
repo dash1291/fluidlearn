@@ -14,6 +14,11 @@ describe('parseDesignRequest', () => {
     expect(parsed).toEqual({ ...valid, brief: { notes: 'n', exclusions: ['x'] }, learnerContext: 'ctx' })
   })
 
+  it('records both option ids as the origin and ignores a single id', () => {
+    expect(parseDesignRequest({ ...valid, goalOptionId: 'travel', levelOptionId: 'beginner' })?.origin).toEqual({ goalId: 'travel', levelId: 'beginner' })
+    expect(parseDesignRequest({ ...valid, goalOptionId: 'travel' })?.origin).toBeUndefined()
+  })
+
   it('rejects a request without a goal, a boolean isDefault or a level', () => {
     expect(parseDesignRequest({ ...valid, goal: '' })).toBeNull()
     expect(parseDesignRequest({ ...valid, isDefault: 'no' })).toBeNull()
