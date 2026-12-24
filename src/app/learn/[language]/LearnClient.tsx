@@ -11,7 +11,7 @@ import { LEARN_VERDICT_TOOL } from '@/lang-app/tools/learnVerdict'
 import { PracticeVerdictsProvider } from '@/lang-app/tools/components/practiceVerdicts'
 import { PlanDesignProvider } from '@/lang-app/tools/components/planDesign'
 import { applyDesign } from '@/lang-app/plan/applyDesign'
-import { PlanDesignBanner } from './PlanDesignBanner'
+import { PlanDesignBanner, planCardIds } from './PlanDesignBanner'
 import { usePlanDesign } from './usePlanDesign'
 import { PracticeVerdict } from './practice/PracticeVerdict'
 import { createClient } from '@/lib/supabase/client'
@@ -138,11 +138,11 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
 
   // Upsert the full memory blob to Supabase now (not just at session end),
   // so a freshly created/updated plan survives an abrupt tab close.
-  const persistMemory = useCallback((): Promise<void> => {
+  const persistMemory = useCallback(() => {
     const data = memoryStore.getData()
-    if (!data) return Promise.resolve()
+    if (!data) return
     const supabase = createClient()
-    return supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
       return supabase.from('language_memory').upsert(
         { user_id: user.id, language, data, updated_at: new Date().toISOString() },
@@ -153,7 +153,14 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     })
   }, [memoryStore, language])
 
-  const planDesign = usePlanDesign({ language, store: memoryStore, enabled: authenticated, persist: persistMemory })
+  const planDesign = usePlanDesign({
+    language,
+    store: memoryStore,
+    enabled: authenticated,
+    persist: persistMemory,
+    initialMessages,
+    getMemoryContext: () => memoryStore.getContext(),
+  })
   const planDesignRef = useRef(planDesign)
   planDesignRef.current = planDesign
 
@@ -174,15 +181,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       startTrigger: '__lesson_start__',
       formatResult: formatPracticeResult,
       onToolCall: (toolName: string, input: Record<string, unknown>) => {
-        if (toolName === 'set_learning_plan') {
-          planDesignRef.current.dismissOffer()
-          const milestones = input.milestones as { units?: { id: string }[] }[] | undefined
-          const firstUnitId = milestones?.[0]?.units?.[0]?.id
-          if (authenticated && firstUnitId) {
-            if (applyDesign(memoryStore, { roadmap: input as unknown as DesignedPlan, units: {} })) persistMemory()
-            planDesignRef.current.requestUnit(firstUnitId)
-          }
-        }
+        if (toolName === 'set_learning_plan') planDesignRef.current.noteCard()
         if (toolName === 'show_vocabulary' && Array.isArray(input.words)) {
           memoryStore.recordVocabulary(
             input.words as { word: string; translation: string; pronunciation?: string }[],
@@ -308,24 +307,18 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       )}
       <LearnNudge nudge={practiceNudge} language={language} fromPractice={!!handoff} />
       <PlanDesignBanner
-        conversation={initialMessages}
+        hasCard={planDesign.cardInChat || planCardIds(initialMessages).length > 0}
         status={planDesign.status}
         offer={planDesign.offer}
         onRetry={planDesign.retryRoadmap}
         onStart={() => sendThroughChatInput('Start learning', planDesign.dismissOffer)}
       />
-      {planDesign.chatReady ? (
-        <AgentView
-          agentConfig={agentConfig}
-          registry={registry}
-          placeholder={`Message your ${languageName} tutor...`}
-          toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
-        />
-      ) : planDesign.status === 'none' ? (
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }} role="status" aria-label="Loading">
-          <div className="dot-flashing" />
-        </div>
-      ) : null}
+      <AgentView
+        agentConfig={agentConfig}
+        registry={registry}
+        placeholder={`Message your ${languageName} tutor...`}
+        toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
+      />
       </div>
       </PlanDesignProvider>
     </PracticeVerdictsProvider>

@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import type { UnitStatus } from '@/lang-app/plan/designStore'
+import type { DesignRequest, UnitStatus } from '@/lang-app/plan/designStore'
 import type { DesignedMilestone } from '@/lang-app/memory/types'
 
 export type UnitPrep = 'ready' | 'preparing' | 'failed'
@@ -18,7 +18,14 @@ export interface StoredPlanView {
   milestones: DesignedMilestone[]
 }
 
+export type RoadmapState = 'unknown' | 'none' | 'designing' | 'roadmap' | 'failed'
+
+export type PlanRequestInput = Pick<DesignRequest, 'goal' | 'isDefault' | 'level' | 'brief'>
+
 export interface PlanDesignActions {
+  roadmapState: RoadmapState
+  isLatestPlanCard: (toolCallId?: string) => boolean
+  startRoadmap: (request: PlanRequestInput) => void
   storedPlan: () => StoredPlanView | null
   unitPrep: (unitId: string) => UnitPrep
   requestUnit: (unitId: string) => void
@@ -27,6 +34,9 @@ export interface PlanDesignActions {
 
 // Outside a provider (signed-out sessions design inline) nothing waits.
 export const PlanDesignContext = createContext<PlanDesignActions>({
+  roadmapState: 'unknown',
+  isLatestPlanCard: () => false,
+  startRoadmap: () => {},
   storedPlan: () => null,
   unitPrep: () => 'ready',
   requestUnit: () => {},

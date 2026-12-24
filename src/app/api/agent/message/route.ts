@@ -75,7 +75,7 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 const practiceAreas = new WeakMap<object, string>()
 const designContexts = new WeakMap<object, { store: DesignStore; userId: string }>()
 
-// Curriculum design runs inside a tool call; 300 is the Hobby plan ceiling.
+// Without a signed-in user the plan is designed inside a tool call; 300 is the Hobby plan ceiling.
 export const maxDuration = 300
 
 export const POST = createAgentRoute({

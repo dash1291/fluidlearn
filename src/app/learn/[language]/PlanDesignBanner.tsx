@@ -4,26 +4,26 @@ import { LearningPlanCard } from '@/lang-app/tools/components/LearningPlanCard'
 import type { DesignedPlan } from '@/lang-app/memory/types'
 import type { PlanDesignState } from '@/lang-app/plan/designRun'
 
-export function hasPlanCard(messages: unknown[]): boolean {
-  return messages.some(m => {
+export function planCardIds(messages: unknown[]): string[] {
+  return messages.flatMap(m => {
     const { role, content } = (m ?? {}) as { role?: string; content?: unknown }
-    return (
-      role === 'assistant' &&
-      Array.isArray(content) &&
-      content.some(b => b?.type === 'toolCall' && b.name === 'set_learning_plan')
-    )
+    if (role !== 'assistant' || !Array.isArray(content)) return []
+    return content
+      .filter(b => b?.type === 'toolCall' && b.name === 'set_learning_plan')
+      .map(b => String(b.id))
   })
 }
 
 interface Props {
-  conversation: unknown[]
+  hasCard: boolean
   status: PlanDesignState['status']
   offer: DesignedPlan | null
   onRetry: () => void
   onStart: () => void
 }
 
-export function PlanDesignBanner({ conversation, status, offer, onRetry, onStart }: Props) {
+export function PlanDesignBanner({ hasCard, status, offer, onRetry, onStart }: Props) {
+  if (hasCard) return null
   if (status === 'designing') {
     return (
       <div className="learn-nudge">
@@ -41,7 +41,7 @@ export function PlanDesignBanner({ conversation, status, offer, onRetry, onStart
       </div>
     )
   }
-  if (offer && !hasPlanCard(conversation)) {
+  if (offer) {
     return (
       <div className="learn-nudge learn-nudge-plan">
         <LearningPlanCard

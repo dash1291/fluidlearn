@@ -56,7 +56,7 @@ afterEach(() => {
 })
 
 describe('LearnClient', () => {
-  it('does not render the chat before the first plan load resolves', async () => {
+  it('renders the chat before the first plan load resolves', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     await act(async () => {
       root.render(
@@ -64,26 +64,28 @@ describe('LearnClient', () => {
       )
     })
 
-    expect(mounted.plans).toEqual([])
+    expect(mounted.plans.length).toBeGreaterThan(0)
   })
 
-  it('holds the chat and sends no message while the stored design is running', async () => {
+  it('renders the chat while the stored design is running and reloads nothing', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
     await mount({ status: 'designing', roadmap: null, units: {} })
 
-    expect(mounted.plans).toEqual([])
-    expect(calls).not.toContain('/api/agent/message')
+    expect(mounted.plans.length).toBeGreaterThan(0)
+    expect(container.textContent).toContain('Your plan is being designed')
+    expect(reload).not.toHaveBeenCalled()
   })
 
   it('renders the chat when there is no design row', async () => {
     await mount({ status: 'none', roadmap: null, units: {} })
 
-    expect(mounted.plans.length).toBe(1)
+    expect(mounted.plans.length).toBeGreaterThan(0)
   })
 
-  it('applies a stored roadmap before the chat renders', async () => {
+  it('applies a stored roadmap and passes it to the chat requests', async () => {
     await mount({ status: 'roadmap', roadmap, units: {} })
 
-    expect(mounted.plans.length).toBe(1)
-    expect(mounted.plans[0]).not.toBeNull()
+    expect(mounted.plans.at(-1)).not.toBeNull()
   })
 })

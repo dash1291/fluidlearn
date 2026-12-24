@@ -1,9 +1,8 @@
 import { Type } from '@earendil-works/pi-ai'
 import type { AgentTool, AgentToolResult } from '@earendil-works/pi-agent-core'
 import { getLanguage } from '@/lang-app/config'
-import { designPlan, designRoadmap, expandUnit } from '@/lang-app/plan/designer'
-import { runRoadmapDesign } from '@/lang-app/plan/designRun'
-import type { RoadmapDesigner, UnitExpander } from '@/lang-app/plan/designRun'
+import { designPlan, expandUnit } from '@/lang-app/plan/designer'
+import type { UnitExpander } from '@/lang-app/plan/designRun'
 import type { DesignStore } from '@/lang-app/plan/designStore'
 import type { LearnerProfile } from '@/lang-app/plan/designer'
 import type { DesignedPlan } from '@/lang-app/memory/types'
@@ -130,7 +129,6 @@ export interface LanguageToolContext {
   plan?: LearningPlan | null
   design?: { store: DesignStore; userId: string }
   designers?: {
-    roadmap: RoadmapDesigner
     plan: (profile: LearnerProfile) => Promise<DesignedPlan>
     expand: UnitExpander
   }
@@ -138,7 +136,7 @@ export interface LanguageToolContext {
 
 export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {}): AgentTool<any>[] {
   const { language, memoryContext, plan, design } = ctx
-  const designers = ctx.designers ?? { roadmap: designRoadmap, plan: designPlan, expand: expandUnit }
+  const designers = ctx.designers ?? { plan: designPlan, expand: expandUnit }
   const languageName = (language && getLanguage(language)?.name) || language || 'the target language'
 
   // Words presented by a vocabulary or lesson card earlier in this same turn.
@@ -382,7 +380,7 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       name: 'set_learning_plan',
       label: 'Set Learning Plan',
       description:
-        "Commission the learner's long-term roadmap. Call this once, after learning their goal and level, and only when no roadmap exists in the Returning Learner Context. A specialist curriculum designer turns your inputs into a full unit-by-unit plan, which takes a few minutes; the plan then appears in your context from the next turn on.",
+        "Commission the learner's long-term roadmap. Call this once, after learning their goal and level, and only when no roadmap exists in the Returning Learner Context. This call ends your turn at once. A specialist curriculum designer then turns your inputs into a full unit-by-unit plan, which takes a few minutes; the plan appears in your context once it is designed and the learner starts.",
       parameters: Type.Object({
         goal: Type.String({
           description: "The learner's high-level goal in plain language, e.g. \"hold a basic conversation with my in-laws\".",
@@ -417,6 +415,7 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       }),
       execute: async (toolCallId, params) => {
         const p = params as { goal: string; isDefault: boolean; level: string } & LearnerBrief
+        if (design) return waitForUser(toolCallId, 'set_learning_plan', p, send)
         const request = {
           goal: p.goal,
           isDefault: p.isDefault,
@@ -431,15 +430,6 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
           learnerContext: memoryContext ?? null,
         }
         const lang = language ?? 'unknown'
-        if (design) {
-          const roadmap = await runRoadmapDesign(
-            { store: design.store, design: designers.roadmap },
-            { userId: design.userId, language: lang, languageName },
-            request,
-          )
-          if (!roadmap) return waitForUser(toolCallId, 'set_learning_plan', { goal: p.goal, level: p.level, designFailed: true }, send)
-          return waitForUser(toolCallId, 'set_learning_plan', roadmap, send)
-        }
         const designed = await designers.plan({ language: lang, languageName, ...request })
         return waitForUser(toolCallId, 'set_learning_plan', designed, send)
       },

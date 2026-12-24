@@ -34,7 +34,6 @@ describe('plan tools', () => {
     const sent: { toolName: string; args: Record<string, unknown> }[] = []
     const store = createMemoryDesignStore()
     const designers = {
-      roadmap: vi.fn().mockResolvedValue(roadmap),
       plan: vi.fn().mockResolvedValue({ ...roadmap, milestones: [] }),
       expand: vi.fn().mockResolvedValue(detail),
     }
@@ -43,27 +42,17 @@ describe('plan tools', () => {
     return { sent, store, designers, tool }
   }
 
-  it('set_learning_plan saves the roadmap and sends it without first-unit detail', async () => {
+  it('set_learning_plan with a design store returns the request as card args and designs nothing', async () => {
     const { sent, store, designers, tool } = setup()
+    const args = { ...planArgs, timeAvailable: '6 weeks', notes: 'visiting family' }
 
-    await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', planArgs as never)
+    const result = await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', args as never)
 
-    expect(await store.getDesign('u', 'kannada')).toMatchObject({ status: 'roadmap', roadmap })
-    expect(sent[0].args).toEqual(roadmap)
-    expect(designers.expand).not.toHaveBeenCalled()
-    expect(designers.plan).not.toHaveBeenCalled()
-  })
-
-  it('set_learning_plan marks the row failed and returns designFailed when the designer fails', async () => {
-    const { sent, store, designers, tool } = setup()
-    designers.roadmap.mockRejectedValue(new Error('boom'))
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    const result = await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', planArgs as never)
-
-    expect(await store.getDesign('u', 'kannada')).toMatchObject({ status: 'failed' })
-    expect(sent[0].args).toEqual({ goal: 'order food', level: 'beginner', designFailed: true })
+    expect(sent[0]).toMatchObject({ toolName: 'set_learning_plan', args })
     expect(result.terminate).toBe(true)
+    expect(await store.getDesign('u', 'kannada')).toBeNull()
+    expect(designers.plan).not.toHaveBeenCalled()
+    expect(designers.expand).not.toHaveBeenCalled()
   })
 
   it('set_learning_plan designs the whole plan inline without a user', async () => {
@@ -72,7 +61,6 @@ describe('plan tools', () => {
     await tool('set_learning_plan', {}).execute('c1', planArgs as never)
 
     expect(designers.plan).toHaveBeenCalledTimes(1)
-    expect(designers.roadmap).not.toHaveBeenCalled()
     expect(sent[0].args).toEqual({ ...roadmap, milestones: [] })
   })
 

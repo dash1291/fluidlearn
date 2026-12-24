@@ -5,10 +5,17 @@ import type { ExerciseComponentProps } from '@fluid/ui'
 import type { DesignedMilestone, UnitDetail } from '@/lang-app/memory/types'
 import { cardClass } from './FeedbackBand'
 import { usePlanDesignActions } from './planDesign'
+import type { PlanRequestInput } from './planDesign'
 
 interface LearningPlanInput {
   goal?: string
   level?: string
+  isDefault?: boolean
+  timeAvailable?: string
+  register?: string
+  prioritySituations?: string[]
+  exclusions?: string[]
+  notes?: string
   milestones?: DesignedMilestone[]
   completedUnitId?: string
   completedMilestoneId?: string
@@ -22,8 +29,9 @@ export function LearningPlanCard({
   submitted,
   result,
   onSubmit,
+  toolCallId,
 }: ExerciseComponentProps<LearningPlanInput, { accepted?: boolean; skipped?: boolean }>) {
-  const { storedPlan, unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
+  const { roadmapState, isLatestPlanCard, startRoadmap, storedPlan, unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
   const accepted = result?.accepted === true
   const milestones = input.milestones ?? []
   // A plan request replayed from history carries only the tutor's inputs, not
@@ -56,6 +64,13 @@ export function LearningPlanCard({
     requestUnit(nextUnitId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const awaitingDesign = isReplayedPlan && !plan
+  const startsDesign = awaitingDesign && !submitted && roadmapState === 'none' && isLatestPlanCard(toolCallId)
+  useEffect(() => {
+    if (startsDesign) startRoadmap(requestOf(input))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startsDesign])
 
   if (input.designFailed) {
     return (
@@ -101,14 +116,22 @@ export function LearningPlanCard({
         <div className="exercise-card-header">
           <span className="exercise-label">Learning Plan</span>
         </div>
-        <h3 style={{ fontWeight: 600, marginBottom: '8px' }}>{input.goal}</h3>
-        {submitted ? (
-          accepted && <p className="submitted-label">Learning plan accepted</p>
-        ) : (
-          <button className="btn-primary" onClick={() => onSubmit({ accepted: true })}>
-            Continue
-          </button>
+        <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{input.goal}</h3>
+        {input.level && (
+          <p style={{ margin: '0 0 12px', fontSize: 15, opacity: 'var(--faded)' }}>starting from: {input.level}</p>
         )}
+        {roadmapState === 'designing' && (
+          <p style={{ margin: 0 }}>Your plan is being designed. This takes a few minutes. You can leave the app.</p>
+        )}
+        {roadmapState === 'failed' && (
+          <>
+            <p style={{ margin: '0 0 12px' }}>Plan design did not finish</p>
+            <button className="btn-secondary" onClick={retryRoadmap}>
+              Try again
+            </button>
+          </>
+        )}
+        {submitted && accepted && <p className="submitted-label">Learning plan accepted</p>}
       </div>
     )
   }
@@ -169,4 +192,19 @@ export function LearningPlanCard({
       {accepted && <p className="submitted-label">Learning plan accepted</p>}
     </div>
   )
+}
+
+function requestOf(input: LearningPlanInput): PlanRequestInput {
+  return {
+    goal: input.goal ?? '',
+    isDefault: input.isDefault === true,
+    level: input.level ?? '',
+    brief: {
+      ...(input.timeAvailable ? { timeAvailable: input.timeAvailable } : {}),
+      ...(input.register ? { register: input.register } : {}),
+      ...(input.prioritySituations?.length ? { prioritySituations: input.prioritySituations } : {}),
+      ...(input.exclusions?.length ? { exclusions: input.exclusions } : {}),
+      ...(input.notes ? { notes: input.notes } : {}),
+    },
+  }
 }

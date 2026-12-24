@@ -39,6 +39,28 @@ export async function runRoadmapDesign(
   }
 }
 
+export type RoadmapStartOutcome = 'no-design' | 'not-failed' | 'running' | 'roadmap' | 'failed'
+
+// With a request: start a design unless one is already running. Without one:
+// run the stored request again, only for a design that failed.
+export async function startRoadmap(
+  deps: { store: DesignStore; design: RoadmapDesigner; now?: () => number },
+  who: Who,
+  request: DesignRequest | null,
+): Promise<RoadmapStartOutcome> {
+  const now = deps.now ?? Date.now
+  const existing = await deps.store.getDesign(who.userId, who.language)
+  const status = existing ? effectiveStatus(existing, now()) : null
+  if (request) {
+    if (status === 'designing') return 'running'
+  } else {
+    if (!existing) return 'no-design'
+    if (status !== 'failed') return 'not-failed'
+  }
+  const roadmap = await runRoadmapDesign(deps, who, request ?? existing!.request)
+  return roadmap ? 'roadmap' : 'failed'
+}
+
 export type UnitOutcome =
   | { status: 'ready'; detail: UnitDetail }
   | { status: 'designing' }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { planDesignState, runRoadmapDesign, runUnitDesign } from './designRun'
+import { planDesignState, runRoadmapDesign, runUnitDesign, startRoadmap } from './designRun'
 import { createMemoryDesignStore, STALE_AFTER_MS } from './designStore'
 import { detail, request, roadmap } from './fixtures'
 
@@ -84,6 +84,75 @@ describe('runRoadmapDesign', () => {
     await runRoadmapDesign({ store, design: async () => roadmap }, who, request)
 
     expect(await store.listUnits('u', 'kannada')).toEqual([])
+  })
+})
+
+describe('startRoadmap', () => {
+  const failing = async () => {
+    throw new Error('boom')
+  }
+
+  it('writes designing, then roadmap with the design', async () => {
+    const store = createMemoryDesignStore()
+    let during: unknown
+    const design = vi.fn(async () => {
+      during = (await store.getDesign('u', 'kannada'))?.status
+      return roadmap
+    })
+
+    expect(await startRoadmap({ store, design }, who, request)).toBe('roadmap')
+
+    expect(during).toBe('designing')
+    expect(await store.getDesign('u', 'kannada')).toMatchObject({ status: 'roadmap', roadmap, request })
+  })
+
+  it('writes failed when the designer fails', async () => {
+    const store = createMemoryDesignStore()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(await startRoadmap({ store, design: failing }, who, request)).toBe('failed')
+    expect(await store.getDesign('u', 'kannada')).toMatchObject({ status: 'failed' })
+  })
+
+  it('does not design again while a design is running', async () => {
+    const store = createMemoryDesignStore()
+    await store.startRoadmap('u', 'kannada', 'a1', request, 1000)
+    const design = vi.fn(async () => roadmap)
+
+    expect(await startRoadmap({ store, design, now: () => 1000 + 1000 }, who, request)).toBe('running')
+    expect(design).not.toHaveBeenCalled()
+  })
+
+  it('designs over a stale design', async () => {
+    const store = createMemoryDesignStore()
+    await store.startRoadmap('u', 'kannada', 'a1', request, 0)
+    const design = vi.fn(async () => roadmap)
+
+    expect(await startRoadmap({ store, design, now: () => STALE_AFTER_MS + 1 }, who, request)).toBe('roadmap')
+    expect(design).toHaveBeenCalledTimes(1)
+  })
+
+  it('designs over a failed design', async () => {
+    const store = createMemoryDesignStore()
+    await store.startRoadmap('u', 'kannada', 'a1', request, 0)
+    await store.failRoadmap('u', 'kannada', 'a1', 'boom', 1)
+    const design = vi.fn(async () => roadmap)
+
+    expect(await startRoadmap({ store, design, now: () => 2 }, who, request)).toBe('roadmap')
+    expect(design).toHaveBeenCalledTimes(1)
+  })
+
+  it('without a request runs the stored request again only for a failed design', async () => {
+    const store = createMemoryDesignStore()
+    const design = vi.fn(async () => roadmap)
+    expect(await startRoadmap({ store, design }, who, null)).toBe('no-design')
+
+    await store.startRoadmap('u', 'kannada', 'a1', request, 0)
+    expect(await startRoadmap({ store, design, now: () => 1 }, who, null)).toBe('not-failed')
+
+    await store.failRoadmap('u', 'kannada', 'a1', 'boom', 2)
+    expect(await startRoadmap({ store, design, now: () => 3 }, who, null)).toBe('roadmap')
+    expect(design).toHaveBeenCalledWith(expect.objectContaining({ goal: request.goal }))
   })
 })
 

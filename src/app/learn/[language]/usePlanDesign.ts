@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { planCardIds } from './PlanDesignBanner'
 import { applyDesign } from '@/lang-app/plan/applyDesign'
 import { findUnit } from '@/lang-app/plan/progress'
 import type { PlanDesignState } from '@/lang-app/plan/designRun'
 import { unitPrep } from '@/lang-app/tools/components/planDesign'
-import type { PlanDesignActions } from '@/lang-app/tools/components/planDesign'
+import type { PlanDesignActions, PlanRequestInput } from '@/lang-app/tools/components/planDesign'
 import type { LanguageMemoryStore } from '@/lang-app/memory/store'
 import type { DesignedPlan } from '@/lang-app/memory/types'
 
@@ -15,18 +16,20 @@ interface Options {
   language: string
   store: LanguageMemoryStore
   enabled: boolean
-  persist: () => Promise<void> | void
-  reload?: () => void
+  persist: () => void
+  initialMessages?: unknown[]
+  getMemoryContext?: () => string | null
 }
 
 export interface PlanDesign extends PlanDesignActions {
   status: PlanDesignState['status']
   offer: DesignedPlan | null
   dismissOffer: () => void
-  chatReady: boolean
+  noteCard: () => void
+  cardInChat: boolean
 }
 
-export function usePlanDesign({ language, store, enabled, persist, reload = () => window.location.reload() }: Options): PlanDesign {
+export function usePlanDesign({ language, store, enabled, persist, initialMessages = [], getMemoryContext = () => null }: Options): PlanDesign {
   const [state, setState] = useState<PlanDesignState | null>(null)
   const [offer, setOffer] = useState<DesignedPlan | null>(null)
   const [requests, setRequests] = useState(0)
@@ -34,11 +37,9 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
   const requested = useRef(new Set<string>())
   const autoRequested = useRef(new Set<string>())
   const cardShown = useRef(false)
-  const [loaded, setLoaded] = useState(false)
-  const [held, setHeld] = useState(false)
-  const loadedOnce = useRef(false)
-  const heldRef = useRef(false)
-  const reloading = useRef(false)
+  const [cardInChat, setCardInChat] = useState(false)
+  const roadmapStarted = useRef(false)
+  const savedCardIds = useMemo(() => planCardIds(initialMessages), [initialMessages])
 
   const hasDetail = useCallback(
     (unitId: string) => {
@@ -49,35 +50,15 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
   )
 
   const load = useCallback(async (): Promise<PlanDesignState | null> => {
-    const first = !loadedOnce.current
     const res = await fetch(`/api/plan?language=${encodeURIComponent(language)}`).catch(() => null)
-    if (!res?.ok) {
-      if (first) {
-        loadedOnce.current = true
-        setLoaded(true)
-      }
-      return null
-    }
+    if (!res?.ok) return null
     const next = (await res.json()) as PlanDesignState
     const hadPlan = !!store.getPlan()
-    const saved = applyDesign(store, next) ? persist() : undefined
-    if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current && !heldRef.current) setOffer(next.roadmap)
-    if (first) {
-      loadedOnce.current = true
-      if (!store.getPlan() && (next.status === 'designing' || next.status === 'failed')) {
-        heldRef.current = true
-        setHeld(true)
-      }
-      setLoaded(true)
-    }
+    if (applyDesign(store, next)) persist()
+    if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current) setOffer(next.roadmap)
     setState(next)
-    if (heldRef.current && next.status === 'roadmap' && next.roadmap && !reloading.current) {
-      reloading.current = true
-      await Promise.resolve(saved).catch(() => {})
-      reload()
-    }
     return next
-  }, [language, store, persist, reload])
+  }, [language, store, persist])
 
   const requestUnit = useCallback(
     (unitId: string) => {
@@ -106,7 +87,6 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
 
   const refresh = useCallback(async () => {
     const next = await load()
-    if (reloading.current) return
     const first = next?.roadmap?.milestones[0]?.units[0]?.id
     if (!next || next.status !== 'roadmap' || !first || hasDetail(first) || autoRequested.current.has(first)) return
     const unit = next.units[first]
@@ -130,6 +110,29 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
       .finally(() => setRequests(n => n - 1))
   }, [enabled, language, refresh])
 
+  const startRoadmap = useCallback(
+    (request: PlanRequestInput) => {
+      if (!enabled || roadmapStarted.current) return
+      roadmapStarted.current = true
+      setState(current => ({ roadmap: null, units: {}, ...current, status: 'designing' }))
+      setRequests(n => n + 1)
+      fetch('/api/plan/roadmap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language, request: { ...request, learnerContext: getMemoryContext() } }),
+      })
+        .catch(() => null)
+        .then(() => refresh())
+        .finally(() => setRequests(n => n - 1))
+    },
+    [enabled, language, refresh, getMemoryContext],
+  )
+
+  const isLatestPlanCard = useCallback(
+    (toolCallId?: string) => !toolCallId || !savedCardIds.includes(toolCallId) || savedCardIds[savedCardIds.length - 1] === toolCallId,
+    [savedCardIds],
+  )
+
   useEffect(() => {
     if (!enabled) return
     void refresh()
@@ -144,20 +147,30 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
     requests > 0 || state?.status === 'designing' || Object.values(state?.units ?? {}).some(u => u.status === 'designing')
   useEffect(() => {
     if (!enabled || !designing) return
-    const id = setInterval(() => void load(), POLL_MS)
+    const id = setInterval(() => void refresh(), POLL_MS)
     return () => clearInterval(id)
-  }, [enabled, designing, load])
+  }, [enabled, designing, refresh])
 
   const dismissOffer = useCallback(() => {
     cardShown.current = true
     setOffer(null)
   }, [])
 
+  const noteCard = useCallback(() => {
+    cardShown.current = true
+    setOffer(null)
+    setCardInChat(true)
+  }, [])
+
   return {
     status: state?.status ?? 'none',
+    roadmapState: enabled && state ? state.status : 'unknown',
+    isLatestPlanCard,
+    startRoadmap,
     offer,
     dismissOffer,
-    chatReady: !enabled || (loaded && !held),
+    noteCard,
+    cardInChat,
     storedPlan: () => {
       const plan = store.getPlan()
       return plan ? { goal: plan.goal, level: plan.level, milestones: plan.milestones.map(m => ({ ...m, description: m.description ?? '', units: m.units ?? [] })) } : null

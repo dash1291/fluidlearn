@@ -6,12 +6,21 @@ import { PlanDesignProvider } from './planDesign'
 import type { PlanDesignActions, StoredPlanView, UnitPrep } from './planDesign'
 import { detail, roadmap } from '@/lang-app/plan/fixtures'
 
-const actions = (prep: UnitPrep, stored: StoredPlanView | null = null): PlanDesignActions => ({ storedPlan: () => stored, unitPrep: () => prep, requestUnit: () => {}, retryRoadmap: () => {} })
+const actions = (prep: UnitPrep, stored: StoredPlanView | null = null, extra: Partial<PlanDesignActions> = {}): PlanDesignActions => ({
+  roadmapState: 'none',
+  isLatestPlanCard: () => false,
+  startRoadmap: () => {},
+  storedPlan: () => stored,
+  unitPrep: () => prep,
+  requestUnit: () => {},
+  retryRoadmap: () => {},
+  ...extra,
+})
 
-const render = (input: object, prep: UnitPrep, submitted = false, stored: StoredPlanView | null = null, result?: { accepted?: boolean; skipped?: boolean }) =>
+const render = (input: object, prep: UnitPrep, submitted = false, stored: StoredPlanView | null = null, result?: { accepted?: boolean; skipped?: boolean }, extra: Partial<PlanDesignActions> = {}) =>
   renderToStaticMarkup(
     createElement(PlanDesignProvider, {
-      value: actions(prep, stored),
+      value: actions(prep, stored, extra),
       children: createElement(LearningPlanCard, { input, submitted, result, onSubmit: () => {} }),
     }),
   )
@@ -134,12 +143,36 @@ describe('LearningPlanCard', () => {
       expect(html).not.toContain('<button')
     })
 
-    it('falls back to the goal and Continue when no plan is stored', () => {
+    it('shows the goal and level, no Continue and no roadmap, when no plan is stored and no design is known', () => {
       const html = render(replayed, 'ready', false, null)
 
       expect(html).toContain('Travel')
-      expect(html).toContain('Continue')
+      expect(html).toContain('starting from: beginner')
+      expect(html).not.toContain('Continue')
       expect(html).not.toContain('Greetings')
+    })
+
+    it('shows the designing text under the learner goal and level while a design runs', () => {
+      const html = render(replayed, 'ready', false, null, undefined, { roadmapState: 'designing' })
+
+      expect(html).toContain('Travel')
+      expect(html).toContain('starting from: beginner')
+      expect(html).toContain('Your plan is being designed. This takes a few minutes. You can leave the app.')
+      expect(html).not.toContain('<button')
+    })
+
+    it('shows Try again when the design failed', () => {
+      const html = render(replayed, 'ready', false, null, undefined, { roadmapState: 'failed' })
+
+      expect(html).toContain('Plan design did not finish')
+      expect(html).toContain('Try again')
+    })
+
+    it('shows the roadmap, not the designing text, once a plan is stored', () => {
+      const html = render(replayed, 'ready', false, stored, undefined, { roadmapState: 'designing' })
+
+      expect(html).toContain('Greetings')
+      expect(html).not.toContain('Your plan is being designed')
     })
   })
 })

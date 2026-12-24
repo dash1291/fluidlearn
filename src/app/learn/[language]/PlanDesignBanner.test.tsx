@@ -4,13 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { PlanDesignBanner } from './PlanDesignBanner'
 import { roadmap } from '@/lang-app/plan/fixtures'
 
-const planCallMessage = { role: 'assistant', content: [{ type: 'toolCall', id: 't1', name: 'set_learning_plan', arguments: {} }] }
-
 const render = (
   status: 'none' | 'designing' | 'roadmap' | 'failed',
   offer = null as typeof roadmap | null,
-  conversation: unknown[] = [],
-) => renderToStaticMarkup(createElement(PlanDesignBanner, { conversation, status, offer, onRetry: () => {}, onStart: () => {} }))
+  hasCard = false,
+) => renderToStaticMarkup(createElement(PlanDesignBanner, { hasCard, status, offer, onRetry: () => {}, onStart: () => {} }))
 
 describe('PlanDesignBanner', () => {
   it('says the plan is being designed', () => {
@@ -31,8 +29,10 @@ describe('PlanDesignBanner', () => {
     expect(html).toContain('Greetings')
   })
 
-  it('does not show the stored roadmap when the conversation already has the plan card', () => {
-    expect(render('roadmap', roadmap, [planCallMessage])).toBe('')
+  it('renders nothing when the conversation holds a plan card, whatever the design state', () => {
+    expect(render('roadmap', roadmap, true)).toBe('')
+    expect(render('designing', null, true)).toBe('')
+    expect(render('failed', null, true)).toBe('')
   })
 
   it('shows the recovered card inside the bounded scrollable area', () => {
