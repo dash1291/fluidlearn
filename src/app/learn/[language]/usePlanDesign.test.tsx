@@ -190,4 +190,52 @@ describe('usePlanDesign', () => {
     expect(design.status).toBe('failed')
     expect(design.chatReady).toBe(false)
   })
+
+  it('does not offer the recovered card when a held design finishes', async () => {
+    let stored: { status: string; roadmap: unknown; units: object } = { status: 'designing', roadmap: null, units: {} }
+    vi.stubGlobal('fetch', vi.fn(async () => json(stored)))
+    const offers: unknown[] = []
+    const store = fakeStore()
+    persistFn = async () => {
+      await Promise.resolve()
+    }
+    reload = () => offers.push(design.offer)
+    await mount(store)
+
+    stored = { status: 'roadmap', roadmap, units: {} }
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    expect(offers).toEqual([null])
+    expect(design.offer).toBeNull()
+  })
+
+  it('reloads once and requests no unit before the reload after a failed design is retried', async () => {
+    let stored: { status: string; roadmap: unknown; units: object } = { status: 'designing', roadmap: null, units: {} }
+    const posts: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          posts.push(url)
+          if (url === '/api/plan/roadmap') stored = { status: 'roadmap', roadmap, units: {} }
+          return json({})
+        }
+        return json(stored)
+      }),
+    )
+    const events: string[] = []
+    reload = () => events.push(`reload:${posts.join(',')}`)
+    await mount(fakeStore())
+    stored = { status: 'failed', roadmap: null, units: {} }
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    await act(async () => design.retryRoadmap())
+
+    expect(events).toEqual(['reload:/api/plan/roadmap'])
+    expect(posts).toEqual(['/api/plan/roadmap'])
+  })
 })

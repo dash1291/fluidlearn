@@ -61,7 +61,7 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
     const next = (await res.json()) as PlanDesignState
     const hadPlan = !!store.getPlan()
     const saved = applyDesign(store, next) ? persist() : undefined
-    if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current) setOffer(next.roadmap)
+    if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current && !heldRef.current) setOffer(next.roadmap)
     if (first) {
       loadedOnce.current = true
       if (!store.getPlan() && (next.status === 'designing' || next.status === 'failed')) {
