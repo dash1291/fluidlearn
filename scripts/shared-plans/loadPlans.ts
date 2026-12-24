@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { join } from 'node:path'
 import type { DesignedPlan, UnitDetail } from '../../src/lang-app/memory/types'
 import { getLanguage } from '../../src/lang-app/config'
@@ -70,11 +71,12 @@ export async function loadPlan(store: SharedPlanStore, entry: PlanDir): Promise<
   const key = { language: entry.language, goalId: entry.goalId, levelId: entry.levelId }
   const languageName = getLanguage(entry.language)!.name
   const result: PlanResult = {}
+  let storedRoadmap: DesignedPlan | undefined
 
   if (roadmap) {
     let designed = false
     try {
-      await ensureRoadmap(
+      storedRoadmap = await ensureRoadmap(
         {
           store,
           design: async () => {
@@ -92,7 +94,13 @@ export async function loadPlan(store: SharedPlanStore, entry: PlanDir): Promise<
     }
   }
 
-  if (unit) {
+  if (unit && roadmap && !isDeepStrictEqual(storedRoadmap, roadmap)) {
+    result.unit = {
+      unitId: unit.unitId,
+      status: 'failed',
+      reason: 'the stored roadmap is not the one in roadmap.json, so the unit was written for a different roadmap',
+    }
+  } else if (unit) {
     let designed = false
     try {
       await ensureUnit(

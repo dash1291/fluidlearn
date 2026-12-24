@@ -67,12 +67,34 @@ describe('loadPlan', () => {
     await loadPlan(store, first.entry)
     const before = structuredClone([...store.roadmaps.values(), ...store.units.values()])
 
-    const other = { ...accepted(), designedBy: 'someone-else' }
-    const second = dataDir({ 'roadmap.json': other, 'unit.json': { unitId: 'm1u1', detail: { ...detail, pitfalls: ['changed'] } } })
+    const second = dataDir({ 'roadmap.json': accepted(), 'unit.json': { unitId: 'm1u1', detail: { ...detail, pitfalls: ['changed'] } } })
     const result = await loadPlan(store, second.entry)
 
     expect(result).toEqual({ roadmap: { status: 'already ready' }, unit: { unitId: 'm1u1', status: 'already ready' } })
     expect([...store.roadmaps.values(), ...store.units.values()]).toEqual(before)
+  })
+
+  it('does not load a unit against a stored roadmap that differs from the file', async () => {
+    const store = createMemorySharedPlanStore()
+    await loadPlan(store, dataDir({ 'roadmap.json': { ...accepted(), designedBy: 'someone-else' } }).entry)
+    const { entry } = dataDir({ 'roadmap.json': accepted(), 'unit.json': { unitId: 'm1u1', detail } })
+
+    const result = await loadPlan(store, entry)
+
+    expect(result.roadmap).toEqual({ status: 'already ready' })
+    expect(result.unit).toMatchObject({ unitId: 'm1u1', status: 'failed', reason: expect.stringContaining('not the one in roadmap.json') })
+    expect(store.units.size).toBe(0)
+  })
+
+  it('loads the unit on a rerun when the stored roadmap equals the file', async () => {
+    const store = createMemorySharedPlanStore()
+    await loadPlan(store, dataDir({ 'roadmap.json': accepted() }).entry)
+    const { entry } = dataDir({ 'roadmap.json': accepted(), 'unit.json': { unitId: 'm1u1', detail } })
+
+    const result = await loadPlan(store, entry)
+
+    expect(result).toEqual({ roadmap: { status: 'already ready' }, unit: { unitId: 'm1u1', status: 'loaded' } })
+    expect((await store.getUnit(key, 'm1u1'))?.status).toBe('ready')
   })
 
   it('refuses an invalid file and claims nothing', async () => {
