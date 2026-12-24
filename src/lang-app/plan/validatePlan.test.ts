@@ -151,4 +151,12 @@ describe('validateUnit', () => {
     raw.grammar[0].examples[2].native = ''
     expect(validateUnit(raw, roadmapOf(), 'm1u1')).toEqual({ ok: false, errors: ['grammar[0].examples[2].native is empty'] })
   })
+
+  it('refuses a dialogue line with an empty speaker, native, romanisation or english', () => {
+    for (const field of ['speaker', 'native', 'romanized', 'english']) {
+      const raw = rawUnit()
+      raw.dialogue[0][field] = '  '
+      expect(validateUnit(raw, roadmapOf(), 'm1u1')).toEqual({ ok: false, errors: [`dialogue[0].${field} is empty`] })
+    }
+  })
 })

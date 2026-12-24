@@ -66,16 +66,18 @@ export function validateUnit(
     goalPhrases: Record<string, string>[]
     vocabulary: Record<string, string>[]
     grammar: { pattern: string; examples: Record<string, string>[] }[]
+    dialogue: Record<string, string>[]
   }
-  const check = (where: string, list: Record<string, string>[]) =>
+  const check = (where: string, list: Record<string, string>[], fields = ['native', 'romanized', 'english']) =>
     list.forEach((p, i) => {
-      for (const field of ['native', 'romanized', 'english']) {
+      for (const field of fields) {
         if (p[field].trim() === '') errors.push(`${where}[${i}].${field} is empty`)
       }
     })
   check('goalPhrases', args.goalPhrases)
   check('vocabulary', args.vocabulary)
   args.grammar.forEach((g, i) => check(`grammar[${i}].examples`, g.examples))
+  check('dialogue', args.dialogue, ['speaker', 'native', 'romanized', 'english'])
   if (errors.length > 0) return { ok: false, errors }
 
   return { ok: true, value: toUnitDetail(raw as Record<string, unknown>) }
