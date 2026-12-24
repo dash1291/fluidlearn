@@ -39,6 +39,8 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
   const cardShown = useRef(false)
   const [cardInChat, setCardInChat] = useState(false)
   const roadmapStarted = useRef(false)
+  const startFailed = useRef(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const savedCardIds = useMemo(() => planCardIds(initialMessages), [initialMessages])
 
   const hasDetail = useCallback(
@@ -51,8 +53,16 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
 
   const load = useCallback(async (): Promise<PlanDesignState | null> => {
     const res = await fetch(`/api/plan?language=${encodeURIComponent(language)}`).catch(() => null)
-    if (!res?.ok) return null
-    const next = (await res.json()) as PlanDesignState
+    if (!res?.ok) {
+      setLoadFailed(true)
+      return null
+    }
+    setLoadFailed(false)
+    let next = (await res.json()) as PlanDesignState
+    if (startFailed.current) {
+      if (next.status === 'none') next = { ...next, status: 'failed' }
+      else startFailed.current = false
+    }
     const hadPlan = !!store.getPlan()
     if (applyDesign(store, next)) persist()
     if (!hadPlan && store.getPlan() && next.roadmap && !cardShown.current) setOffer(next.roadmap)
@@ -96,36 +106,47 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
     }
   }, [load, hasDetail, requestUnit])
 
-  const retryRoadmap = useCallback(() => {
-    if (!enabled) return
-    setState(current => ({ roadmap: null, units: {}, ...current, status: 'designing' }))
-    setRequests(n => n + 1)
-    fetch('/api/plan/roadmap', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language }),
-    })
-      .catch(() => null)
-      .then(() => refresh())
-      .finally(() => setRequests(n => n - 1))
-  }, [enabled, language, refresh])
-
-  const startRoadmap = useCallback(
-    (request: PlanRequestInput) => {
-      if (!enabled || roadmapStarted.current) return
-      roadmapStarted.current = true
+  const postRoadmap = useCallback(
+    (request: PlanRequestInput | null) => {
       setState(current => ({ roadmap: null, units: {}, ...current, status: 'designing' }))
       setRequests(n => n + 1)
       fetch('/api/plan/roadmap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, request: { ...request, learnerContext: getMemoryContext() } }),
+        body: JSON.stringify({ language, ...(request ? { request: { ...request, learnerContext: getMemoryContext() } } : {}) }),
       })
-        .catch(() => null)
-        .then(() => refresh())
+        .then(res => res.ok)
+        .catch(() => false)
+        .then(ok => {
+          if (ok || !request) return refresh()
+          startFailed.current = true
+          setState(current => ({ roadmap: null, units: {}, ...current, status: 'failed' }))
+        })
         .finally(() => setRequests(n => n - 1))
     },
-    [enabled, language, refresh, getMemoryContext],
+    [language, refresh, getMemoryContext],
+  )
+
+  const retryRoadmap = useCallback(
+    (request?: PlanRequestInput) => {
+      if (!enabled) return
+      if (startFailed.current && request) {
+        startFailed.current = false
+        postRoadmap(request)
+        return
+      }
+      postRoadmap(null)
+    },
+    [enabled, postRoadmap],
+  )
+
+  const startRoadmap = useCallback(
+    (request: PlanRequestInput) => {
+      if (!enabled || roadmapStarted.current) return
+      roadmapStarted.current = true
+      postRoadmap(request)
+    },
+    [enabled, postRoadmap],
   )
 
   const isLatestPlanCard = useCallback(
@@ -164,7 +185,7 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
 
   return {
     status: state?.status ?? 'none',
-    roadmapState: enabled && state ? state.status : 'unknown',
+    roadmapState: !enabled ? 'unknown' : state ? state.status : loadFailed ? 'error' : 'unknown',
     isLatestPlanCard,
     startRoadmap,
     offer,
@@ -179,5 +200,6 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
       enabled ? unitPrep(hasDetail(unitId), failedUnits.includes(unitId) ? 'failed' : state?.units[unitId]?.status) : 'ready',
     requestUnit,
     retryRoadmap,
+    reloadPlan: () => void refresh(),
   }
 }

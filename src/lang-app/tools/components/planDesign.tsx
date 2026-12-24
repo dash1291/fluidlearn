@@ -18,7 +18,7 @@ export interface StoredPlanView {
   milestones: DesignedMilestone[]
 }
 
-export type RoadmapState = 'unknown' | 'none' | 'designing' | 'roadmap' | 'failed'
+export type RoadmapState = 'unknown' | 'none' | 'designing' | 'roadmap' | 'failed' | 'error'
 
 export type PlanRequestInput = Pick<DesignRequest, 'goal' | 'isDefault' | 'level' | 'brief'>
 
@@ -29,7 +29,8 @@ export interface PlanDesignActions {
   storedPlan: () => StoredPlanView | null
   unitPrep: (unitId: string) => UnitPrep
   requestUnit: (unitId: string) => void
-  retryRoadmap: () => void
+  retryRoadmap: (request?: PlanRequestInput) => void
+  reloadPlan: () => void
 }
 
 // Outside a provider (signed-out sessions design inline) nothing waits.
@@ -41,6 +42,7 @@ export const PlanDesignContext = createContext<PlanDesignActions>({
   unitPrep: () => 'ready',
   requestUnit: () => {},
   retryRoadmap: () => {},
+  reloadPlan: () => {},
 })
 
 export function PlanDesignProvider({ value, children }: { value: PlanDesignActions; children: ReactNode }) {

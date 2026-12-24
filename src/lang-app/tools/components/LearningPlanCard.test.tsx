@@ -14,6 +14,7 @@ const actions = (prep: UnitPrep, stored: StoredPlanView | null = null, extra: Pa
   unitPrep: () => prep,
   requestUnit: () => {},
   retryRoadmap: () => {},
+  reloadPlan: () => {},
   ...extra,
 })
 

@@ -31,7 +31,7 @@ export function LearningPlanCard({
   onSubmit,
   toolCallId,
 }: ExerciseComponentProps<LearningPlanInput, { accepted?: boolean; skipped?: boolean }>) {
-  const { roadmapState, isLatestPlanCard, startRoadmap, storedPlan, unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
+  const { roadmapState, isLatestPlanCard, startRoadmap, storedPlan, unitPrep, requestUnit, retryRoadmap, reloadPlan } = usePlanDesignActions()
   const accepted = result?.accepted === true
   const milestones = input.milestones ?? []
   // A plan request replayed from history carries only the tutor's inputs, not
@@ -80,7 +80,7 @@ export function LearningPlanCard({
         </div>
         <p style={{ margin: '0 0 12px' }}>Plan design did not finish</p>
         {!submitted && (
-          <button className="btn-secondary" onClick={retryRoadmap}>
+          <button className="btn-secondary" onClick={() => retryRoadmap()}>
             Try again
           </button>
         )}
@@ -126,7 +126,15 @@ export function LearningPlanCard({
         {roadmapState === 'failed' && (
           <>
             <p style={{ margin: '0 0 12px' }}>Plan design did not finish</p>
-            <button className="btn-secondary" onClick={retryRoadmap}>
+            <button className="btn-secondary" onClick={() => retryRoadmap(requestOf(input))}>
+              Try again
+            </button>
+          </>
+        )}
+        {roadmapState === 'error' && awaitingDesign && !submitted && isLatestPlanCard(toolCallId) && (
+          <>
+            <p style={{ margin: '0 0 12px' }}>Could not load your plan</p>
+            <button className="btn-secondary" onClick={reloadPlan}>
               Try again
             </button>
           </>

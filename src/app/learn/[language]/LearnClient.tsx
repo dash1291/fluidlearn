@@ -213,8 +213,8 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         if (toolName === 'ask_choice') return
 
         if (toolName === 'set_learning_plan') {
-          // The tool call event carries the designed plan; a replay from history
-          // carries only the tutor's request and must not overwrite the stored plan.
+          // Signed-in learners receive only the tutor's request; signed-out sessions
+          // design inline and the tool call event carries the designed plan.
           if (Array.isArray(input.milestones) && input.milestones.length > 0) {
             if (applyDesign(memoryStore, { roadmap: input as unknown as DesignedPlan, units: {} })) persistMemory()
           }
@@ -310,7 +310,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         hasCard={planDesign.cardInChat || planCardIds(initialMessages).length > 0}
         status={planDesign.status}
         offer={planDesign.offer}
-        onRetry={planDesign.retryRoadmap}
+        onRetry={() => planDesign.retryRoadmap()}
         onStart={() => sendThroughChatInput('Start learning', planDesign.dismissOffer)}
       />
       <AgentView
