@@ -22,13 +22,19 @@ export function LearningPlanCard({
   submitted,
   onSubmit,
 }: ExerciseComponentProps<LearningPlanInput, { accepted: boolean }>) {
-  const { unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
+  const { storedPlan, unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
   const milestones = input.milestones ?? []
   // A plan request replayed from history carries only the tutor's inputs, not
-  // the designed milestones; a progress update carries neither.
+  // the designed milestones, so it is drawn from the stored plan; a progress
+  // update carries neither.
   const isPlan = milestones.length > 0
   const isReplayedPlan = !isPlan && typeof input.goal === 'string'
   const isUpdate = !isPlan && !isReplayedPlan
+  const plan = isPlan
+    ? { goal: input.goal, level: input.level, milestones }
+    : isReplayedPlan
+      ? storedPlan()
+      : null
 
   // The ref guard avoids a double submit under React StrictMode's dev remount.
   const nextUnitId = isUpdate && !input.nextUnitDetail ? input.nextUnitId : undefined
@@ -87,7 +93,7 @@ export function LearningPlanCard({
     )
   }
 
-  if (isReplayedPlan) {
+  if (!plan) {
     return (
       <div className={cardClass(submitted)}>
         <div className="exercise-card-header">
@@ -105,8 +111,8 @@ export function LearningPlanCard({
     )
   }
 
-  const unitCount = milestones.reduce((n, m) => n + m.units.length, 0)
-  const firstUnit = milestones[0]?.units[0]
+  const unitCount = plan.milestones.reduce((n, m) => n + m.units.length, 0)
+  const firstUnit = plan.milestones[0]?.units[0]
   const firstPrep = !firstUnit || firstUnit.detail ? 'ready' : unitPrep(firstUnit.id)
 
   return (
@@ -115,14 +121,14 @@ export function LearningPlanCard({
         <span className="exercise-label">Learning Plan</span>
       </div>
 
-      <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{input.goal}</h3>
+      <h3 style={{ fontWeight: 600, marginBottom: '4px' }}>{plan.goal}</h3>
       <p style={{ margin: '0 0 12px', fontSize: 15, opacity: 'var(--faded)' }}>
-        {milestones.length} milestones, {unitCount} units
-        {input.level ? ` · starting from: ${input.level}` : ''}
+        {plan.milestones.length} milestones, {unitCount} units
+        {plan.level ? ` · starting from: ${plan.level}` : ''}
       </p>
 
       <div>
-        {milestones.map((m, index) => (
+        {plan.milestones.map((m, index) => (
           <div
             key={m.id}
             style={{

@@ -3,15 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { LearningPlanCard } from './LearningPlanCard'
 import { PlanDesignProvider } from './planDesign'
-import type { PlanDesignActions, UnitPrep } from './planDesign'
-import { roadmap } from '@/lang-app/plan/fixtures'
+import type { PlanDesignActions, StoredPlanView, UnitPrep } from './planDesign'
+import { detail, roadmap } from '@/lang-app/plan/fixtures'
 
-const actions = (prep: UnitPrep): PlanDesignActions => ({ unitPrep: () => prep, requestUnit: () => {}, retryRoadmap: () => {} })
+const actions = (prep: UnitPrep, stored: StoredPlanView | null = null): PlanDesignActions => ({ storedPlan: () => stored, unitPrep: () => prep, requestUnit: () => {}, retryRoadmap: () => {} })
 
-const render = (input: object, prep: UnitPrep, submitted = false) =>
+const render = (input: object, prep: UnitPrep, submitted = false, stored: StoredPlanView | null = null) =>
   renderToStaticMarkup(
     createElement(PlanDesignProvider, {
-      value: actions(prep),
+      value: actions(prep, stored),
       children: createElement(LearningPlanCard, { input, submitted, onSubmit: () => {} }),
     }),
   )
@@ -57,5 +57,57 @@ describe('LearningPlanCard', () => {
 
     expect(html).toContain('Try again')
     expect(html).not.toContain('Preparing your next unit')
+  })
+
+  describe('replayed from history', () => {
+    const replayed = { goal: 'Travel', level: 'beginner' }
+    const stored: StoredPlanView = { goal: 'Get by on a trip: ordering, directions', level: 'complete beginner', milestones: roadmap.milestones }
+    const withDetail: StoredPlanView = {
+      ...stored,
+      milestones: [{ ...roadmap.milestones[0], units: roadmap.milestones[0].units.map(u => ({ ...u, detail })) }],
+    }
+
+    it('shows the stored roadmap under the plan goal, not the request label', () => {
+      const html = render(replayed, 'preparing', false, stored)
+
+      expect(html).toContain('Get by on a trip: ordering, directions')
+      expect(html).toContain('1 milestones, 2 units')
+      expect(html).toContain('starting from: complete beginner')
+      expect(html).toContain('Basics')
+      expect(html).toContain('Greetings')
+      expect(html).toContain('Ordering')
+      expect(html).not.toContain('Travel')
+      expect(html).not.toContain('Continue')
+    })
+
+    it('disables Start while the first unit detail is missing', () => {
+      const html = render(replayed, 'preparing', false, stored)
+
+      expect(html).toContain('Preparing your first unit')
+      expect(html).toMatch(/<button[^>]*disabled/)
+    })
+
+    it('offers Start Learning once the first unit detail is stored', () => {
+      const html = render(replayed, 'ready', false, withDetail)
+
+      expect(html).toContain('Start Learning')
+      expect(html).not.toMatch(/<button[^>]*disabled/)
+    })
+
+    it('shows the roadmap and Learning plan accepted, with no button, once accepted', () => {
+      const html = render(replayed, 'ready', true, stored)
+
+      expect(html).toContain('Greetings')
+      expect(html).toContain('Learning plan accepted')
+      expect(html).not.toContain('<button')
+    })
+
+    it('falls back to the goal and Continue when no plan is stored', () => {
+      const html = render(replayed, 'ready', false, null)
+
+      expect(html).toContain('Travel')
+      expect(html).toContain('Continue')
+      expect(html).not.toContain('Greetings')
+    })
   })
 })

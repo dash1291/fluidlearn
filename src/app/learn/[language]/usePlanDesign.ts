@@ -158,6 +158,10 @@ export function usePlanDesign({ language, store, enabled, persist, reload = () =
     offer,
     dismissOffer,
     chatReady: !enabled || (loaded && !held),
+    storedPlan: () => {
+      const plan = store.getPlan()
+      return plan ? { goal: plan.goal, level: plan.level, milestones: plan.milestones.map(m => ({ ...m, description: m.description ?? '', units: m.units ?? [] })) } : null
+    },
     unitPrep: (unitId: string) =>
       enabled ? unitPrep(hasDetail(unitId), failedUnits.includes(unitId) ? 'failed' : state?.units[unitId]?.status) : 'ready',
     requestUnit,
