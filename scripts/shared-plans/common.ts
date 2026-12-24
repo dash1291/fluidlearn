@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 
 export const DATA_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shared-plans')
@@ -48,4 +49,28 @@ export function readJson(path: string): unknown {
   } catch (err) {
     throw new Error(`${path} is not valid JSON: ${err instanceof Error ? err.message : err}`)
   }
+}
+
+export type RoadmapWrite = { ok: true; message: string } | { ok: false; error: string }
+
+// A unit file is only valid for the roadmap it was written against, so a changed
+// roadmap refuses a raw unit and removes the accepted one.
+export function writeAcceptedRoadmap(dir: string, roadmap: unknown): RoadmapWrite {
+  const path = join(dir, 'roadmap.json')
+  const changed = existsSync(path) && !isDeepStrictEqual(readJson(path), roadmap)
+  if (changed && existsSync(join(dir, 'unit.raw.json'))) {
+    return {
+      ok: false,
+      error:
+        'unit.raw.json was written for the previous roadmap: delete it, accept the roadmap, run prompts.ts --unit and write the unit again',
+    }
+  }
+  let message = `wrote ${path}`
+  if (changed) {
+    const stale = ['unit.json', 'unit.prompt.md'].filter(name => existsSync(join(dir, name)))
+    for (const name of stale) rmSync(join(dir, name))
+    if (stale.length > 0) message += `; removed ${stale.join(' and ')}, written for the previous roadmap`
+  }
+  writeFileSync(path, JSON.stringify(roadmap, null, 2) + '\n')
+  return { ok: true, message }
 }

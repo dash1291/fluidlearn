@@ -5,7 +5,7 @@ import { getLanguage } from '../../src/lang-app/config'
 import { sharedProfile } from '../../src/lang-app/plan/sharedPlans'
 import { validateRoadmap, validateUnit } from '../../src/lang-app/plan/validatePlan'
 import type { DesignedPlan } from '../../src/lang-app/memory/types'
-import { planDirOf, readJson } from './common'
+import { planDirOf, readJson, writeAcceptedRoadmap } from './common'
 
 const USAGE = 'Usage: accept.ts <data/shared-plans/<language>/<goalId>__<levelId>> --designed-by <text>'
 
@@ -58,8 +58,12 @@ function main(): boolean {
     return false
   }
   if (roadmap) {
-    writeFileSync(join(dir, 'roadmap.json'), JSON.stringify(roadmap, null, 2) + '\n')
-    console.log(`wrote ${join(dir, 'roadmap.json')}`)
+    const written = writeAcceptedRoadmap(dir, roadmap)
+    if (!written.ok) {
+      console.error(written.error)
+      return false
+    }
+    console.log(written.message)
   }
   if (unit) {
     writeFileSync(join(dir, 'unit.json'), JSON.stringify(unit, null, 2) + '\n')
