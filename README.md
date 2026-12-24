@@ -34,7 +34,7 @@ cp .env.local.example .env.local
 | `ANTHROPIC_API_KEY` | Anthropic API key; the history summarizer, curriculum designer and preference extraction use it |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional, server only. Reads and writes the shared plan tables; without it every plan is designed for the learner alone |
+| `SUPABASE_SECRET_KEY` | Optional, server only. The Supabase secret key (`sb_secret_...`); a legacy `service_role` key also works. Reads and writes the shared plan tables; without it every plan is designed for the learner alone |
 
 Optional overrides:
 - `LLM_PROVIDER` — defaults to `anthropic`
@@ -175,7 +175,7 @@ create table shared_plan_units (
   primary key (language, goal_id, level_id, unit_id)
 );
 
--- no policies: only the service role can read or write the shared plans
+-- no policies: only the secret key can read or write the shared plans
 alter table shared_plans enable row level security;
 alter table shared_plan_units enable row level security;
 ```
