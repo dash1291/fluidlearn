@@ -20,9 +20,11 @@ interface LearningPlanInput {
 export function LearningPlanCard({
   input,
   submitted,
+  result,
   onSubmit,
-}: ExerciseComponentProps<LearningPlanInput, { accepted: boolean }>) {
+}: ExerciseComponentProps<LearningPlanInput, { accepted?: boolean; skipped?: boolean }>) {
   const { storedPlan, unitPrep, requestUnit, retryRoadmap } = usePlanDesignActions()
+  const accepted = result?.accepted === true
   const milestones = input.milestones ?? []
   // A plan request replayed from history carries only the tutor's inputs, not
   // the designed milestones, so it is drawn from the stored plan; a progress
@@ -101,7 +103,7 @@ export function LearningPlanCard({
         </div>
         <h3 style={{ fontWeight: 600, marginBottom: '8px' }}>{input.goal}</h3>
         {submitted ? (
-          <p className="submitted-label">Learning plan accepted</p>
+          accepted && <p className="submitted-label">Learning plan accepted</p>
         ) : (
           <button className="btn-primary" onClick={() => onSubmit({ accepted: true })}>
             Continue
@@ -164,7 +166,7 @@ export function LearningPlanCard({
         </button>
       )}
 
-      {submitted && <p className="submitted-label">Learning plan accepted</p>}
+      {accepted && <p className="submitted-label">Learning plan accepted</p>}
     </div>
   )
 }

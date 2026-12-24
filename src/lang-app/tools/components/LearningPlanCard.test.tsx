@@ -8,11 +8,11 @@ import { detail, roadmap } from '@/lang-app/plan/fixtures'
 
 const actions = (prep: UnitPrep, stored: StoredPlanView | null = null): PlanDesignActions => ({ storedPlan: () => stored, unitPrep: () => prep, requestUnit: () => {}, retryRoadmap: () => {} })
 
-const render = (input: object, prep: UnitPrep, submitted = false, stored: StoredPlanView | null = null) =>
+const render = (input: object, prep: UnitPrep, submitted = false, stored: StoredPlanView | null = null, result?: { accepted?: boolean; skipped?: boolean }) =>
   renderToStaticMarkup(
     createElement(PlanDesignProvider, {
       value: actions(prep, stored),
-      children: createElement(LearningPlanCard, { input, submitted, onSubmit: () => {} }),
+      children: createElement(LearningPlanCard, { input, submitted, result, onSubmit: () => {} }),
     }),
   )
 
@@ -37,6 +37,22 @@ describe('LearningPlanCard', () => {
 
     expect(html).toContain('Try again')
     expect(html).not.toContain('Start Learning')
+  })
+
+  it('shows Learning plan accepted on a submitted plan whose result is accepted', () => {
+    const html = render(roadmap, 'ready', true, null, { accepted: true })
+
+    expect(html).toContain('Greetings')
+    expect(html).toContain('Learning plan accepted')
+    expect(html).not.toContain('<button')
+  })
+
+  it('shows the roadmap with no button and no acceptance label on a skipped plan', () => {
+    const html = render(roadmap, 'ready', true, null, { skipped: true })
+
+    expect(html).toContain('Greetings')
+    expect(html).not.toContain('Learning plan accepted')
+    expect(html).not.toContain('<button')
   })
 
   it('shows the failed state for a plan whose design failed', () => {
@@ -95,10 +111,26 @@ describe('LearningPlanCard', () => {
     })
 
     it('shows the roadmap and Learning plan accepted, with no button, once accepted', () => {
-      const html = render(replayed, 'ready', true, stored)
+      const html = render(replayed, 'ready', true, stored, { accepted: true })
 
       expect(html).toContain('Greetings')
       expect(html).toContain('Learning plan accepted')
+      expect(html).not.toContain('<button')
+    })
+
+    it('shows the roadmap with no button and no acceptance label when skipped', () => {
+      const html = render(replayed, 'ready', true, stored, { skipped: true })
+
+      expect(html).toContain('Greetings')
+      expect(html).not.toContain('Learning plan accepted')
+      expect(html).not.toContain('<button')
+    })
+
+    it('shows the goal with no button and no acceptance label when skipped and no plan is stored', () => {
+      const html = render(replayed, 'ready', true, null, { skipped: true })
+
+      expect(html).toContain('Travel')
+      expect(html).not.toContain('Learning plan accepted')
       expect(html).not.toContain('<button')
     })
 
