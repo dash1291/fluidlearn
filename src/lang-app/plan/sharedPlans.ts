@@ -6,6 +6,7 @@ import type { RoadmapDesigner, UnitExpander } from './designRun'
 import type { DesignRequest, DesignStore } from './designStore'
 import { STALE_AFTER_MS, effectiveStatus } from './designStore'
 import { findGoalOption, findLevelOption } from './options'
+import { validateRoadmap, validateUnit } from './validatePlan'
 
 export const POLL_EVERY_MS = 3_000
 export const WAIT_UP_TO_MS = 270_000
@@ -97,9 +98,11 @@ export async function ensureRoadmap(
     now => deps.store.claimRoadmap(key, now),
     async () => {
       try {
-        const roadmap = await deps.design({ language: key.language, languageName, ...profile })
-        await deps.store.saveRoadmap(key, roadmap)
-        return roadmap
+        const designed = await deps.design({ language: key.language, languageName, ...profile })
+        const checked = validateRoadmap(designed, profile, designed.designedBy)
+        if (!checked.ok) throw new Error(`The designed roadmap is not valid: ${checked.errors.join('; ')}`)
+        await deps.store.saveRoadmap(key, checked.value)
+        return checked.value
       } catch (err) {
         await deps.store.failRoadmap(key)
         throw err
@@ -182,8 +185,10 @@ export async function ensureUnit(
           },
           unitId,
         )
-        await deps.store.saveUnit(key, unitId, detail)
-        return detail
+        const checked = validateUnit(detail, shared, unitId)
+        if (!checked.ok) throw new Error(`The designed unit is not valid: ${checked.errors.join('; ')}`)
+        await deps.store.saveUnit(key, unitId, checked.value)
+        return checked.value
       } catch (err) {
         await deps.store.failUnit(key, unitId)
         throw err

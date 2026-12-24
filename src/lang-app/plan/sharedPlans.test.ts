@@ -3,11 +3,34 @@ import { STALE_AFTER_MS } from './designStore'
 import type { DesignRequest } from './designStore'
 import { startRoadmap } from './designRun'
 import { findGoalOption, findLevelOption } from './options'
-import { detail, roadmap } from './fixtures'
 import { createMemoryDesignStore } from './designStore'
-import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit, designRoadmapRequest } from './sharedPlans'
+import { createMemorySharedPlanStore, ensureRoadmap, ensureUnit, designRoadmapRequest, sharedProfile } from './sharedPlans'
+import { validateRoadmap } from './validatePlan'
 
 const key = { language: 'kannada', goalId: 'travel', levelId: 'beginner' }
+const unit = (id: string, title: string) => ({ id, title, objectives: ['o'], masteryCriteria: ['m'] })
+const rawRoadmap = {
+  pronunciationRules: [],
+  cultureNotes: [],
+  milestones: [
+    { id: 'm1', title: 'Basics', description: 'a', units: [unit('m1u1', 'Greetings'), unit('m1u2', 'Ordering')] },
+    { id: 'm2', title: 'Moving', description: 'b', units: [unit('m2u1', 'Directions')] },
+  ],
+}
+const checkedRoadmap = validateRoadmap(rawRoadmap, sharedProfile(key)!, 'test')
+if (!checkedRoadmap.ok) throw new Error(checkedRoadmap.errors.join('; '))
+const roadmap = checkedRoadmap.value
+const phrase = (n: string) => ({ native: n, romanized: n, english: n })
+const detail = {
+  goalPhrases: [phrase('a'), phrase('b'), phrase('c')],
+  grammar: [],
+  vocabulary: [],
+  productionTasks: ['x', 'y', 'z'],
+  dialogue: [],
+  exerciseProgression: ['p', 'q', 'r'],
+  pitfalls: [],
+  uncertainties: [],
+}
 const tick = () => new Promise<void>(resolve => setTimeout(resolve, 1))
 
 describe('ensureRoadmap', () => {
@@ -69,6 +92,18 @@ describe('ensureRoadmap', () => {
     expect((await store.getRoadmap(key))?.status).toBe('failed')
     expect(await ensureRoadmap({ store, design }, key, 'Kannada')).toEqual(roadmap)
     expect(design).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not store a designed roadmap with a repeated unit id, and a valid design then replaces the failed row', async () => {
+    const store = createMemorySharedPlanStore()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const repeated = { ...roadmap, milestones: [{ ...roadmap.milestones[0], units: [roadmap.milestones[0].units[0], roadmap.milestones[0].units[0]] }, roadmap.milestones[1]] }
+    const design = vi.fn().mockResolvedValueOnce(repeated).mockResolvedValue(roadmap)
+
+    await expect(ensureRoadmap({ store, design }, key, 'Kannada')).rejects.toThrow('m1u1 is used more than once')
+    expect(await store.getRoadmap(key)).toMatchObject({ status: 'failed', roadmap: null })
+    expect(await ensureRoadmap({ store, design }, key, 'Kannada')).toEqual(roadmap)
+    expect((await store.getRoadmap(key))?.status).toBe('ready')
   })
 
   it('lets exactly one of two callers take over a failed claim', async () => {
@@ -185,6 +220,15 @@ describe('ensureUnit', () => {
     await expect(ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).rejects.toThrow('boom')
     expect((await store.getUnit(key, 'm1u1'))?.status).toBe('failed')
     expect(await ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).toEqual(detail)
+  })
+
+  it('does not store a designed unit with an empty romanized field', async () => {
+    const store = await readyRoadmap()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const expand = vi.fn().mockResolvedValue({ ...detail, goalPhrases: [{ ...phrase('a'), romanized: ' ' }, phrase('b'), phrase('c')] })
+
+    await expect(ensureUnit({ store, expand }, key, 'm1u1', 'Kannada')).rejects.toThrow('goalPhrases[0].romanized is empty')
+    expect(await store.getUnit(key, 'm1u1')).toMatchObject({ status: 'failed', detail: null })
   })
 
   it('writes no shared row for a unit id that is not in the shared roadmap', async () => {
