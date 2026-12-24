@@ -77,6 +77,8 @@ For a (language, goal option, level option) combination the roadmap and each uni
 
 ## Writing shared plans offline
 
+A language has one plan per goal and level option in `options.ts`: 4 goals by 4 levels, so 16 directories. `--language` takes the language's `code` in `src/lang-app/config.ts` (`hindi`, not `hi`); a language missing from `SUPPORTED_LANGUAGES` there is refused by the scripts. Only the first unit's detail is written and loaded; later units are designed by the app when the first learner reaches them. The `shared_plans` and `shared_plan_units` tables come from the SQL under "Database Setup" in `README.md`.
+
 Scripts in `scripts/shared-plans/`, run with `npx tsx`, in this order (the first unit's detail is written after the roadmap is accepted):
 
 1. `prompts.ts --language <code> [--goal <id> --level <id>]` writes `roadmap.prompt.md` into each combination's directory: the designer's system and user text for the shared profile, then the schema and the file to write. With `--unit` it writes `unit.prompt.md` for the first unit of each combination that has an accepted `roadmap.json`.
@@ -84,12 +86,20 @@ Scripts in `scripts/shared-plans/`, run with `npx tsx`, in this order (the first
 3. `accept.ts <dir> --designed-by <text>` validates the raw files (`validateRoadmap`, `validateUnit` in `src/lang-app/plan/validatePlan.ts`) and writes `roadmap.json` and `unit.json`; on any error it prints them and exits 1 without writing. Unlike the app's normalisers it enforces every `minItems`/`maxItems`, unique milestone and unit ids, `buildsOn` ids that exist, no `detail` on roadmap units, and non-empty `native`, `romanized` and `english` on every phrase. `goal`, `isDefault`, `level` and `brief` come from the options file, never from the raw file.
 4. `load.ts [--language <code>] [--write]` lists the directories with accepted files. Without `--write` it is a dry run that needs no key and opens no connection. With `--write` it needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the environment, re-validates each file, and prints one line per combination: loaded, already ready, or failed with the reason. A roadmap whose goal or level text no longer equals the option's is refused.
 
-`data/shared-plans/` is generated and is not committed with the scripts.
+`data/shared-plans/` is generated and is not committed with the scripts (`.gitignore`).
+
+In practice one agent per combination does steps 1 to 3 itself, roadmap first and then the unit: it is given `scripts/shared-plans/writer-brief.md` and a message naming its language code, goal id, level id and the `--designed-by` text. The brief holds the rules the prompt files do not: touch one directory only, review the roadmap and the unit as a critic and re-accept, record doubts in the unit's `uncertainties`, and define the romanisation inside the pronunciation rules. For Kannada and Tamil it overrides the prompt's "as it is actually spoken": the standard written forms are the main forms and spoken forms appear only in notes, the same register as the verb reference in `docs/verb-form-accuracy.md`.
+
+Each plan defines its own romanisation, so plans of one language differ in it (macrons in one, doubled vowels in another).
 
 ## Pitfalls
 
 - The "Something went wrong" bubble that `useAgent` adds after a dead stream remains; removing it needs a `@fluid/ui` change.
 - The designer's effort, token limits and model are unchanged (`designer.ts`).
+- The scripts do not read `.env.local`. For `load.ts --write`, pass the file to node: `node --env-file=<path to .env.local> --import tsx scripts/shared-plans/load.ts --write`. A git worktree has no `.env.local` of its own.
+- A combination the app has already designed keeps its row: `load.ts --write` prints "already ready" for it and the file is not used. `designed_by` in `shared_plans` shows which roadmaps came from a file; a learner's copy points at its shared row through `origin` in `plan_designs.roadmap`. `shared_plan_units` has no such column, and the loader decides the roadmap and the unit separately, so `designed_by` says nothing about where a unit's detail came from.
+- The designer prompts (`designerSpec.ts`) do not include the verb reference (`verbReferenceFor`) that the tutor and practice prompts get, so plans for Kannada and Tamil are written without it.
+- To try the start flow again as a new learner, delete the learner's rows for that language in `conversation_history`, `language_memory`, `language_time`, `learn_compactions`, `practice_sessions`, `plan_designs` and `plan_design_units`. That is not enough on its own: the browser keeps the language memory, plan included, in local storage under `fluid_lang_<language>` (`src/lang-app/memory/store.ts`). A missing server row does not clear it, the tutor is sent the plan from that copy, and it is saved to the server again later. Remove that key, or use a private window, as well.
 
 ## Tests
 
