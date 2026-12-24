@@ -378,6 +378,7 @@ export class LanguageMemoryStore implements IMemoryStore {
       pronunciationRules: designed.pronunciationRules,
       cultureNotes: designed.cultureNotes,
       designedBy: designed.designedBy,
+      origin: designed.origin,
       milestones: designed.milestones.map(m => ({
         id: m.id,
         title: m.title,

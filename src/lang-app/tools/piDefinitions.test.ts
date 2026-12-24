@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createLanguageTools } from './piDefinitions'
+import { createMemoryDesignStore } from '@/lang-app/plan/designStore'
+import { detail, roadmap } from '@/lang-app/plan/fixtures'
 
 describe('show_fill_blank schema', () => {
   it('has no hint field', () => {
@@ -23,5 +25,66 @@ describe('show_multiple_choice validation', () => {
 
   it('rejects unreadable options with a validation error', async () => {
     await expect(run({ options: 'ashte, kooda', question: 'q', correct_index: 0 })).rejects.toThrow('options must be an array')
+  })
+})
+
+describe('plan tools', () => {
+  const planArgs = { goal: 'order food', isDefault: false, level: 'beginner' }
+  const setup = () => {
+    const sent: { toolName: string; args: Record<string, unknown> }[] = []
+    const store = createMemoryDesignStore()
+    const designers = {
+      plan: vi.fn().mockResolvedValue({ ...roadmap, milestones: [] }),
+      expand: vi.fn().mockResolvedValue(detail),
+    }
+    const tool = (name: string, ctx: Parameters<typeof createLanguageTools>[1]) =>
+      createLanguageTools(e => sent.push(e as never), { language: 'kannada', designers, ...ctx }).find(t => t.name === name)!
+    return { sent, store, designers, tool }
+  }
+
+  it('set_learning_plan with a design store returns the request as card args and designs nothing', async () => {
+    const { sent, store, designers, tool } = setup()
+    const args = { ...planArgs, timeAvailable: '6 weeks', notes: 'visiting family' }
+
+    const result = await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', args as never)
+
+    expect(sent[0]).toMatchObject({ toolName: 'set_learning_plan', args })
+    expect(result.terminate).toBe(true)
+    expect(await store.getDesign('u', 'kannada')).toBeNull()
+    expect(designers.plan).not.toHaveBeenCalled()
+    expect(designers.expand).not.toHaveBeenCalled()
+  })
+
+  it('set_learning_plan passes the option ids through in the card args and designs nothing', async () => {
+    const { sent, store, designers, tool } = setup()
+    const args = { ...planArgs, goalOptionId: 'travel', levelOptionId: 'beginner' }
+
+    await tool('set_learning_plan', { design: { store, userId: 'u' } }).execute('c1', args as never)
+
+    expect(sent[0].args).toEqual(args)
+    expect(designers.plan).not.toHaveBeenCalled()
+    expect(await store.getDesign('u', 'kannada')).toBeNull()
+  })
+
+  it('set_learning_plan designs the whole plan inline without a user', async () => {
+    const { sent, designers, tool } = setup()
+
+    await tool('set_learning_plan', {}).execute('c1', planArgs as never)
+
+    expect(designers.plan).toHaveBeenCalledTimes(1)
+    expect(sent[0].args).toEqual({ ...roadmap, milestones: [] })
+  })
+
+  it('update_learning_plan returns the next unit id without expanding it', async () => {
+    const { sent, store, designers, tool } = setup()
+    const plan = JSON.parse(JSON.stringify(roadmap))
+    plan.milestones = plan.milestones.map((m: { units: object[] }) => ({ ...m, status: 'in_progress', units: m.units.map(u => ({ ...u, status: 'pending' })) }))
+    plan.currentMilestoneId = 'm1'
+    plan.currentUnitId = 'm1u1'
+
+    await tool('update_learning_plan', { plan, design: { store, userId: 'u' } }).execute('c1', { completedUnitId: 'm1u1' } as never)
+
+    expect(sent[0].args).toEqual({ completedUnitId: 'm1u1', nextUnitId: 'm1u2' })
+    expect(designers.expand).not.toHaveBeenCalled()
   })
 })

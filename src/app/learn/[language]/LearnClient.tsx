@@ -9,6 +9,10 @@ import { formatPracticeResult } from '@/lang-app/practice/resultText'
 import { createVerdictRecorder } from '@/lang-app/memory/verdictRecorder'
 import { LEARN_VERDICT_TOOL } from '@/lang-app/tools/learnVerdict'
 import { PracticeVerdictsProvider } from '@/lang-app/tools/components/practiceVerdicts'
+import { PlanDesignProvider } from '@/lang-app/tools/components/planDesign'
+import { applyDesign } from '@/lang-app/plan/applyDesign'
+import { PlanDesignBanner, planCardIds } from './PlanDesignBanner'
+import { usePlanDesign } from './usePlanDesign'
 import { PracticeVerdict } from './practice/PracticeVerdict'
 import { createClient } from '@/lib/supabase/client'
 import { lsSet } from '@fluid/ui'
@@ -132,25 +136,36 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language, memoryStore])
 
+  // Upsert the full memory blob to Supabase now (not just at session end),
+  // so a freshly created/updated plan survives an abrupt tab close.
+  const persistMemory = useCallback(() => {
+    const data = memoryStore.getData()
+    if (!data) return
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return
+      return supabase.from('language_memory').upsert(
+        { user_id: user.id, language, data, updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,language' },
+      )
+    }).then((res) => {
+      if (res?.error) console.error('Failed to save language memory:', res.error)
+    })
+  }, [memoryStore, language])
+
+  const planDesign = usePlanDesign({
+    language,
+    store: memoryStore,
+    enabled: authenticated,
+    persist: persistMemory,
+    initialMessages,
+    getMemoryContext: () => memoryStore.getContext(),
+  })
+  const planDesignRef = useRef(planDesign)
+  planDesignRef.current = planDesign
+
   const agentConfig = useMemo(
     () => {
-      // Upsert the full memory blob to Supabase now (not just at session end),
-      // so a freshly created/updated plan survives an abrupt tab close.
-      const persistMemory = () => {
-        const data = memoryStore.getData()
-        if (!data) return
-        const supabase = createClient()
-        supabase.auth.getUser().then(({ data: { user } }) => {
-          if (!user) return
-          return supabase.from('language_memory').upsert(
-            { user_id: user.id, language, data, updated_at: new Date().toISOString() },
-            { onConflict: 'user_id,language' },
-          )
-        }).then((res) => {
-          if (res?.error) console.error('Failed to save language memory:', res.error)
-        })
-      }
-
       return {
       endpoint: '/api/agent/message',
       persistKey,
@@ -166,6 +181,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       startTrigger: '__lesson_start__',
       formatResult: formatPracticeResult,
       onToolCall: (toolName: string, input: Record<string, unknown>) => {
+        if (toolName === 'set_learning_plan') planDesignRef.current.noteCard()
         if (toolName === 'show_vocabulary' && Array.isArray(input.words)) {
           memoryStore.recordVocabulary(
             input.words as { word: string; translation: string; pronunciation?: string }[],
@@ -197,11 +213,10 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         if (toolName === 'ask_choice') return
 
         if (toolName === 'set_learning_plan') {
-          // The tool call event carries the designed plan; a replay from history
-          // carries only the tutor's request and must not overwrite the stored plan.
+          // Signed-in learners receive only the tutor's request; signed-out sessions
+          // design inline and the tool call event carries the designed plan.
           if (Array.isArray(input.milestones) && input.milestones.length > 0) {
-            memoryStore.setPlan(input as unknown as DesignedPlan)
-            persistMemory()
+            if (applyDesign(memoryStore, { roadmap: input as unknown as DesignedPlan, units: {} })) persistMemory()
           }
           return
         }
@@ -278,11 +293,12 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [language, languageName, memoryStore, verdictRecorder, authenticated, handoff],
+    [language, languageName, memoryStore, verdictRecorder, authenticated, handoff, persistMemory],
   )
 
   return (
     <PracticeVerdictsProvider>
+      <PlanDesignProvider value={planDesign}>
       <div className="learn-client">
       {handoff && (
         <div className="summary-note">
@@ -290,6 +306,13 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         </div>
       )}
       <LearnNudge nudge={practiceNudge} language={language} fromPractice={!!handoff} />
+      <PlanDesignBanner
+        hasCard={planDesign.cardInChat || planCardIds(initialMessages).length > 0}
+        status={planDesign.status}
+        offer={planDesign.offer}
+        onRetry={() => planDesign.retryRoadmap()}
+        onStart={() => sendThroughChatInput('Start learning', planDesign.dismissOffer)}
+      />
       <AgentView
         agentConfig={agentConfig}
         registry={registry}
@@ -297,6 +320,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
       />
       </div>
+      </PlanDesignProvider>
     </PracticeVerdictsProvider>
   )
 }

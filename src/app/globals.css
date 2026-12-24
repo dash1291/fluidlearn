@@ -113,6 +113,14 @@ button {
   font-size: 13px;
 }
 
+.learn-nudge-plan {
+  display: block;
+  flex-shrink: 0;
+  max-height: 50%;
+  overflow-y: auto;
+  text-align: left;
+}
+
 .learn-nudge .btn-primary,
 .learn-nudge .btn-secondary {
   align-self: center;

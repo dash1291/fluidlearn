@@ -69,6 +69,11 @@ export interface LearnerBrief {
   notes?: string
 }
 
+export interface PlanOrigin {
+  goalId: string
+  levelId: string
+}
+
 export interface LearningPlan {
   goal: string
   isDefault: boolean
@@ -80,6 +85,7 @@ export interface LearningPlan {
   currentMilestoneId: string | null
   currentUnitId?: string | null
   designedBy?: string
+  origin?: PlanOrigin
   createdAt: number
   updatedAt: number
 }
@@ -102,6 +108,7 @@ export interface DesignedPlan {
   cultureNotes: string[]
   milestones: DesignedMilestone[]
   designedBy: string
+  origin?: PlanOrigin
 }
 
 export interface VocabularyEntry {

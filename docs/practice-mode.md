@@ -124,6 +124,7 @@ Rules:
 - `practice_sessions` (`README.md`): the create statement on a new database, or the `abandoned_at` alter on an existing one; its index and its policy.
 - `learn_compactions` (`README.md`): the table with `extract_attempts` (or the `extract_attempts` alter on an existing table), its index and its three policies.
 - `conversation_history.extracted_through_ts` (`README.md`): `alter table conversation_history add column extracted_through_ts bigint;`.
+- `plan_designs` and `plan_design_units` (`README.md`): both tables and their policies; see [plan-design.md](plan-design.md).
 - The base tables in `README.md` (`conversation_history`, `language_memory`, `language_time`) and Supabase auth must already exist.
 - The `@fluid/ui` pin in `package.json` names fluid-ui `main`, which contains `feat/stop-on-awaiting-card`.
 

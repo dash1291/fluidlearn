@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { GOAL_OPTIONS, LEVEL_OPTIONS } from '@/lang-app/plan/options'
 import { getSystemPrompt } from './system-prompt'
 import { renderKannadaVerbTable } from './reference/kannada-verbs'
 import { KANNADA_WRITTEN_RULES, KANNADA_WRITTEN_RULES_AND_EXAMPLES } from './reference/kannada-rules'
@@ -69,5 +70,13 @@ describe('getSystemPrompt taught forms', () => {
     expect(prompt).not.toContain('spoken endings included')
     expect(prompt).toContain('uses forms already taught in this conversation or the current unit')
     expect(prompt).toContain('Do not introduce an alternative-register form')
+  })
+})
+
+describe('getSystemPrompt plan options', () => {
+  it('offers every goal and level label with its id', () => {
+    const prompt = getSystemPrompt('kannada', 'Kannada', null)
+    for (const o of GOAL_OPTIONS) expect(prompt).toContain(`"${o.label}" is goalOptionId \`${o.id}\``)
+    for (const o of LEVEL_OPTIONS) expect(prompt).toContain(`"${o.label}" is levelOptionId \`${o.id}\``)
   })
 })
