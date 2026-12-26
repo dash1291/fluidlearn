@@ -1,101 +1,95 @@
-import type { DisplayItem } from '@fluid/ui/types';
-import { useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLesson } from '@/agent/useLesson';
+import { BootstrapError, fetchLearnBootstrap } from '@/api/bootstrap';
+import type { LearnBootstrap } from '@/api/types';
+import { useAuth } from '@/auth/AuthProvider';
 import type { Language } from '@/config/languages';
-import { colors, radii, spacing, typeScale } from '@/theme/tokens';
-import { Bubble } from '@/ui/Bubble';
+import { colors, typeScale } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { WaitingDots } from '@/ui/WaitingDots';
 
+import { Composer } from './Composer';
 import { LearnHeader } from './LearnHeader';
+import { MessageList } from './MessageList';
 
-function Item({ item }: { item: DisplayItem }) {
-  switch (item.kind) {
-    case 'user_message':
-      return <Bubble variant="user">{item.text}</Bubble>;
-    case 'assistant_text':
-      return (
-        <View>
-          <Bubble variant="assistant">{item.text}</Bubble>
-          {item.isStreaming ? (
-            <View testID="streaming-indicator">
-              <WaitingDots />
-            </View>
-          ) : null}
-        </View>
-      );
-    case 'error':
-      return <Bubble variant="error">{item.details}</Bubble>;
-    case 'summary':
-      return <Text style={styles.muted}>{item.text}</Text>;
-    case 'exercise':
-      return <Text style={styles.muted}>{`Card: ${item.toolName} (not supported yet)`}</Text>;
-  }
+type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; bootstrap: LearnBootstrap };
+
+function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnBootstrap }) {
+  const { displayItems, isStreaming, sendUserMessage } = useLesson({
+    language: language.code,
+    languageName: language.name,
+    initialMessages: bootstrap.initialMessages,
+  });
+
+  return (
+    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <MessageList items={displayItems} isStreaming={isStreaming} />
+      <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
+    </KeyboardAvoidingView>
+  );
 }
 
 export function LessonScreen({ language }: { language: Language }) {
-  const { displayItems, isStreaming, sendUserMessage } = useLesson(language);
-  const [text, setText] = useState('');
-  const canSend = !isStreaming && text.trim().length > 0;
+  const { getAccessToken, signOut } = useAuth();
+  const [load, setLoad] = useState<Load>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const auth = useRef({ getAccessToken, signOut });
+  useEffect(() => {
+    auth.current = { getAccessToken, signOut };
+  }, [getAccessToken, signOut]);
 
-  function send() {
-    if (!canSend) return;
-    sendUserMessage(text.trim());
-    setText('');
-  }
+  useEffect(() => {
+    let active = true;
+    fetchLearnBootstrap(language.code, () => auth.current.getAccessToken()).then(
+      (bootstrap) => {
+        if (active) setLoad({ status: 'ready', bootstrap });
+      },
+      (err) => {
+        if (!active) return;
+        if (err instanceof BootstrapError && err.kind === 'unauthorized') {
+          auth.current.signOut();
+          return;
+        }
+        setLoad({ status: 'error', message: err instanceof Error ? err.message : String(err) });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [language.code, attempt]);
+
+  const retry = useCallback(() => {
+    setLoad({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
       <LearnHeader language={language} active="learn" />
-      <FlatList
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        data={displayItems}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <Item item={item} />}
-      />
-      <View style={styles.composer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Message"
-          placeholderTextColor={colors.textMuted}
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={send}
-        />
-        <Button label="Send" disabled={!canSend} onPress={send} />
-      </View>
+      {load.status === 'ready' ? (
+        <Lesson language={language} bootstrap={load.bootstrap} />
+      ) : (
+        <View style={styles.status}>
+          {load.status === 'loading' ? (
+            <WaitingDots />
+          ) : (
+            <>
+              <Text style={styles.message}>{load.message}</Text>
+              <Button variant="secondary" label="Retry" onPress={retry} />
+            </>
+          )}
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.surface },
-  list: { flex: 1 },
-  listContent: { paddingTop: 24, paddingHorizontal: 16, paddingBottom: 8, gap: spacing.messageGap },
-  muted: { color: colors.textMuted, fontSize: typeScale.small },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  input: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.control,
-    fontSize: 16,
-    color: colors.text,
-    backgroundColor: colors.surface,
-  },
+  fill: { flex: 1 },
+  status: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  message: { color: colors.text, fontSize: typeScale.body, textAlign: 'center' },
 });

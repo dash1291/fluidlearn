@@ -1,94 +1,107 @@
-import { View as MockView } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { DisplayItem } from '@fluid/ui/types';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { View as MockView } from 'react-native';
 
+import { BootstrapError } from '@/api/bootstrap';
+import type { LearnBootstrap } from '@/api/types';
 import { getLanguage } from '@/config/languages';
 import { LessonScreen } from '@/screens/learn/LessonScreen';
 
 const mockSendUserMessage = jest.fn();
 const mockSignOut = jest.fn();
+const mockFetchBootstrap = jest.fn();
+const mockUseLesson = jest.fn();
 const kannada = getLanguage('kannada')!;
 let mockLesson: { displayItems: DisplayItem[]; isStreaming: boolean };
 
+const bootstrap: LearnBootstrap = {
+  language: 'kannada',
+  languageName: 'Kannada',
+  initialMessages: [{ role: 'user', content: 'hi' }],
+  initialMemory: null,
+  initialExtractItems: [],
+  practiceHandoff: null,
+  practiceNudge: null,
+  initialTotalSeconds: 0,
+};
+
 jest.mock('@/agent/useLesson', () => ({
-  useLesson: () => ({ ...mockLesson, sendUserMessage: mockSendUserMessage }),
+  useLesson: (props: unknown) => {
+    mockUseLesson(props);
+    return { ...mockLesson, sendUserMessage: mockSendUserMessage };
+  },
 }));
-jest.mock('expo-router', () => {
-  return {
-    Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-      <MockView testID={`link:${href}`}>{children}</MockView>
-    ),
-  };
-});
-jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: mockSignOut }) }));
+jest.mock('@/api/bootstrap', () => ({
+  ...jest.requireActual('@/api/bootstrap'),
+  fetchLearnBootstrap: (...args: unknown[]) => mockFetchBootstrap(...args),
+}));
+jest.mock('expo-router', () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <MockView testID={`link:${href}`}>{children}</MockView>
+  ),
+}));
+jest.mock('@/auth/AuthProvider', () => ({
+  useAuth: () => ({ signOut: mockSignOut, getAccessToken: () => 'tok' }),
+}));
 
 beforeEach(() => {
   mockSendUserMessage.mockReset();
   mockSignOut.mockReset();
+  mockUseLesson.mockReset();
+  mockFetchBootstrap.mockReset();
+  mockFetchBootstrap.mockResolvedValue(bootstrap);
   mockLesson = { displayItems: [], isStreaming: false };
 });
 
 describe('LessonScreen', () => {
-  it('renders each display item kind', async () => {
-    mockLesson.displayItems = [
-      { kind: 'user_message', id: '1', text: 'my question' },
-      { kind: 'assistant_text', id: '2', text: 'tutor words', isStreaming: false },
-      { kind: 'error', id: '3', details: 'it broke' },
-      { kind: 'summary', id: '4', text: 'earlier chat' },
-      {
-        kind: 'exercise',
-        id: '5',
-        toolCallId: 'c1',
-        toolName: 'show_fill_blank',
-        input: {},
-        submitted: false,
-      },
-    ];
+  it('shows the waiting dots and the header while the bootstrap loads, without starting the lesson', async () => {
+    mockFetchBootstrap.mockReturnValue(new Promise(() => {}));
     await render(<LessonScreen language={kannada} />);
 
-    expect(screen.getByText('my question')).toBeTruthy();
-    expect(screen.getByText('tutor words')).toBeTruthy();
-    expect(screen.getByText('it broke')).toBeTruthy();
-    expect(screen.getByText('earlier chat')).toBeTruthy();
-    expect(screen.getByText('Card: show_fill_blank (not supported yet)')).toBeTruthy();
+    expect(screen.getAllByTestId('waiting-dot')).toHaveLength(3);
+    expect(screen.getByText('Kannada')).toBeTruthy();
+    expect(mockUseLesson).not.toHaveBeenCalled();
+    expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function));
   });
 
-  it('shows a streaming indicator only while the tutor text streams', async () => {
-    mockLesson.displayItems = [
-      { kind: 'assistant_text', id: '2', text: 'partial', isStreaming: true },
-    ];
-    mockLesson.isStreaming = true;
+  it('passes the bootstrap initialMessages and the language to the lesson hook', async () => {
     await render(<LessonScreen language={kannada} />);
 
-    expect(screen.getByTestId('streaming-indicator')).toBeTruthy();
+    await waitFor(() => expect(mockUseLesson).toHaveBeenCalled());
+    expect(mockUseLesson).toHaveBeenLastCalledWith({
+      language: 'kannada',
+      languageName: 'Kannada',
+      initialMessages: bootstrap.initialMessages,
+    });
+    expect(screen.getByPlaceholderText('Message your Kannada tutor...')).toBeTruthy();
   });
 
-  it('disables Send while streaming', async () => {
-    mockLesson.isStreaming = true;
+  it('shows the error with Retry that calls the bootstrap again', async () => {
+    mockFetchBootstrap.mockRejectedValueOnce(new BootstrapError('failed', 'Could not load the lesson (500)', 500));
     await render(<LessonScreen language={kannada} />);
 
-    await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'hello');
-    await fireEvent.press(screen.getByText('Send'));
+    expect(await screen.findByText('Could not load the lesson (500)')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Retry'));
 
-    expect(mockSendUserMessage).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockFetchBootstrap).toHaveBeenCalledTimes(2));
+    expect(await screen.findByPlaceholderText('Message your Kannada tutor...')).toBeTruthy();
+    expect(mockSignOut).not.toHaveBeenCalled();
   });
 
-  it('disables Send when the input is empty', async () => {
+  it('signs the learner out on a 401', async () => {
+    mockFetchBootstrap.mockRejectedValue(new BootstrapError('unauthorized', 'Not signed in', 401));
     await render(<LessonScreen language={kannada} />);
 
-    await fireEvent.press(screen.getByText('Send'));
-
-    expect(mockSendUserMessage).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
   });
 
-  it('calls sendUserMessage with the typed text and clears the input', async () => {
+  it('sends the typed message through the hook', async () => {
     await render(<LessonScreen language={kannada} />);
 
-    await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'hello');
-    await fireEvent.press(screen.getByText('Send'));
+    await fireEvent.changeText(await screen.findByPlaceholderText('Message your Kannada tutor...'), 'hello');
+    await fireEvent.press(screen.getByLabelText('Send'));
 
     expect(mockSendUserMessage).toHaveBeenCalledWith('hello');
-    expect(screen.getByPlaceholderText('Message').props.value).toBe('');
   });
 
   it('calls signOut from the Sign out button', async () => {

@@ -1,5 +1,5 @@
 import { View as MockView } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 
 import LearnRoute from '@/app/learn/[language]/index';
 import PracticeRoute from '@/app/learn/[language]/practice';
@@ -13,7 +13,11 @@ jest.mock('@/agent/useLesson', () => ({
     return { displayItems: [], isStreaming: false, sendUserMessage: jest.fn() };
   },
 }));
-jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: jest.fn() }) }));
+jest.mock('@/api/bootstrap', () => ({
+  ...jest.requireActual('@/api/bootstrap'),
+  fetchLearnBootstrap: async () => ({ initialMessages: [] }),
+}));
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: jest.fn(), getAccessToken: () => null }) }));
 jest.mock('expo-router', () => {
   return {
     useLocalSearchParams: () => mockParams,
@@ -31,7 +35,11 @@ beforeEach(() => {
 describe('learn routes', () => {
   it('passes the route language to useLesson', async () => {
     await render(<LearnRoute />);
-    expect(mockUseLesson).toHaveBeenCalledWith(expect.objectContaining({ code: 'kannada', name: 'Kannada' }));
+    await waitFor(() =>
+      expect(mockUseLesson).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'kannada', languageName: 'Kannada' }),
+      ),
+    );
     expect(screen.getByText('Kannada')).toBeTruthy();
   });
 

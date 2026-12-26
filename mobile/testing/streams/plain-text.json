@@ -1,0 +1,9 @@
+{
+  "description": "Three text deltas, then done.",
+  "chunks": [
+    "data: {\"type\": \"text_delta\", \"delta\": \"Hello \"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"and welcome \"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"back.\"}\n\n",
+    "data: {\"type\": \"done\", \"messages\": []}\n\n"
+  ]
+}

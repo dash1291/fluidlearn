@@ -10,7 +10,11 @@ const body = typeScale.body;
 export function Bubble({ variant, children }: Props) {
   return (
     <View testID={`bubble-${variant}`} style={styles[variant]}>
-      <Text style={variant === 'assistant' ? styles.assistantText : styles.text}>{children}</Text>
+      {typeof children === 'string' ? (
+        <Text style={variant === 'assistant' ? styles.assistantText : styles.text}>{children}</Text>
+      ) : (
+        children
+      )}
     </View>
   );
 }
