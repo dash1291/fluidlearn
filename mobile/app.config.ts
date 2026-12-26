@@ -27,6 +27,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    'expo-sqlite',
     [
       'expo-splash-screen',
       {
@@ -39,6 +40,12 @@ const config: ExpoConfig = {
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
+  },
+  runtimeVersion: {
+    policy: 'fingerprint',
+  },
+  updates: {
+    url: 'https://u.expo.dev/ee9cdd26-ac5a-4fe0-8555-853c9db65350',
   },
   extra: {
     eas: {

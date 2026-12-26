@@ -1,21 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { LessonScreen } from '@/screens/learn/LessonScreen';
 
-export default function HomeScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Fluid</Text>
-    </View>
-  );
+export default function Index() {
+  return <LessonScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '600',
-  },
-});
