@@ -28,10 +28,9 @@ let design: PlanDesign
 const persist = () => {}
 
 let initialMessages: unknown[] = []
-let getMemoryContext: () => string | null = () => null
 
 function Probe({ store }: { store: LanguageMemoryStore }) {
-  design = usePlanDesign({ language: 'es', store, enabled: true, persist, initialMessages, getMemoryContext })
+  design = usePlanDesign({ language: 'es', store, enabled: true, persist, initialMessages })
   return null
 }
 
@@ -43,7 +42,6 @@ const mount = async (store: LanguageMemoryStore) => {
 
 beforeEach(() => {
   initialMessages = []
-  getMemoryContext = () => null
   container = document.createElement('div')
   root = createRoot(container)
 })
@@ -133,9 +131,8 @@ describe('usePlanDesign', () => {
       return posts
     }
 
-    it('posts the request with the memory context once, however often it is called', async () => {
+    it('posts the request without learner context once, however often it is called', async () => {
       const posts = stubPlanFetch(() => ({ status: 'none', roadmap: null, units: {} }))
-      getMemoryContext = () => 'ctx'
       await mount(fakeStore())
 
       await act(async () => {
@@ -143,7 +140,7 @@ describe('usePlanDesign', () => {
         design.startRoadmap(request)
       })
 
-      expect(posts).toEqual([{ url: '/api/plan/roadmap', body: { language: 'es', request: { ...request, learnerContext: 'ctx' } } }])
+      expect(posts).toEqual([{ url: '/api/plan/roadmap', body: { language: 'es', request } }])
     })
 
     it('shows the design as running while the request is out', async () => {
@@ -171,6 +168,7 @@ describe('usePlanDesign', () => {
 
       expect(store.getPlan()).not.toBeNull()
       expect(posts.map(p => p.url)).toEqual(['/api/plan/unit'])
+      expect(posts[0].body).toEqual({ language: 'es', unitId: 'm1u1' })
     })
 
     it('does not know the state before the first plan load resolves', async () => {

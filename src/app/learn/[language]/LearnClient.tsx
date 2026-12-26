@@ -159,7 +159,6 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     enabled: authenticated,
     persist: persistMemory,
     initialMessages,
-    getMemoryContext: () => memoryStore.getContext(),
   })
   const planDesignRef = useRef(planDesign)
   planDesignRef.current = planDesign
@@ -174,8 +173,6 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       getRequestParams: () => ({
         language,
         languageName,
-        memoryContext: memoryStore.getContext(),
-        plan: memoryStore.getPlan(),
         ...(handoffSessionId.current ? { practiceSessionId: handoffSessionId.current } : {}),
       }),
       startTrigger: '__lesson_start__',

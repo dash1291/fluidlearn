@@ -18,7 +18,6 @@ interface Options {
   enabled: boolean
   persist: () => void
   initialMessages?: unknown[]
-  getMemoryContext?: () => string | null
 }
 
 export interface PlanDesign extends PlanDesignActions {
@@ -29,7 +28,7 @@ export interface PlanDesign extends PlanDesignActions {
   cardInChat: boolean
 }
 
-export function usePlanDesign({ language, store, enabled, persist, initialMessages = [], getMemoryContext = () => null }: Options): PlanDesign {
+export function usePlanDesign({ language, store, enabled, persist, initialMessages = [] }: Options): PlanDesign {
   const [state, setState] = useState<PlanDesignState | null>(null)
   const [offer, setOffer] = useState<DesignedPlan | null>(null)
   const [requests, setRequests] = useState(0)
@@ -79,7 +78,7 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
       fetch('/api/plan/unit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, unitId, plan: store.getPlan() }),
+        body: JSON.stringify({ language, unitId }),
       })
         .then(res => res.ok)
         .catch(() => false)
@@ -113,7 +112,7 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
       fetch('/api/plan/roadmap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, ...(request ? { request: { ...request, learnerContext: getMemoryContext() } } : {}) }),
+        body: JSON.stringify({ language, ...(request ? { request } : {}) }),
       })
         .then(res => res.ok)
         .catch(() => false)
@@ -124,7 +123,7 @@ export function usePlanDesign({ language, store, enabled, persist, initialMessag
         })
         .finally(() => setRequests(n => n - 1))
     },
-    [language, refresh, getMemoryContext],
+    [language, refresh],
   )
 
   const retryRoadmap = useCallback(

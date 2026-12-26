@@ -7,6 +7,8 @@ import { getSystemPrompt } from '@/lang-app/system-prompt'
 import { createLanguageTools } from '@/lang-app/tools/piDefinitions'
 import { createLearnVerdictTool } from '@/lang-app/tools/learnVerdict'
 import { TUTOR_MODEL, UTILITY_MODEL } from '@/lang-app/models'
+import { buildMemoryContext } from '@/lang-app/memory/context'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import type { LearningPlan } from '@/lang-app/memory/types'
 import { verbReferenceFor } from '@/lang-app/reference/verb-reference'
 import { createClient } from '@/lib/supabase/server'
@@ -74,6 +76,7 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 // loadHistory runs before buildSystemPrompt and sees the same params object.
 const practiceAreas = new WeakMap<object, string>()
 const designContexts = new WeakMap<object, { store: DesignStore; userId: string }>()
+const learnerMemory = new WeakMap<object, { memoryContext: string | null; plan: LearningPlan | null }>()
 
 // Without a signed-in user the plan is designed inside a tool call; 300 is the Hobby plan ceiling.
 export const maxDuration = 300
@@ -86,20 +89,22 @@ export const POST = createAgentRoute({
     getSystemPrompt(
       params.language as string,
       params.languageName as string,
-      (params.memoryContext as string | null) ?? null,
+      learnerMemory.get(params)?.memoryContext ?? null,
       verbReferenceFor(params.language as string),
       practiceAreas.get(params) ?? null,
     ),
   buildTools: (params, send, answeredToolCallId) => [
     ...createLanguageTools(send, {
       language: params.language as string | undefined,
-      memoryContext: params.memoryContext as string | null | undefined,
-      plan: params.plan as LearningPlan | null | undefined,
+      memoryContext: learnerMemory.get(params)?.memoryContext,
+      plan: learnerMemory.get(params)?.plan,
       design: designContexts.get(params),
     }),
     createLearnVerdictTool(send, answeredToolCallId),
   ],
   loadHistory: async (params, request) => {
+    delete params.memoryContext
+    delete params.plan
     const user = await getUser(request)
     if (!user) return null
     const supabase = await createClient()
@@ -112,12 +117,17 @@ export const POST = createAgentRoute({
       )
       if (block) practiceAreas.set(params, block)
     }
-    const { data } = await supabase
-      .from('conversation_history')
-      .select('messages')
-      .eq('user_id', user.id)
-      .eq('language', params.language as string)
-      .maybeSingle()
+    const language = params.language as string
+    const [{ data }, memory] = await Promise.all([
+      supabase
+        .from('conversation_history')
+        .select('messages')
+        .eq('user_id', user.id)
+        .eq('language', language)
+        .maybeSingle(),
+      loadLanguageMemory(supabase, user.id, language),
+    ])
+    learnerMemory.set(params, { memoryContext: buildMemoryContext(memory), plan: memory?.learningPlan ?? null })
     return (data?.messages as AgentMessage[]) ?? []
   },
   saveHistory: async (messages, params, request) => {

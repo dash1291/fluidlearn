@@ -4,7 +4,7 @@ import { practiceMaterial } from '@/lang-app/practice/material'
 import { learnSummaryFrom } from '@/lang-app/practice/learnSummary'
 import { resolvePracticeSession } from '@/lang-app/practice/resolve'
 import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
-import type { LanguageMemoryData } from '@/lang-app/memory/types'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import { createClient } from '@/lib/supabase/server'
 import { Footer } from '@/app/components/Footer'
 import { LearnHeader } from '../LearnHeader'
@@ -27,14 +27,9 @@ export default async function PracticePage({ params }: Props) {
 
   const compactionsPending = createSupabaseCompactionStore(supabase).listForLanguage(user.id, lang.code)
 
-  const [resolved, memResult, convResult, timeResult, compactions] = await Promise.all([
+  const [resolved, memory, convResult, timeResult, compactions] = await Promise.all([
     resolvePracticeSession({ supabase, userId: user.id, language: lang.code, compactions: compactionsPending }),
-    supabase
-      .from('language_memory')
-      .select('data')
-      .eq('user_id', user.id)
-      .eq('language', lang.code)
-      .maybeSingle(),
+    loadLanguageMemory(supabase, user.id, lang.code),
     supabase
       .from('conversation_history')
       .select('messages')
@@ -52,7 +47,6 @@ export default async function PracticePage({ params }: Props) {
   if (resolved.status === 'unauthenticated') redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 
   const initialTotalSeconds = timeResult.data?.total_seconds ?? 0
-  const memory = (memResult.data?.data as LanguageMemoryData | undefined) ?? null
   const material = practiceMaterial({ memory, compactions })
 
   return (

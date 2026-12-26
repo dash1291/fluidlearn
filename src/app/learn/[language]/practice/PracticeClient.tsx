@@ -87,7 +87,6 @@ export function PracticeClient({
         language,
         languageName,
         sessionId,
-        userPreferences: memoryStore.getPreferences(),
         learnSummary,
         material,
       }),

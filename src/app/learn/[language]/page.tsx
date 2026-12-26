@@ -5,6 +5,7 @@ import { LearnClient } from './LearnClient'
 import { LearnHeader } from './LearnHeader'
 import { Footer } from '@/app/components/Footer'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import { areasToWorkOn } from '@/lang-app/practice/session'
 import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
@@ -37,19 +38,14 @@ export default async function LearnPage({ params, searchParams }: Props) {
   let practiceNudge: PracticeNudge = null
 
   if (user) {
-    const [convResult, memResult, tResult, compactions] = await Promise.all([
+    const [convResult, memory, tResult, compactions] = await Promise.all([
       supabase
         .from('conversation_history')
         .select('messages')
         .eq('user_id', user.id)
         .eq('language', lang.code)
         .maybeSingle(),
-      supabase
-        .from('language_memory')
-        .select('data')
-        .eq('user_id', user.id)
-        .eq('language', lang.code)
-        .maybeSingle(),
+      loadLanguageMemory(supabase, user.id, lang.code),
       supabase
         .from('language_time')
         .select('total_seconds')
@@ -61,7 +57,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
         .catch(() => []),
     ])
     initialMessages = convResult.data?.messages ?? []
-    initialMemory = memResult.data?.data ?? null
+    initialMemory = memory
     timeResult = tResult
 
     extractItems = compactions.flatMap(c => c.extract?.items ?? [])

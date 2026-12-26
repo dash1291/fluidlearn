@@ -27,10 +27,9 @@ interface CardSpec {
 }
 
 const noop = () => {}
-const memoryContext = () => 'ctx'
 
 function Harness({ store, cards, saved }: { store: LanguageMemoryStore; cards: CardSpec[]; saved: unknown[] }) {
-  const design = usePlanDesign({ language: 'es', store, enabled: true, persist: noop, initialMessages: saved, getMemoryContext: memoryContext })
+  const design = usePlanDesign({ language: 'es', store, enabled: true, persist: noop, initialMessages: saved })
   return createElement(
     PlanDesignProvider,
     { value: design, children: undefined as never },
