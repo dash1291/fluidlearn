@@ -1,5 +1,5 @@
 import { apiUrl, authHeaders } from '@/api/client';
-import type { LanguageMemoryData } from '@/memory/types';
+import type { ExtractItem, LanguageMemoryData } from '@/memory/types';
 
 type GetToken = () => string | null;
 
@@ -11,6 +11,27 @@ export async function fetchMemory(language: string, getAccessToken: GetToken): P
   }).catch(() => null);
   if (!res?.ok) return undefined;
   return ((await res.json().catch(() => undefined)) as LanguageMemoryData | null | undefined) ?? null;
+}
+
+// Runs the extraction of what lessons taught (this is what moves taught items into the practice pool) and answers
+// the new items. A failure is logged and answers no items, as on the website.
+export async function postExtractTaught(language: string, getAccessToken: GetToken): Promise<ExtractItem[]> {
+  try {
+    const res = await fetch(`${apiUrl()}/api/agent/extract-taught`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders(getAccessToken) },
+      body: JSON.stringify({ language }),
+    });
+    if (!res.ok) {
+      console.warn(`extract-taught failed (${res.status})`);
+      return [];
+    }
+    const body = (await res.json()) as { items?: unknown };
+    return Array.isArray(body.items) ? (body.items as ExtractItem[]) : [];
+  } catch (err) {
+    console.warn('extract-taught failed', err);
+    return [];
+  }
 }
 
 export const WORD_MEANINGS_LIMIT = 100;

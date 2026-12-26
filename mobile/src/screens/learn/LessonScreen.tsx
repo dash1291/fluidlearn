@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLesson } from '@/agent/useLesson';
 import { usePlanDesign } from '@/agent/usePlanDesign';
 import { BootstrapError, fetchLearnBootstrap } from '@/api/bootstrap';
+import { postExtractTaught } from '@/api/memory';
 import type { LearnBootstrap } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { LessonProvider } from '@/cards/lessonContext';
@@ -50,6 +51,15 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
     onTurnComplete: refresh,
   });
   const fromPractice = bootstrap.practiceHandoff !== null;
+  const [extractItems, setExtractItems] = useState(bootstrap.initialExtractItems as ExtractItem[]);
+  const extractRequested = useRef(false);
+  useEffect(() => {
+    if (extractRequested.current) return;
+    extractRequested.current = true;
+    void postExtractTaught(language.code, getToken).then((items) => {
+      if (items.length > 0) setExtractItems((prev) => [...prev, ...items]);
+    });
+  }, [language.code, getToken]);
 
   return (
     <>
@@ -83,7 +93,7 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
         language={language.code}
         languageName={language.name}
         memory={memory}
-        extractItems={bootstrap.initialExtractItems as ExtractItem[]}
+        extractItems={extractItems}
         refreshMemory={refresh}
         getAccessToken={getToken}
       />

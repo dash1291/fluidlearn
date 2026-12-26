@@ -12,6 +12,7 @@ const mockSubmitExercise = jest.fn();
 const mockSignOut = jest.fn();
 const mockFetchBootstrap = jest.fn();
 const mockFetchMemory = jest.fn();
+const mockExtract = jest.fn();
 const mockPostTime = jest.fn();
 const mockUseLesson = jest.fn();
 const mockUsePlanDesign = jest.fn();
@@ -49,6 +50,7 @@ jest.mock('@/api/bootstrap', () => ({
 jest.mock('@/api/memory', () => ({
   ...jest.requireActual('@/api/memory'),
   fetchMemory: (...args: unknown[]) => mockFetchMemory(...args),
+  postExtractTaught: (...args: unknown[]) => mockExtract(...args),
   postWordMeanings: jest.fn(async () => true),
 }));
 jest.mock('@/api/time', () => ({ postStudyTime: (...args: unknown[]) => mockPostTime(...args) }));
@@ -69,6 +71,8 @@ beforeEach(() => {
   mockUsePlanDesign.mockReset();
   mockFetchBootstrap.mockReset();
   mockFetchMemory.mockReset();
+  mockExtract.mockReset();
+  mockExtract.mockResolvedValue([]);
   mockPostTime.mockReset();
   mockPostTime.mockResolvedValue(null);
   mockFetchBootstrap.mockResolvedValue(bootstrap);
@@ -152,6 +156,25 @@ describe('LessonScreen', () => {
     expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
     expect(screen.getByText('haalu')).toBeTruthy();
     expect(screen.getByText('milk')).toBeTruthy();
+  });
+
+  it('posts extract-taught once after the bootstrap and appends the items to the drawer', async () => {
+    mockExtract.mockResolvedValue([{ kind: 'word', text: 'neeru', meaning: 'water' }]);
+    mockFetchBootstrap.mockResolvedValue({ ...bootstrap, initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }] });
+    await render(<LessonScreen language={kannada} />);
+    await fireEvent.press(await screen.findByText('Vocabulary'));
+    expect(await screen.findByText('neeru')).toBeTruthy();
+    expect(screen.getByText('haalu')).toBeTruthy();
+    expect(mockExtract).toHaveBeenCalledTimes(1);
+    expect(mockExtract).toHaveBeenCalledWith('kannada', expect.any(Function));
+    expect(mockExtract.mock.calls[0][1]()).toBe('tok');
+  });
+
+  it('does not post extract-taught on the error path', async () => {
+    mockFetchBootstrap.mockRejectedValue(new BootstrapError('failed', 'Could not load the lesson (500)', 500));
+    await render(<LessonScreen language={kannada} />);
+    await screen.findByText('Could not load the lesson (500)');
+    expect(mockExtract).not.toHaveBeenCalled();
   });
 
   it('posts the study time before signing out', async () => {
