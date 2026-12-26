@@ -1,85 +1,7 @@
-import type { IMemoryStore } from '@fluid/ui'
-import { lsGet, lsSet } from '@fluid/ui'
-import type {
-  LanguageMemoryData,
-  WordRecord,
-  LearningPlan,
-  DesignedPlan,
-  Milestone,
-  UnitDetail,
-  Phrase,
-  VocabularyEntry,
-} from './types'
-import { findUnit, nextUnitAfter } from '../plan/progress'
+import type { LanguageMemoryData, LearningPlan, Phrase, VocabularyEntry } from './types'
 import type { ExtractItem } from '../practice/compactions'
 import { normaliseKey } from './normaliseKey'
-import { buildMemoryContext, inferLevel, lastActivity } from './context'
-
-function storageKey(language: string) {
-  return `fluid_lang_${language}`
-}
-
-function emptyData(): LanguageMemoryData {
-  return {
-    sessionCount: 0,
-    lastSessionDate: null,
-    totalExercises: 0,
-    totalCorrect: 0,
-    inferredLevel: 'beginner',
-    words: {},
-    userPreferences: null,
-    totalStudyTimeSeconds: 0,
-    learningPlan: null,
-  }
-}
-
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
-
-// The word being practised in a tool call, with its English meaning. Whole
-// sentences are not vocabulary, so translation exercises count only when the
-// answer is at most two words.
-function extractWord(toolName: string, input: Record<string, unknown>): { word: string; meaning?: string } | null {
-  switch (toolName) {
-    case 'show_flashcard': {
-      const word = str(input.front)
-      return word ? { word, meaning: str(input.back) } : null
-    }
-    case 'show_fill_blank': {
-      const word = str(input.correct_answer)
-      return word ? { word, meaning: str(input.answer_meaning) } : null
-    }
-    case 'show_translation': {
-      const word = str(input.correct_answer)
-      if (!word || input.direction !== 'to_target' || word.trim().split(/\s+/).length > 2) return null
-      return { word, meaning: str(input.prompt) }
-    }
-    default:
-      return null
-  }
-}
-
-function isCorrectResult(toolName: string, result: unknown): boolean {
-  if (!result || typeof result !== 'object') return false
-  const r = result as Record<string, unknown>
-
-  if (toolName === 'show_flashcard') {
-    return r.rating === 'good' || r.rating === 'easy'
-  }
-  return r.is_correct === true
-}
-
-function activateMilestone(plan: LearningPlan, milestone: Milestone | undefined): void {
-  if (!milestone) {
-    plan.currentMilestoneId = null
-    plan.currentUnitId = null
-    return
-  }
-  milestone.status = 'in_progress'
-  plan.currentMilestoneId = milestone.id
-  const firstUnit = milestone.units?.find(u => u.status !== 'completed')
-  if (firstUnit) firstUnit.status = 'in_progress'
-  plan.currentUnitId = firstUnit?.id ?? null
-}
+import { buildMemoryContext } from './context'
 
 export interface Vocabulary {
   fromPlan: (Phrase & { unitId: string })[]
@@ -142,234 +64,51 @@ export function buildVocabulary(
   return { fromPlan, fromCards, practised }
 }
 
-export class LanguageMemoryStore implements IMemoryStore {
-  private language: string
-  private sessionExercises = 0
-  private sessionCorrect = 0
+// The browser's read model of the learner's memory. The server writes the row;
+// the client replaces this copy with what it reads back.
+export class LanguageMemoryStore {
+  private data: LanguageMemoryData | null
   private studyStartTime: number | null = null
 
-  // localStorage is the working copy; the server copy replaces it when it is
-  // at least as recent, so progress made on another device is not shadowed.
-  constructor(language: string, initialData?: LanguageMemoryData) {
-    this.language = language
-    if (!initialData) return
-    const local = lsGet<LanguageMemoryData>(storageKey(language))
-    if (!local || lastActivity(initialData) >= lastActivity(local)) {
-      lsSet(storageKey(language), initialData)
-    }
+  constructor(initialData?: LanguageMemoryData | null) {
+    this.data = initialData ?? null
+  }
+
+  replace(data: LanguageMemoryData | null): void {
+    this.data = data
   }
 
   getData(): LanguageMemoryData | null {
-    return lsGet<LanguageMemoryData>(storageKey(this.language))
+    return this.data
   }
 
   getPlan(): LearningPlan | null {
-    return this.getData()?.learningPlan ?? null
+    return this.data?.learningPlan ?? null
+  }
+
+  getContext(): string | null {
+    return buildMemoryContext(this.data)
+  }
+
+  getPreferences(): string | null {
+    return this.data?.userPreferences ?? null
+  }
+
+  // Everything the learner has met so far: phrases from units they have
+  // started, words shown on vocabulary cards, and words scored in exercises.
+  getVocabulary(extractItems: ExtractItem[] = []): Vocabulary {
+    return buildVocabulary(this.data, extractItems)
   }
 
   startStudyTimer(): void {
     this.studyStartTime = Date.now()
   }
 
+  // Seconds since the timer started; the caller reports them to track-time.
   pauseStudyTimer(): number {
     if (!this.studyStartTime) return 0
     const elapsed = Math.floor((Date.now() - this.studyStartTime) / 1000)
     this.studyStartTime = null
-    if (elapsed <= 0) return 0
-
-    const data = this.getData() ?? emptyData()
-    data.totalStudyTimeSeconds = (data.totalStudyTimeSeconds ?? 0) + elapsed
-    lsSet(storageKey(this.language), data)
-    return elapsed
-  }
-
-  getContext(): string | null {
-    return buildMemoryContext(this.getData())
-  }
-
-  recordExerciseResult(
-    toolName: string,
-    input: Record<string, unknown>,
-    result: unknown,
-  ): void {
-    this.sessionExercises++
-    const correct = isCorrectResult(toolName, result)
-    if (correct) this.sessionCorrect++
-
-    const entry = extractWord(toolName, input)
-    if (!entry) return
-    const { word } = entry
-
-    const data = this.getData() ?? emptyData()
-    const existing: WordRecord = data.words[word] ?? {
-      correctCount: 0,
-      incorrectCount: 0,
-      lastSeen: Date.now(),
-    }
-
-    const fromExercise = entry.meaning ?? (existing.meaningSource === 'exercise' ? existing.meaning : undefined)
-    const meaning = fromExercise ?? existing.meaning
-    data.words[word] = {
-      correctCount: existing.correctCount + (correct ? 1 : 0),
-      incorrectCount: existing.incorrectCount + (correct ? 0 : 1),
-      lastSeen: Date.now(),
-      ...(meaning ? { meaning, meaningSource: fromExercise ? 'exercise' : existing.meaningSource } : {}),
-    }
-
-    lsSet(storageKey(this.language), data)
-  }
-
-  // A meaning supplied by the exercise itself is kept; a looked-up one may be
-  // replaced by a later lookup.
-  setWordMeanings(meanings: Record<string, string>): void {
-    const data = this.getData()
-    if (!data) return
-    for (const [word, meaning] of Object.entries(meanings)) {
-      const record = data.words[word]
-      if (!record || record.meaningSource === 'exercise' || !meaning.trim()) continue
-      record.meaning = meaning.trim()
-      record.meaningSource = 'lookup'
-    }
-    lsSet(storageKey(this.language), data)
-  }
-
-  recordVocabulary(words: { word: string; translation: string; pronunciation?: string }[]): void {
-    const data = this.getData() ?? emptyData()
-    const vocabulary = data.vocabulary ?? {}
-    for (const w of words) {
-      const key = normaliseKey(w.word)
-      if (!key || vocabulary[key]) continue
-      vocabulary[key] = {
-        word: w.word,
-        translation: w.translation,
-        ...(w.pronunciation ? { pronunciation: w.pronunciation } : {}),
-        firstSeen: Date.now(),
-      }
-    }
-    data.vocabulary = vocabulary
-    lsSet(storageKey(this.language), data)
-  }
-
-  // Everything the learner has met so far: phrases from units they have
-  // started, words shown on vocabulary cards, and words scored in exercises.
-  getVocabulary(extractItems: ExtractItem[] = []): Vocabulary {
-    return buildVocabulary(this.getData(), extractItems)
-  }
-
-  getPreferences(): string | null {
-    return this.getData()?.userPreferences ?? null
-  }
-
-  updatePreferences(preferences: string): void {
-    const data = this.getData() ?? emptyData()
-    data.userPreferences = preferences
-    lsSet(storageKey(this.language), data)
-  }
-
-  setPlan(designed: DesignedPlan): void {
-    const data = this.getData() ?? emptyData()
-    const now = Date.now()
-
-    const plan: LearningPlan = {
-      goal: designed.goal,
-      isDefault: designed.isDefault,
-      level: designed.level,
-      brief: designed.brief,
-      pronunciationRules: designed.pronunciationRules,
-      cultureNotes: designed.cultureNotes,
-      designedBy: designed.designedBy,
-      origin: designed.origin,
-      milestones: designed.milestones.map(m => ({
-        id: m.id,
-        title: m.title,
-        description: m.description,
-        status: 'pending',
-        units: m.units.map(u => ({ ...u, status: 'pending' as const })),
-      })),
-      currentMilestoneId: null,
-      currentUnitId: null,
-      createdAt: data.learningPlan?.createdAt ?? now,
-      updatedAt: now,
-    }
-    activateMilestone(plan, plan.milestones[0])
-
-    data.learningPlan = plan
-    lsSet(storageKey(this.language), data)
-  }
-
-  completeUnit(unitId: string): void {
-    const data = this.getData()
-    const plan = data?.learningPlan
-    if (!data || !plan) return
-
-    const found = findUnit(plan, unitId)
-    if (!found) return
-
-    const next = nextUnitAfter(plan, unitId)
-    found.unit.status = 'completed'
-    if (!next || next.milestone !== found.milestone) {
-      this.finishMilestone(data, plan, found.milestone)
-      return
-    }
-
-    next.unit.status = 'in_progress'
-    plan.currentUnitId = next.unit.id
-    plan.currentMilestoneId = found.milestone.id
-    plan.updatedAt = Date.now()
-    lsSet(storageKey(this.language), data)
-  }
-
-  setUnitDetail(unitId: string, detail: UnitDetail): void {
-    const data = this.getData()
-    const plan = data?.learningPlan
-    if (!data || !plan) return
-
-    const found = findUnit(plan, unitId)
-    if (!found) return
-
-    found.unit.detail = detail
-    plan.updatedAt = Date.now()
-    lsSet(storageKey(this.language), data)
-  }
-
-  completeMilestone(id: string): void {
-    const data = this.getData()
-    const plan = data?.learningPlan
-    if (!data || !plan) return
-
-    const milestone = plan.milestones.find(m => m.id === id)
-    if (!milestone) return
-
-    this.finishMilestone(data, plan, milestone)
-  }
-
-  private finishMilestone(data: LanguageMemoryData, plan: LearningPlan, milestone: Milestone): void {
-    milestone.status = 'completed'
-    milestone.units?.forEach(u => {
-      u.status = 'completed'
-    })
-
-    const index = plan.milestones.indexOf(milestone)
-    activateMilestone(plan, plan.milestones[index + 1])
-
-    plan.updatedAt = Date.now()
-    lsSet(storageKey(this.language), data)
-  }
-
-  endSession(): void {
-    if (this.sessionExercises === 0) return
-
-    const data = this.getData() ?? emptyData()
-
-    data.sessionCount++
-    data.lastSessionDate = Date.now()
-    data.totalExercises += this.sessionExercises
-    data.totalCorrect += this.sessionCorrect
-    data.inferredLevel = inferLevel(data)
-
-    lsSet(storageKey(this.language), data)
-
-    this.sessionExercises = 0
-    this.sessionCorrect = 0
+    return Math.max(elapsed, 0)
   }
 }

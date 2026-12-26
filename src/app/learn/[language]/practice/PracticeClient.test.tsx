@@ -6,6 +6,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const mounted = vi.hoisted(() => ({ params: [] as Record<string, unknown>[] }))
+const storeConstructed = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lang-app/memory/store', () => ({
+  LanguageMemoryStore: class {
+    constructor() {
+      storeConstructed()
+    }
+  },
+}))
 
 vi.mock('@fluid/ui', async importOriginal => ({
   ...(await importOriginal<object>()),
@@ -45,6 +54,7 @@ it('sends no learner preferences with each message', async () => {
     )
   })
 
+  expect(storeConstructed).not.toHaveBeenCalled()
   expect(mounted.params.length).toBeGreaterThan(0)
   expect(Object.keys(mounted.params[0]).sort()).toEqual(['language', 'languageName', 'learnSummary', 'material', 'sessionId'])
 })

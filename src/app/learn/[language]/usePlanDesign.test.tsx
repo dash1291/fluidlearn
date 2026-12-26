@@ -11,7 +11,7 @@ import { roadmap } from '@/lang-app/plan/fixtures'
 
 const json = (body: unknown, ok = true) => ({ ok, json: async () => body }) as Response
 
-function fakeStore(): LanguageMemoryStore {
+function fakeStore(): LanguageMemoryStore & { setPlan(p: unknown): void } {
   let plan: LearningPlan | null = null
   return {
     getPlan: () => plan,
@@ -19,18 +19,18 @@ function fakeStore(): LanguageMemoryStore {
       plan = designed as LearningPlan
     },
     setUnitDetail: () => {},
-  } as unknown as LanguageMemoryStore
+  } as unknown as LanguageMemoryStore & { setPlan(p: unknown): void }
 }
 
 let container: HTMLDivElement
 let root: Root
 let design: PlanDesign
-const persist = () => {}
+const refreshMemory = vi.fn(async () => {})
 
 let initialMessages: unknown[] = []
 
 function Probe({ store }: { store: LanguageMemoryStore }) {
-  design = usePlanDesign({ language: 'es', store, enabled: true, persist, initialMessages })
+  design = usePlanDesign({ language: 'es', store, refreshMemory, initialMessages })
   return null
 }
 
@@ -41,6 +41,7 @@ const mount = async (store: LanguageMemoryStore) => {
 }
 
 beforeEach(() => {
+  refreshMemory.mockClear()
   initialMessages = []
   container = document.createElement('div')
   root = createRoot(container)
@@ -103,12 +104,18 @@ describe('usePlanDesign', () => {
     expect(design.unitPrep('m1u2')).toBe('failed')
   })
 
-  it('applies a stored roadmap to the store', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ status: 'roadmap', roadmap, units: {} })))
+  it('refreshes the memory after a plan load and writes nothing itself', async () => {
+    const fetchMock = vi.fn(async () => json({ status: 'roadmap', roadmap, units: {} }))
+    vi.stubGlobal('fetch', fetchMock)
     const store = fakeStore()
     await mount(store)
 
-    expect(store.getPlan()).not.toBeNull()
+    expect(refreshMemory).toHaveBeenCalled()
+    expect(store.getPlan()).toBeNull()
+    const writes = (fetchMock.mock.calls as unknown as [string, RequestInit?][]).filter(
+      ([url, init]) => init?.method === 'PUT' || url.includes('language_memory'),
+    )
+    expect(writes).toEqual([])
   })
 
   describe('startRoadmap', () => {
@@ -152,7 +159,7 @@ describe('usePlanDesign', () => {
       expect(design.roadmapState).toBe('designing')
     })
 
-    it('applies the roadmap and requests the first unit when polling finds it', async () => {
+    it('refreshes the memory and requests the first unit when polling finds it', async () => {
       vi.useFakeTimers()
       let stored: object = { status: 'designing', roadmap: null, units: {} }
       const posts = stubPlanFetch(() => stored)
@@ -166,7 +173,7 @@ describe('usePlanDesign', () => {
       })
       vi.useRealTimers()
 
-      expect(store.getPlan()).not.toBeNull()
+      expect(refreshMemory).toHaveBeenCalled()
       expect(posts.map(p => p.url)).toEqual(['/api/plan/unit'])
       expect(posts[0].body).toEqual({ language: 'es', unitId: 'm1u1' })
     })
