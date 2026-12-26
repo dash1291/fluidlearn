@@ -49,4 +49,13 @@ describe('answered cards over the wire', () => {
     expect(r.details).toEqual({ answer: 'namaskara', toolCallId: 'call_1' });
     expect(r.content).toEqual([{ type: 'text', text: 'User submitted: "namaskara".' }]);
   });
+
+  it('show_translation posts the website result and text', async () => {
+    await showCard('show_translation', { prompt: 'Good morning', direction: 'to_target', correct_answer: 'shubhodaya' });
+    await fireEvent.changeText(screen.getByPlaceholderText('Type your translation...'), ' shubhodaya ');
+    await fireEvent.press(screen.getByText('Submit'));
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ answer: 'shubhodaya', toolCallId: 'call_1' });
+    expect(r.content).toEqual([{ type: 'text', text: 'User submitted: "shubhodaya".' }]);
+  });
 });
