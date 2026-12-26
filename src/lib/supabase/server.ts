@@ -1,7 +1,24 @@
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { cookies, headers } from 'next/headers'
+
+const BEARER = /^bearer\s+(\S+)$/i
 
 export async function createClient() {
+  const authorization = (await headers()).get('authorization')?.trim() ?? ''
+  const token = BEARER.exec(authorization)?.[1]
+
+  if (token) {
+    return createSupabaseClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      },
+    )
+  }
+
   const cookieStore = await cookies()
 
   return createServerClient(

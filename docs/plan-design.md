@@ -16,7 +16,7 @@ Signed-out requests have no user, so `set_learning_plan` and `update_learning_pl
 
 ## Tables
 
-Both are read and written with the user's own cookie-authenticated Supabase client (no service-role key), with RLS `auth.uid() = user_id`. SQL is in `README.md` under "Database Setup".
+Both are read and written with the user's own Supabase client, authenticated by the session cookie or a bearer token (no service-role key), with RLS `auth.uid() = user_id`. SQL is in `README.md` under "Database Setup".
 
 | Table | Key | Columns |
 |---|---|---|
