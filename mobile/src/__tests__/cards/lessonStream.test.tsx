@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 describe('a streamed lesson then fill-blank', () => {
-  it('draws the lesson as a card and the fill-blank as a pending card', async () => {
+  it('draws the lesson as a card and the fill-blank as its card', async () => {
     const { result } = await renderHook(() =>
       useLesson({ language: 'kannada', languageName: 'Kannada', initialMessages: [] }),
     );
@@ -30,7 +30,8 @@ describe('a streamed lesson then fill-blank', () => {
 
     expect(screen.getByText('Greetings')).toBeTruthy();
     expect(screen.getByText('Say namaskara to greet.')).toBeTruthy();
-    expect(screen.getByText('Fill in the blank')).toBeTruthy();
-    expect(screen.getByText('Not available in this version yet')).toBeTruthy();
+    expect(screen.getByText('Fill in the Blank')).toBeTruthy();
+    expect(screen.getByText('means hello')).toBeTruthy();
+    expect(screen.getByTestId('blank-input')).toBeTruthy();
   });
 });

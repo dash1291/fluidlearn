@@ -1,0 +1,52 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+import { streamResponse } from '../../../testing/fakeStream';
+import { cardStream, LessonHarness } from '../../../testing/wire';
+
+jest.mock('@/auth/AuthProvider', () => ({
+  useAuth: () => ({ getAccessToken: () => 't1' }),
+}));
+
+const fetchMock = jest.fn();
+
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_API_URL = 'https://fluid.example.com';
+  fetchMock.mockReset();
+  (globalThis as { fetch: unknown }).fetch = fetchMock;
+});
+
+async function showCard(toolName: string, args: Record<string, unknown>) {
+  fetchMock.mockImplementationOnce(async () => streamResponse(cardStream('call_1', toolName, args)));
+  fetchMock.mockImplementation(async () => streamResponse({ description: 'done', chunks: ['data: {"type":"done","messages":[]}\n\n'] }));
+  await render(<LessonHarness />);
+  await waitFor(() => expect(screen.getByTestId('card-frame')).toBeTruthy());
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+}
+
+// The toolResult the hook posts after the learner answers.
+async function sentToolResult() {
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+  expect(fetchMock.mock.calls[1][1].headers).toMatchObject({ Authorization: 'Bearer t1' });
+  return body.toolResult as { toolCallId: string; toolName: string; content: { type: string; text: string }[]; details: unknown };
+}
+
+describe('answered cards over the wire', () => {
+  it('show_multiple_choice posts the website result and text', async () => {
+    await showCard('show_multiple_choice', { question: 'Q?', options: ['namaskara', 'mane'], correct_index: 0 });
+    await fireEvent.press(screen.getByTestId('option-1'));
+    const r = await sentToolResult();
+    expect(r).toMatchObject({ toolCallId: 'call_1', toolName: 'show_multiple_choice' });
+    expect(r.details).toEqual({ selected_index: 1, selected: 'mane', toolCallId: 'call_1' });
+    expect(r.content).toEqual([{ type: 'text', text: 'User selected "mane".' }]);
+  });
+
+  it('show_fill_blank posts the website result and text', async () => {
+    await showCard('show_fill_blank', { sentence_template: 'Say ___ now.', correct_answer: 'namaskara', answer_meaning: 'hello' });
+    await fireEvent.changeText(screen.getByTestId('blank-input'), ' namaskara ');
+    await fireEvent.press(screen.getByText('Submit'));
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ answer: 'namaskara', toolCallId: 'call_1' });
+    expect(r.content).toEqual([{ type: 'text', text: 'User submitted: "namaskara".' }]);
+  });
+});

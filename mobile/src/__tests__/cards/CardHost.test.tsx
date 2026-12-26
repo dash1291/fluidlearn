@@ -55,7 +55,6 @@ describe('CardHost', () => {
   });
 
   it.each([
-    ['show_fill_blank', 'Fill in the blank'],
     ['show_flashcard', 'Flashcard'],
     ['set_learning_plan', 'Learning plan'],
   ])('renders %s as a pending card', async (toolName, label) => {
