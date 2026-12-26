@@ -3,9 +3,11 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLesson } from '@/agent/useLesson';
+import { usePlanDesign } from '@/agent/usePlanDesign';
 import { BootstrapError, fetchLearnBootstrap } from '@/api/bootstrap';
 import type { LearnBootstrap } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
+import { LessonProvider } from '@/cards/lessonContext';
 import { VerdictProvider } from '@/cards/verdicts';
 import type { Language } from '@/config/languages';
 import { colors, typeScale } from '@/theme/tokens';
@@ -19,6 +21,28 @@ import { MessageList } from './MessageList';
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; bootstrap: LearnBootstrap };
 
 function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnBootstrap }) {
+  const { getAccessToken } = useAuth();
+  const [memory, setMemory] = useState<unknown>(bootstrap.initialMemory);
+  const token = useRef(getAccessToken);
+  useEffect(() => {
+    token.current = getAccessToken;
+  }, [getAccessToken]);
+  const refreshMemory = useCallback(async () => {
+    try {
+      const fresh = await fetchLearnBootstrap(language.code, () => token.current());
+      setMemory(fresh.initialMemory);
+      return fresh.initialMemory;
+    } catch {
+      return null;
+    }
+  }, [language.code]);
+  const plan = usePlanDesign({
+    language: language.code,
+    getAccessToken: () => token.current(),
+    memory,
+    refreshMemory,
+    initialMessages: bootstrap.initialMessages,
+  });
   const { displayItems, isStreaming, sendUserMessage, submitExerciseResult } = useLesson({
     language: language.code,
     languageName: language.name,
@@ -27,9 +51,11 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <VerdictProvider>
-        <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
-      </VerdictProvider>
+      <LessonProvider value={{ languageName: language.name, plan }}>
+        <VerdictProvider>
+          <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
+        </VerdictProvider>
+      </LessonProvider>
       <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
     </KeyboardAvoidingView>
   );

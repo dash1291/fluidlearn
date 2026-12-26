@@ -13,7 +13,7 @@ const items: DisplayItem[] = [
   { kind: 'assistant_text', id: '2', text: 'tutor **words**', isStreaming: false },
   { kind: 'error', id: '3', details: 'it broke' },
   { kind: 'summary', id: '4', text: 'earlier chat' },
-  { kind: 'exercise', id: '5', toolCallId: 'c1', toolName: 'show_fill_blank', input: {}, submitted: false },
+  { kind: 'exercise', id: '5', toolCallId: 'c1', toolName: 'show_fill_blank', input: { sentence_template: 'Say ___ now.', correct_answer: 'x', answer_meaning: 'y' }, submitted: false },
 ];
 
 describe('MessageList', () => {
@@ -25,7 +25,7 @@ describe('MessageList', () => {
     expect(screen.getByText('words')).toHaveStyle({ fontWeight: '600' });
     expect(screen.getByTestId('bubble-error')).toHaveTextContent('it broke');
     expect(screen.getByText('Earlier conversation summarized')).toBeTruthy();
-    expect(screen.getByText('Fill in the blank')).toBeTruthy();
+    expect(screen.getByText('Fill in the Blank')).toBeTruthy();
     expect(screen.queryByTestId('waiting-dot')).toBeNull();
   });
 
@@ -107,7 +107,7 @@ describe('MessageList', () => {
               id: 'e',
               toolCallId: 'c1',
               toolName: 'show_fill_blank',
-              input: {},
+              input: { sentence_template: 'Say ___ now.', correct_answer: 'x', answer_meaning: 'y' },
               submitted: true,
               result: { answer: 'x' },
             },
@@ -126,7 +126,7 @@ describe('MessageList', () => {
     );
 
     expect(screen.queryByText('This card could not be shown')).toBeNull();
-    expect(screen.getAllByText('Fill in the blank')).toHaveLength(1);
+    expect(screen.getAllByText('Fill in the Blank')).toHaveLength(1);
   });
 
   it('shows WaitingDots while streaming with an empty newest assistant item', async () => {

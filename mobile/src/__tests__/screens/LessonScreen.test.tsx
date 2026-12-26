@@ -1,5 +1,5 @@
 import type { DisplayItem } from '@fluid/ui/types';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { View as MockView } from 'react-native';
 
 import { BootstrapError } from '@/api/bootstrap';
@@ -12,6 +12,7 @@ const mockSubmitExercise = jest.fn();
 const mockSignOut = jest.fn();
 const mockFetchBootstrap = jest.fn();
 const mockUseLesson = jest.fn();
+const mockUsePlanDesign = jest.fn();
 const kannada = getLanguage('kannada')!;
 let mockLesson: { displayItems: DisplayItem[]; isStreaming: boolean };
 
@@ -32,6 +33,13 @@ jest.mock('@/agent/useLesson', () => ({
     return { ...mockLesson, sendUserMessage: mockSendUserMessage, submitExerciseResult: mockSubmitExercise };
   },
 }));
+jest.mock('@/agent/usePlanDesign', () => ({
+  ...jest.requireActual('@/agent/usePlanDesign'),
+  usePlanDesign: (options: unknown) => {
+    mockUsePlanDesign(options);
+    return jest.requireActual('@/agent/usePlanDesign').idlePlanActions;
+  },
+}));
 jest.mock('@/api/bootstrap', () => ({
   ...jest.requireActual('@/api/bootstrap'),
   fetchLearnBootstrap: (...args: unknown[]) => mockFetchBootstrap(...args),
@@ -50,6 +58,7 @@ beforeEach(() => {
   mockSubmitExercise.mockReset();
   mockSignOut.mockReset();
   mockUseLesson.mockReset();
+  mockUsePlanDesign.mockReset();
   mockFetchBootstrap.mockReset();
   mockFetchBootstrap.mockResolvedValue(bootstrap);
   mockLesson = { displayItems: [], isStreaming: false };
@@ -64,6 +73,37 @@ describe('LessonScreen', () => {
     expect(screen.getByText('Kannada')).toBeTruthy();
     expect(mockUseLesson).not.toHaveBeenCalled();
     expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function));
+  });
+
+  it('gives the plan hook the bootstrap memory and a refresh that refetches it', async () => {
+    const memory = { learningPlan: { goal: 'g' } };
+    const fresh = { learningPlan: { goal: 'g2' } };
+    mockFetchBootstrap.mockResolvedValueOnce({ ...bootstrap, initialMemory: memory });
+    await render(<LessonScreen language={kannada} />);
+    await waitFor(() => expect(mockUsePlanDesign).toHaveBeenCalled());
+    const first = mockUsePlanDesign.mock.calls[0][0];
+    expect(first).toMatchObject({ language: 'kannada', memory, initialMessages: bootstrap.initialMessages });
+    expect(first.getAccessToken()).toBe('tok');
+
+    mockFetchBootstrap.mockResolvedValueOnce({ ...bootstrap, initialMemory: fresh });
+    let returned: unknown;
+    await act(async () => {
+      returned = await first.refreshMemory();
+    });
+    expect(returned).toBe(fresh);
+    expect(mockFetchBootstrap).toHaveBeenLastCalledWith('kannada', expect.any(Function));
+    expect(mockUsePlanDesign.mock.calls.at(-1)?.[0].memory).toBe(fresh);
+  });
+
+  it('refreshMemory returns null when the refetch fails', async () => {
+    await render(<LessonScreen language={kannada} />);
+    await waitFor(() => expect(mockUsePlanDesign).toHaveBeenCalled());
+    mockFetchBootstrap.mockRejectedValueOnce(new Error('offline'));
+    let returned: unknown = 'unset';
+    await act(async () => {
+      returned = await mockUsePlanDesign.mock.calls[0][0].refreshMemory();
+    });
+    expect(returned).toBeNull();
   });
 
   it('passes the bootstrap initialMessages and the language to the lesson hook', async () => {

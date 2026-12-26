@@ -13,6 +13,10 @@ jest.mock('@/agent/useLesson', () => ({
     return { displayItems: [], isStreaming: false, sendUserMessage: jest.fn() };
   },
 }));
+jest.mock('@/agent/usePlanDesign', () => ({
+  ...jest.requireActual('@/agent/usePlanDesign'),
+  usePlanDesign: () => jest.requireActual('@/agent/usePlanDesign').idlePlanActions,
+}));
 jest.mock('@/api/bootstrap', () => ({
   ...jest.requireActual('@/api/bootstrap'),
   fetchLearnBootstrap: async () => ({ initialMessages: [] }),
