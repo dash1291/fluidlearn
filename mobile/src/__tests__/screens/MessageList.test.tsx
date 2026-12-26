@@ -1,7 +1,7 @@
 import type { DisplayItem, ExerciseComponentProps } from '@fluid/ui/types';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { FlatList } from 'react-native';
+import { FlatList, Text } from 'react-native';
 
 import { cardRegistry } from '@/agent/cardRegistry';
 import { CardFrame } from '@/cards/CardFrame';
@@ -189,5 +189,11 @@ describe('MessageList', () => {
 
     await rerender(<MessageList items={[]} isStreaming={false} />);
     expect(screen.queryByTestId('handoff-pill')).toBeNull();
+  });
+
+  it('renders the top slot above the list', async () => {
+    await render(<MessageList items={[]} isStreaming={false} topSlot={<Text>slot</Text>} />);
+
+    expect(screen.getByText('slot')).toBeTruthy();
   });
 });

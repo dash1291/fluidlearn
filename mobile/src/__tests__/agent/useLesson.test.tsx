@@ -121,4 +121,13 @@ describe('useLesson', () => {
 
     expect(fetchMock.mock.calls[1][1].headers).toMatchObject({ Authorization: 'Bearer t2' });
   });
+
+  it('calls onTurnComplete when the start turn finishes', async () => {
+    respond(plainText);
+    const onTurnComplete = jest.fn();
+
+    await renderHook(() => useLesson({ ...kannada, onTurnComplete }));
+
+    await waitFor(() => expect(onTurnComplete).toHaveBeenCalledTimes(1));
+  });
 });

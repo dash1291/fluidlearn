@@ -1,5 +1,5 @@
 import type { DisplayItem } from '@fluid/ui/types';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { View as MockView } from 'react-native';
 
 import { BootstrapError } from '@/api/bootstrap';
@@ -12,6 +12,8 @@ const mockAbandon = jest.fn();
 const mockUsePractice = jest.fn();
 const mockSend = jest.fn();
 const mockSignOut = jest.fn();
+const mockFetchMemory = jest.fn();
+const mockPostTime = jest.fn();
 const kannada = getLanguage('kannada')!;
 let mockPractice: { displayItems: DisplayItem[]; isStreaming: boolean; progress: { answered: number; size: number } };
 
@@ -39,6 +41,12 @@ jest.mock('@/api/practice', () => ({
   startPracticeSession: (...a: unknown[]) => mockStart(...a),
   abandonPractice: (...a: unknown[]) => mockAbandon(...a),
 }));
+jest.mock('@/api/memory', () => ({
+  ...jest.requireActual('@/api/memory'),
+  fetchMemory: (...a: unknown[]) => mockFetchMemory(...a),
+  postWordMeanings: jest.fn(async () => true),
+}));
+jest.mock('@/api/time', () => ({ postStudyTime: (...a: unknown[]) => mockPostTime(...a) }));
 jest.mock('expo-router', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <MockView testID={`link:${href}`}>{children}</MockView>
@@ -49,7 +57,8 @@ jest.mock('@/auth/AuthProvider', () => ({
 }));
 
 beforeEach(() => {
-  [mockStart, mockAbandon, mockUsePractice, mockSend, mockSignOut].forEach((m) => m.mockReset());
+  [mockStart, mockAbandon, mockUsePractice, mockSend, mockSignOut, mockFetchMemory, mockPostTime].forEach((m) => m.mockReset());
+  mockPostTime.mockResolvedValue(null);
   mockStart.mockResolvedValue(bootstrap());
   mockAbandon.mockResolvedValue('abandoned');
   mockPractice = { displayItems: [], isStreaming: false, progress: { answered: 1, size: 5 } };
@@ -140,5 +149,38 @@ describe('PracticeScreen', () => {
     mockStart.mockRejectedValue(new BootstrapError('unauthorized', 'Not signed in', 401));
     await fireEvent.press(screen.getByText('Start over'));
     await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows the study timer with the bootstrap total', async () => {
+    mockStart.mockResolvedValue(bootstrap({ initialTotalSeconds: 125 }));
+    await render(<PracticeScreen language={kannada} />);
+    expect(await screen.findByText('Total 2m')).toBeTruthy();
+    expect(screen.getByText('This session 0:00')).toBeTruthy();
+  });
+
+  it('reads the memory again when a turn completes', async () => {
+    mockFetchMemory.mockResolvedValue(null);
+    await render(<PracticeScreen language={kannada} />);
+    await screen.findByText('1 of 5');
+    await act(async () => {
+      mockUsePractice.mock.calls.at(-1)?.[0].onTurnComplete();
+    });
+    expect(mockFetchMemory).toHaveBeenCalledWith('kannada', expect.any(Function));
+  });
+
+  it('opens the vocabulary drawer with the session memory', async () => {
+    const initialMemory = { vocabulary: { a: { word: 'oota', translation: 'meal', firstSeen: 1 } } };
+    mockStart.mockResolvedValue(bootstrap({ initialMemory }));
+    await render(<PracticeScreen language={kannada} />);
+    await fireEvent.press(await screen.findByText('Vocabulary'));
+    expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
+    expect(screen.getByText('meal')).toBeTruthy();
+  });
+
+  it('has no Vocabulary button while loading or when the pool is empty', async () => {
+    mockStart.mockResolvedValue({ empty: true, initialTotalSeconds: 0 });
+    await render(<PracticeScreen language={kannada} />);
+    await screen.findByText('Go to Learn');
+    expect(screen.queryByText('Vocabulary')).toBeNull();
   });
 });

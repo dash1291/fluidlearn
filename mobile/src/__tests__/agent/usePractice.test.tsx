@@ -155,4 +155,14 @@ describe('usePractice', () => {
       controller.close();
     });
   });
+
+  it('calls onTurnComplete next to the progress refresh when a turn finishes', async () => {
+    route(done);
+    const onTurnComplete = jest.fn();
+
+    await renderHook(() => usePractice({ ...base, onTurnComplete }));
+
+    await waitFor(() => expect(onTurnComplete).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(progressCalls().length).toBeGreaterThan(0));
+  });
 });

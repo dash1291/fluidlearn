@@ -13,13 +13,17 @@ import { LessonProvider } from '@/cards/lessonContext';
 import { PracticeProvider } from '@/cards/practiceContext';
 import { VerdictProvider } from '@/cards/verdicts';
 import type { Language } from '@/config/languages';
+import { useLearnerMemory } from '@/memory/useLearnerMemory';
 import { colors, spacing, typeScale } from '@/theme/tokens';
+import { useStudyTime } from '@/time/useStudyTime';
 import { Button } from '@/ui/Button';
 import { WaitingDots } from '@/ui/WaitingDots';
 
+import { VocabularyDrawer } from '../drawer/VocabularyDrawer';
 import { Composer } from '../learn/Composer';
 import { LearnHeader } from '../learn/LearnHeader';
 import { MessageList } from '../learn/MessageList';
+import { StudyTimer } from '../learn/StudyTimer';
 import { ProgressBar } from './ProgressBar';
 
 type Load =
@@ -31,12 +35,16 @@ type Load =
 type PracticeProps = { language: Language; bootstrap: PracticeBootstrap; onStartOver: () => Promise<void> };
 
 function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
-  const { getAccessToken } = useAuth();
+  const { getAccessToken, signOut } = useAuth();
   const token = useRef(getAccessToken);
   useEffect(() => {
     token.current = getAccessToken;
   }, [getAccessToken]);
+  const getToken = useCallback(() => token.current(), []);
   const [starting, setStarting] = useState(false);
+  const [vocabularyOpen, setVocabularyOpen] = useState(false);
+  const { memory, refresh } = useLearnerMemory({ language: language.code, initial: bootstrap.initialMemory, getAccessToken: getToken });
+  const time = useStudyTime({ language: language.code, initialTotalSeconds: bootstrap.initialTotalSeconds, getAccessToken: getToken });
   const { displayItems, isStreaming, sendUserMessage, submitExerciseResult, progress } = usePractice({
     language: language.code,
     languageName: language.name,
@@ -45,6 +53,7 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
     material: bootstrap.material,
     initialMessages: bootstrap.initialMessages,
     initialProgress: { answered: bootstrap.initialAnswered, size: bootstrap.initialSize },
+    onTurnComplete: refresh,
   });
 
   const finished = progress.size > 0 && progress.answered >= progress.size;
@@ -60,28 +69,49 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <View style={styles.progress}>
-        <ProgressBar answered={progress.answered} size={progress.size} />
-        {finished || hasSummary ? null : (
-          <Button
-            variant="secondary"
-            label="Start over"
-            disabled={starting}
-            onPress={startOver}
-            icon={<RotateCcw size={18} strokeWidth={1.75} color={colors.text} />}
-          />
-        )}
-      </View>
-      <LessonProvider value={{ languageName: language.name, speechCode: language.speechCode, getAccessToken: () => token.current() }}>
-        <PracticeProvider value={{ language: language.code, sessionId: bootstrap.sessionId }}>
-          <VerdictProvider>
-            <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
-          </VerdictProvider>
-        </PracticeProvider>
-      </LessonProvider>
-      <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
-    </KeyboardAvoidingView>
+    <>
+      <LearnHeader
+        language={language}
+        active="practice"
+        onOpenVocabulary={() => setVocabularyOpen(true)}
+        onSignOut={() => {
+          time.flush();
+          signOut();
+        }}
+      />
+      <StudyTimer sessionSeconds={time.sessionSeconds} totalSeconds={time.totalSeconds} />
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={styles.progress}>
+          <ProgressBar answered={progress.answered} size={progress.size} />
+          {finished || hasSummary ? null : (
+            <Button
+              variant="secondary"
+              label="Start over"
+              disabled={starting}
+              onPress={startOver}
+              icon={<RotateCcw size={18} strokeWidth={1.75} color={colors.text} />}
+            />
+          )}
+        </View>
+        <LessonProvider value={{ languageName: language.name, speechCode: language.speechCode, getAccessToken: getToken }}>
+          <PracticeProvider value={{ language: language.code, sessionId: bootstrap.sessionId }}>
+            <VerdictProvider>
+              <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
+            </VerdictProvider>
+          </PracticeProvider>
+        </LessonProvider>
+        <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
+      </KeyboardAvoidingView>
+      <VocabularyDrawer
+        open={vocabularyOpen}
+        onClose={() => setVocabularyOpen(false)}
+        language={language.code}
+        languageName={language.name}
+        memory={memory}
+        refreshMemory={refresh}
+        getAccessToken={getToken}
+      />
+    </>
   );
 }
 
@@ -139,7 +169,6 @@ export function PracticeScreen({ language }: { language: Language }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LearnHeader language={language} active="practice" />
       {load.status === 'ready' ? (
         <Practice
           key={load.bootstrap.sessionId}
@@ -148,23 +177,26 @@ export function PracticeScreen({ language }: { language: Language }) {
           onStartOver={() => startOver(load.bootstrap.sessionId)}
         />
       ) : (
-        <View style={styles.status}>
-          {load.status === 'loading' ? <WaitingDots /> : null}
-          {load.status === 'error' ? (
-            <>
-              <Text style={styles.message}>{load.message}</Text>
-              <Button variant="secondary" label="Retry" onPress={rerun} />
-            </>
-          ) : null}
-          {load.status === 'empty' ? (
-            <>
-              <Text style={styles.message}>Nothing to practise yet. Keep learning and come back.</Text>
-              <Link href={`/learn/${language.code}`} asChild>
-                <Button label="Go to Learn" />
-              </Link>
-            </>
-          ) : null}
-        </View>
+        <>
+          <LearnHeader language={language} active="practice" />
+          <View style={styles.status}>
+            {load.status === 'loading' ? <WaitingDots /> : null}
+            {load.status === 'error' ? (
+              <>
+                <Text style={styles.message}>{load.message}</Text>
+                <Button variant="secondary" label="Retry" onPress={rerun} />
+              </>
+            ) : null}
+            {load.status === 'empty' ? (
+              <>
+                <Text style={styles.message}>Nothing to practise yet. Keep learning and come back.</Text>
+                <Link href={`/learn/${language.code}`} asChild>
+                  <Button label="Go to Learn" />
+                </Link>
+              </>
+            ) : null}
+          </View>
+        </>
       )}
     </SafeAreaView>
   );
