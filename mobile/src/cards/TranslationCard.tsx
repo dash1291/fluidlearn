@@ -7,7 +7,6 @@ import { colors, radii, typeScale, weights } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 
 import { CardFrame } from './CardFrame';
-import { useLanguageName } from './lessonContext';
 import { useCardVerdict } from './verdicts';
 
 type Input = { prompt: string; direction: 'to_target' | 'to_native'; correct_answer: string; acceptable_answers?: string[] };
@@ -15,7 +14,6 @@ type Result = { answer: string; toolCallId?: string };
 
 export function TranslationCard({ input, submitted, result, toolCallId, onSubmit }: ExerciseComponentProps<Input, Result>) {
   const verdict = useCardVerdict(toolCallId);
-  const languageName = useLanguageName();
   const [answer, setAnswer] = useState(result?.answer ?? '');
   const [focused, setFocused] = useState(false);
   const skipped = isSkipped(result);
@@ -30,7 +28,7 @@ export function TranslationCard({ input, submitted, result, toolCallId, onSubmit
 
   return (
     <CardFrame label="Translation" submitted={submitted} result={result} verdict={verdict}>
-      <Text style={styles.direction}>{toTarget ? `Translate to ${languageName}` : 'Translate to English'}</Text>
+      <Text style={styles.direction}>{toTarget ? 'Translate to target language' : 'Translate to English'}</Text>
       <Text style={[styles.prompt, toTarget && styles.gloss]}>{input.prompt}</Text>
       {!submitted ? (
         <TextInput

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { fetchPlanState, type PlanDesignState, type PlanRequest, postRoadmap, postUnit } from '@/api/plan';
 
@@ -177,6 +178,13 @@ export function usePlanDesign(options: {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void refresh();
+    });
+    return () => sub.remove();
   }, [refresh]);
 
   const designing =

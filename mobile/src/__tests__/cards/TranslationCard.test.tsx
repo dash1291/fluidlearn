@@ -19,10 +19,10 @@ function card(props: Partial<React.ComponentProps<typeof TranslationCard>> = {},
 }
 
 describe('TranslationCard', () => {
-  it('renders fresh to_target: label, language name, glossed prompt, two-line input, disabled Submit', async () => {
+  it('renders fresh to_target: label, direction label, glossed prompt, two-line input, disabled Submit', async () => {
     await render(card());
     expect(screen.getByText('Translation')).toBeTruthy();
-    expect(screen.getByText('Translate to Kannada')).toBeTruthy();
+    expect(screen.getByText('Translate to target language')).toBeTruthy();
     expect(screen.getByText('Good morning')).toHaveStyle({ fontSize: 15, fontWeight: '400', color: colors.textMuted });
     const field = screen.getByPlaceholderText('Type your translation...');
     expect(field.props.multiline).toBe(true);

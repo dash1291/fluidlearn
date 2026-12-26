@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 
 import { usePlanDesign } from '@/agent/usePlanDesign';
 import { jsonResponse } from '../../../testing/fakeStream';
@@ -28,7 +29,15 @@ function setup(state: unknown, memory: unknown = null) {
 const gets = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'GET');
 const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
 
+let appStateHandler: (state: string) => void = () => {};
+const removeListener = jest.fn();
+
 beforeEach(() => {
+  removeListener.mockReset();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, fn) => {
+    appStateHandler = fn as (state: string) => void;
+    return { remove: removeListener } as never;
+  });
   process.env.EXPO_PUBLIC_API_URL = 'https://fluid.example.com';
   fetchMock.mockReset();
   refreshMemory.mockReset();
@@ -36,6 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.restoreAllMocks();
   jest.useRealTimers();
 });
 
@@ -47,6 +57,18 @@ describe('usePlanDesign', () => {
     expect(url).toBe('https://fluid.example.com/api/plan?language=kannada');
     expect(init.headers).toEqual({ Authorization: 'Bearer t1' });
     expect(refreshMemory).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes when the app returns to the foreground, not when it goes to the background', async () => {
+    const view = await setup({ status: 'none', roadmap: null, units: {} });
+    await waitFor(() => expect(gets()).toHaveLength(1));
+    await act(async () => appStateHandler('background'));
+    expect(gets()).toHaveLength(1);
+    await act(async () => appStateHandler('active'));
+    await waitFor(() => expect(gets()).toHaveLength(2));
+    expect(refreshMemory).toHaveBeenCalledTimes(2);
+    await view.unmount();
+    expect(removeListener).toHaveBeenCalled();
   });
 
   it('reports error when the plan state cannot be loaded', async () => {
