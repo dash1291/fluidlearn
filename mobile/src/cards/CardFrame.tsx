@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   active: { backgroundColor: colors.card, borderColor: colors.border, ...elevation },
   completed: { backgroundColor: colors.completed, borderColor: 'transparent' },
-  accentEdge: { borderLeftWidth: 3, borderLeftColor: colors.accent },
+  accentEdge: { backgroundColor: colors.card, borderLeftWidth: 3, borderLeftColor: colors.accent },
   header: { gap: 4 },
   label: {
     fontSize: typeScale.small,

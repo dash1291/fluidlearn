@@ -40,13 +40,18 @@ describe('LessonCard', () => {
     await render(<LessonCard input={input} submitted result={{ acknowledged: true }} onSubmit={jest.fn()} />);
     expect(screen.getByText('Noted')).toHaveStyle({ fontSize: 13, color: colors.textMuted });
     expect(screen.queryByText('Got it')).toBeNull();
-    expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.completed });
+    expect(screen.getByTestId('card-frame')).toHaveStyle({
+      backgroundColor: colors.card,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.accent,
+    });
+    expect(screen.getByTestId('card-frame')).not.toHaveStyle({ elevation: 3 });
   });
 
-  it('shows Noted on the completed frame when skipped', async () => {
+  it('keeps the white background and accent edge when skipped', async () => {
     await render(<LessonCard input={input} submitted result={{ skipped: true }} onSubmit={jest.fn()} />);
     expect(screen.getByText('Noted')).toBeTruthy();
-    expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.completed });
+    expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.card, borderLeftColor: colors.accent });
     expect(screen.queryByTestId('feedback-band')).toBeNull();
   });
 });
