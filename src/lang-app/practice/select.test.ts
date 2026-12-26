@@ -221,10 +221,54 @@ describe('selectPracticeItems', () => {
     expect(keys(items)).toEqual(['a', 'b', 'c', 'd', 'e'])
   })
 
-  it('returns no items when fewer than 5 items were learned', () => {
-    expect(pick({ compactions: [compaction(1, ['a', 'b', 'c', 'd'])] })).toEqual([])
-    expect(pick({ compactions: [compaction(1, ['a', 'b', 'c', 'd', 'D.'])] })).toEqual([])
-    expect(pick({ compactions: [{ createdAt: 1, extract: null }] })).toEqual([])
+  describe('session size follows the pool', () => {
+    const mixed = (poolSize: number, practisedCount: number) => {
+      const all = names('p', poolSize)
+      const old = all.slice(0, practisedCount)
+      return {
+        compactions: [compaction(1, all)],
+        sessions: [session('s1', 100, old), session('s2', 200, ['elsewhere'])],
+      }
+    }
+    const split = (items: PracticeItem[], practised: number) => {
+      const reviewed = items.filter((i) => Number(i.sourceKey!.slice(1)) <= practised).length
+      return { newCount: items.length - reviewed, reviewCount: reviewed }
+    }
+
+    it('keeps 6 new and 4 review for a pool of 12', () => {
+      const items = pick(mixed(12, 6))
+      expect(items).toHaveLength(10)
+      expect(split(items, 6)).toEqual({ newCount: 6, reviewCount: 4 })
+    })
+
+    it('gives 3 new and 2 review for a pool of 5', () => {
+      const items = pick(mixed(5, 2))
+      expect(items).toHaveLength(5)
+      expect(split(items, 2)).toEqual({ newCount: 3, reviewCount: 2 })
+    })
+
+    it('uses the whole pool of 4 and of 1', () => {
+      expect(pick({ compactions: [compaction(1, names('p', 4))] })).toHaveLength(4)
+      expect(keys(pick({ compactions: [compaction(1, ['solo'])] }))).toEqual(['solo'])
+    })
+
+    it('returns no items for an empty pool', () => {
+      expect(pick({ compactions: [] })).toEqual([])
+      expect(pick({ compactions: [{ createdAt: 1, extract: null }] })).toEqual([])
+    })
+
+    it('fills 7 from new items alone and from review items alone', () => {
+      const onlyNew = pick({ compactions: [compaction(1, names('p', 7))] })
+      expect(onlyNew).toHaveLength(7)
+
+      const all = names('p', 7)
+      const onlyReview = pick({
+        compactions: [compaction(1, all)],
+        sessions: [session('s1', 100, all), session('s2', 200, ['elsewhere'])],
+      })
+      expect(onlyReview).toHaveLength(7)
+      expect(new Set(keys(onlyReview))).toEqual(new Set(all))
+    })
   })
 
   it('gives the same review picks for the same seed', () => {

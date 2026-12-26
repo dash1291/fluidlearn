@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLanguage } from '@/lang-app/config'
 import { practiceMaterial } from '@/lang-app/practice/material'
@@ -52,6 +53,18 @@ export default async function PracticePage({ params }: Props) {
   if (resolved.status === 'unauthenticated') redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 
   const initialTotalSeconds = timeResult.data?.total_seconds ?? 0
+  if (resolved.status === 'empty') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+        <LearnHeader language={lang} active="practice" initialTotalSeconds={initialTotalSeconds} />
+        <div style={{ flex: 1, overflow: 'auto' }}>
+          <p>Nothing to practise yet. Keep learning and come back.</p>
+          <Link className="btn-primary" href={`/learn/${lang.code}`}>Back to Learn</Link>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
   const memory = (memResult.data?.data as LanguageMemoryData | undefined) ?? null
   const material = practiceMaterial({ memory, compactions })
 

@@ -18,6 +18,10 @@ A session is 10 items: 6 never practised, oldest learned first, and 4 already pr
 
 The practised items are picked at random, not longest-ago first: longest-ago first would mostly drill the oldest material, and practised items need repeating to stick.
 
+### Amended 2026-12-26
+
+The floor of 5 is removed, on Ashish's decision of 2026-12-26: a learner with a small pool should still practise it. A session holds `min(10, pool size)` items, never 0. With 10 or more pool items nothing changes. With fewer, new items are `ceil(size * 6 / 10)` and review items the rest (a pool of 5 gives 3 new and 2 review); a short group is filled by the other, then last-session items top up to the pool size. A pool of 0 gives no session: `resolveSession` returns `{ status: 'empty' }` and creates no row, and the practice page shows a message with a link back to Learn.
+
 ## Consequences
 
 - Coverage is deterministic and testable (`select.test.ts`); the tutor cannot skip items or repeat them by habit.
