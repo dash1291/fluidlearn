@@ -1,6 +1,6 @@
 import { useAgent } from '@fluid/ui/hooks';
 import type { DisplayItem } from '@fluid/ui/types';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { formatPracticeResult } from '@/agent/resultText';
 import { getPracticeProgress } from '@/api/practice';
@@ -32,7 +32,9 @@ export function usePractice({
   const { getAccessToken } = useAuth();
   const [progress, setProgress] = useState<PracticeProgress>(initialProgress);
   const token = useRef(getAccessToken);
-  token.current = getAccessToken;
+  useEffect(() => {
+    token.current = getAccessToken;
+  }, [getAccessToken]);
 
   const refreshProgress = useCallback(() => {
     getPracticeProgress(sessionId, () => token.current()).then((next) => {
