@@ -31,7 +31,12 @@ module.exports = defineConfig([
   },
   {
     // Read the website's language list and verdict helper at test time to catch drift; app code may not.
-    files: ['src/__tests__/config/languages.test.ts', 'src/__tests__/cards/verdicts.test.tsx'],
+    files: [
+      'src/__tests__/config/languages.test.ts',
+      'src/__tests__/cards/verdicts.test.tsx',
+      'src/__tests__/cards/optionState.test.ts',
+      'src/__tests__/agent/resultText.test.ts',
+    ],
     rules: {
       'no-restricted-imports': ['error', { paths: [fluidUiPath], patterns: [fluidUiPattern] }],
     },

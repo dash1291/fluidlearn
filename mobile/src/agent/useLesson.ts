@@ -1,5 +1,6 @@
 import { useAgent } from '@fluid/ui/hooks';
 
+import { formatPracticeResult } from '@/agent/resultText';
 import { apiUrl, authHeaders } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 
@@ -14,6 +15,7 @@ export function useLesson({ language, languageName, initialMessages }: Props) {
     serverHistory: true,
     initialMessages,
     startTrigger: '__lesson_start__',
+    formatResult: formatPracticeResult,
     getRequestParams: () => ({ language, languageName }),
   });
 }
