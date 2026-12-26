@@ -34,6 +34,8 @@ describe('MultipleChoiceCard', () => {
     await render(card({ onSubmit }));
     await fireEvent.press(option(1));
     expect(onSubmit).toHaveBeenCalledTimes(1);
+    await fireEvent.press(option(2));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith({ selected_index: 1, selected: 'dhanyavada', toolCallId: 'c1' });
     expect(option(1)).toHaveStyle({ borderColor: colors.accent, backgroundColor: colors.accentTint });
   });

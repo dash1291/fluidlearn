@@ -68,4 +68,13 @@ describe('answered cards over the wire', () => {
     expect(r.details).toEqual({ order: ['hello', 'my'], toolCallId: 'call_1' });
     expect(r.content).toEqual([{ type: 'text', text: 'User arranged: [hello, my].' }]);
   });
+
+  it('ask_choice posts the choice and the default text', async () => {
+    await showCard('ask_choice', { question: 'Next?', options: [{ label: 'Keep going' }, { label: 'Stop' }] });
+    await fireEvent.press(screen.getByText('Stop'));
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ choice: 'Stop' });
+    expect(r.content).toEqual([{ type: 'text', text: '{"choice":"Stop"}' }]);
+    expect(screen.getByText('You chose: Stop')).toBeTruthy();
+  });
 });

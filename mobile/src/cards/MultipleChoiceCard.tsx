@@ -51,7 +51,7 @@ export function MultipleChoiceCard({ input, submitted, toolCallId, result, onSub
 
   const skipped = isSkipped(result);
   const pick = (idx: number) => {
-    if (submitted) return;
+    if (submitted || selected !== null) return;
     setSelected(idx);
     onSubmit({ selected_index: idx, selected: options[idx], toolCallId });
   };
