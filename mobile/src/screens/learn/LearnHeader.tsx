@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { BookOpen, ChevronLeft } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
@@ -8,9 +8,14 @@ import { colors, spacing, typeScale, weights } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { ModeSwitch } from '@/ui/ModeSwitch';
 
-type Props = { language: Language; active: 'learn' | 'practice' | null };
+type Props = {
+  language: Language;
+  active: 'learn' | 'practice' | null;
+  onOpenVocabulary?: () => void;
+  onSignOut?: () => void;
+};
 
-export function LearnHeader({ language, active }: Props) {
+export function LearnHeader({ language, active, onOpenVocabulary, onSignOut }: Props) {
   const { signOut } = useAuth();
   return (
     <View style={styles.wrap}>
@@ -25,7 +30,15 @@ export function LearnHeader({ language, active }: Props) {
         <Text style={styles.flag}>{language.flag}</Text>
         <Text style={styles.name}>{language.name}</Text>
         <View style={styles.spacer} />
-        <Button variant="secondary" label="Sign out" onPress={signOut} />
+        {onOpenVocabulary ? (
+          <Button
+            variant="secondary"
+            label="Vocabulary"
+            onPress={onOpenVocabulary}
+            icon={<BookOpen size={18} strokeWidth={1.75} color={colors.text} />}
+          />
+        ) : null}
+        <Button variant="secondary" label="Sign out" onPress={onSignOut ?? signOut} />
       </View>
       <View style={styles.switchRow}>
         <ModeSwitch language={language.code} active={active} />

@@ -1,3 +1,5 @@
+jest.mock('expo-sqlite/localStorage/install', () => ({}));
+
 jest.mock('expo-audio', () => {
   const player = {
     replace: jest.fn(),

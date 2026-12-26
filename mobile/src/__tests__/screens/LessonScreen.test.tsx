@@ -11,6 +11,8 @@ const mockSendUserMessage = jest.fn();
 const mockSubmitExercise = jest.fn();
 const mockSignOut = jest.fn();
 const mockFetchBootstrap = jest.fn();
+const mockFetchMemory = jest.fn();
+const mockPostTime = jest.fn();
 const mockUseLesson = jest.fn();
 const mockUsePlanDesign = jest.fn();
 const kannada = getLanguage('kannada')!;
@@ -44,6 +46,12 @@ jest.mock('@/api/bootstrap', () => ({
   ...jest.requireActual('@/api/bootstrap'),
   fetchLearnBootstrap: (...args: unknown[]) => mockFetchBootstrap(...args),
 }));
+jest.mock('@/api/memory', () => ({
+  ...jest.requireActual('@/api/memory'),
+  fetchMemory: (...args: unknown[]) => mockFetchMemory(...args),
+  postWordMeanings: jest.fn(async () => true),
+}));
+jest.mock('@/api/time', () => ({ postStudyTime: (...args: unknown[]) => mockPostTime(...args) }));
 jest.mock('expo-router', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <MockView testID={`link:${href}`}>{children}</MockView>
@@ -60,6 +68,9 @@ beforeEach(() => {
   mockUseLesson.mockReset();
   mockUsePlanDesign.mockReset();
   mockFetchBootstrap.mockReset();
+  mockFetchMemory.mockReset();
+  mockPostTime.mockReset();
+  mockPostTime.mockResolvedValue(null);
   mockFetchBootstrap.mockResolvedValue(bootstrap);
   mockLesson = { displayItems: [], isStreaming: false };
 });
@@ -75,7 +86,7 @@ describe('LessonScreen', () => {
     expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function), undefined);
   });
 
-  it('gives the plan hook the bootstrap memory and a refresh that refetches it', async () => {
+  it('gives the plan hook the bootstrap memory and a refresh that reads GET /api/learn/memory', async () => {
     const memory = { learningPlan: { goal: 'g' } };
     const fresh = { learningPlan: { goal: 'g2' } };
     mockFetchBootstrap.mockResolvedValueOnce({ ...bootstrap, initialMemory: memory });
@@ -84,26 +95,81 @@ describe('LessonScreen', () => {
     const first = mockUsePlanDesign.mock.calls[0][0];
     expect(first).toMatchObject({ language: 'kannada', memory, initialMessages: bootstrap.initialMessages });
     expect(first.getAccessToken()).toBe('tok');
+    expect(mockFetchMemory).not.toHaveBeenCalled();
 
-    mockFetchBootstrap.mockResolvedValueOnce({ ...bootstrap, initialMemory: fresh });
+    mockFetchMemory.mockResolvedValueOnce(fresh);
     let returned: unknown;
     await act(async () => {
       returned = await first.refreshMemory();
     });
     expect(returned).toBe(fresh);
-    expect(mockFetchBootstrap).toHaveBeenLastCalledWith('kannada', expect.any(Function));
+    expect(mockFetchMemory).toHaveBeenLastCalledWith('kannada', expect.any(Function));
+    expect(mockFetchBootstrap).toHaveBeenCalledTimes(1);
     expect(mockUsePlanDesign.mock.calls.at(-1)?.[0].memory).toBe(fresh);
   });
 
-  it('refreshMemory returns null when the refetch fails', async () => {
+  it('refreshMemory answers undefined when the read fails', async () => {
     await render(<LessonScreen language={kannada} />);
     await waitFor(() => expect(mockUsePlanDesign).toHaveBeenCalled());
-    mockFetchBootstrap.mockRejectedValueOnce(new Error('offline'));
+    mockFetchMemory.mockResolvedValueOnce(undefined);
     let returned: unknown = 'unset';
     await act(async () => {
       returned = await mockUsePlanDesign.mock.calls[0][0].refreshMemory();
     });
-    expect(returned).toBeNull();
+    expect(returned).toBeUndefined();
+  });
+
+  it('reads the memory again when a turn completes', async () => {
+    mockFetchMemory.mockResolvedValue(null);
+    await render(<LessonScreen language={kannada} />);
+    await waitFor(() => expect(mockUseLesson).toHaveBeenCalled());
+    await act(async () => {
+      mockUseLesson.mock.calls.at(-1)?.[0].onTurnComplete();
+    });
+    expect(mockFetchMemory).toHaveBeenCalledWith('kannada', expect.any(Function));
+  });
+
+  it('shows the study timer with the bootstrap total', async () => {
+    mockFetchBootstrap.mockResolvedValue({ ...bootstrap, initialTotalSeconds: 3725 });
+    await render(<LessonScreen language={kannada} />);
+    expect(await screen.findByText('Total 1h 2m')).toBeTruthy();
+    expect(screen.getByText('This session 0:00')).toBeTruthy();
+  });
+
+  it('shows the practice nudge from the bootstrap', async () => {
+    mockFetchBootstrap.mockResolvedValue({ ...bootstrap, practiceNudge: 'learn' });
+    await render(<LessonScreen language={kannada} />);
+    expect(await screen.findByText("You've got these down. Ready for something new?")).toBeTruthy();
+  });
+
+  it('opens the vocabulary drawer from the header with the bootstrap memory and extract items', async () => {
+    mockFetchBootstrap.mockResolvedValue({
+      ...bootstrap,
+      initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }],
+    });
+    await render(<LessonScreen language={kannada} />);
+    await fireEvent.press(await screen.findByText('Vocabulary'));
+    expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
+    expect(screen.getByText('haalu')).toBeTruthy();
+    expect(screen.getByText('milk')).toBeTruthy();
+  });
+
+  it('posts the study time before signing out', async () => {
+    jest.useFakeTimers();
+    try {
+      await render(<LessonScreen language={kannada} />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(3000);
+      });
+      await fireEvent.press(screen.getByText('Sign out'));
+      expect(mockPostTime).toHaveBeenCalledWith('kannada', 3, expect.any(Function));
+      expect(mockSignOut).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('passes the bootstrap initialMessages and the language to the lesson hook', async () => {
@@ -114,6 +180,7 @@ describe('LessonScreen', () => {
       language: 'kannada',
       languageName: 'Kannada',
       initialMessages: bootstrap.initialMessages,
+      onTurnComplete: expect.any(Function),
     });
     expect(screen.getByPlaceholderText('Message your Kannada tutor...')).toBeTruthy();
   });

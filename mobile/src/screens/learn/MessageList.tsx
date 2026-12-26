@@ -1,5 +1,5 @@
 import type { DisplayItem } from '@fluid/ui/types';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 
 import { SILENT_TOOLS } from '@/agent/cardRegistry';
@@ -41,7 +41,7 @@ function isWaiting(items: DisplayItem[], isStreaming: boolean) {
   return !(last?.kind === 'assistant_text' && last.text.length > 0);
 }
 
-type Props = { items: DisplayItem[]; isStreaming: boolean; onSubmit?: Submit; handoffAreas?: number | null };
+type Props = { items: DisplayItem[]; isStreaming: boolean; onSubmit?: Submit; handoffAreas?: number | null; topSlot?: ReactNode };
 
 const noop: Submit = () => {};
 
@@ -49,7 +49,7 @@ function isSilent(item: DisplayItem) {
   return item.kind === 'exercise' && SILENT_TOOLS.has(item.toolName);
 }
 
-export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas = null }: Props) {
+export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas = null, topSlot = null }: Props) {
   const shown = items.filter((i) => !isSilent(i));
   const silent = items.filter(isSilent);
   const list = useRef<FlatList<DisplayItem>>(null);
@@ -63,6 +63,7 @@ export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas 
   return (
     <View style={styles.list}>
       {handoffAreas === null ? null : <HandoffNote areaCount={handoffAreas} />}
+      {topSlot}
       <FlatList
         ref={list}
         testID="message-list"

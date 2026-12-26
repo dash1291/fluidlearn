@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { asNudge, dismissKey, LearnNudge } from '@/screens/learn/LearnNudge';
 
-jest.mock('expo-sqlite/localStorage/install', () => ({}));
 jest.mock('expo-router', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <MockView testID={`link:${href}`}>{children}</MockView>,
 }));

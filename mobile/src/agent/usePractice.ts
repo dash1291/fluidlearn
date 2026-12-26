@@ -18,6 +18,7 @@ type Props = {
   material: string;
   initialMessages: unknown[];
   initialProgress: PracticeProgress;
+  onTurnComplete?: () => void;
 };
 
 export function usePractice({
@@ -28,6 +29,7 @@ export function usePractice({
   material,
   initialMessages,
   initialProgress,
+  onTurnComplete,
 }: Props) {
   const { getAccessToken } = useAuth();
   const [progress, setProgress] = useState<PracticeProgress>(initialProgress);
@@ -52,7 +54,10 @@ export function usePractice({
     getRequestParams: () => ({ language, languageName, sessionId, learnSummary, material }),
     onToolCall: refreshProgress,
     holdReplyUntil: (item: DisplayItem) => item.kind === 'exercise' && item.toolName === PRACTICE_RECORD_TOOL,
-    onTurnComplete: refreshProgress,
+    onTurnComplete: () => {
+      refreshProgress();
+      onTurnComplete?.();
+    },
   });
 
   return { ...agent, progress };

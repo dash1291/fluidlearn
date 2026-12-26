@@ -4,9 +4,9 @@ import { formatPracticeResult } from '@/agent/resultText';
 import { apiUrl, authHeaders } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 
-type Props = { language: string; languageName: string; initialMessages: unknown[] };
+type Props = { language: string; languageName: string; initialMessages: unknown[]; onTurnComplete?: () => void };
 
-export function useLesson({ language, languageName, initialMessages }: Props) {
+export function useLesson({ language, languageName, initialMessages, onTurnComplete }: Props) {
   const { getAccessToken } = useAuth();
 
   return useAgent({
@@ -17,5 +17,6 @@ export function useLesson({ language, languageName, initialMessages }: Props) {
     startTrigger: '__lesson_start__',
     formatResult: formatPracticeResult,
     getRequestParams: () => ({ language, languageName }),
+    onTurnComplete,
   });
 }
