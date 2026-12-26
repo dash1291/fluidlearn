@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { colors, faded } from '@/theme/tokens';
 
 const DOTS = [0, 1, 2];
 
@@ -40,7 +40,7 @@ export function WaitingDots() {
   return (
     <View accessibilityLabel="Waiting for the tutor" style={styles.row}>
       {DOTS.map((i) => (
-        <Animated.View key={i} testID="waiting-dot" style={[styles.dot, { opacity: values[i] }]} />
+        <Animated.View key={i} testID="waiting-dot" style={[styles.dot, { opacity: reduced ? faded : values[i] }]} />
       ))}
     </View>
   );

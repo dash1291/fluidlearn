@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthProvider';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import { displayText } from '@/theme/fonts';
-import { colors, radii, typeScale } from '@/theme/tokens';
+import { colors, radii, typeScale, weights } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 
 export function LanguagePickerScreen() {
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  native: { color: colors.text, fontSize: typeScale.title, fontWeight: '600' },
+  native: { color: colors.text, fontSize: typeScale.title, fontWeight: weights.semibold },
   english: { color: colors.textMuted, fontSize: typeScale.body },
 });

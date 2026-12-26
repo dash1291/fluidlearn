@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, typeScale } from '@/theme/tokens';
+import { colors, typeScale, weights } from '@/theme/tokens';
 
 export function LanguageNotFound() {
   return (
@@ -19,6 +19,6 @@ export function LanguageNotFound() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: colors.surface },
-  title: { color: colors.text, fontSize: typeScale.large, fontWeight: '600' },
+  title: { color: colors.text, fontSize: typeScale.large, fontWeight: weights.semibold },
   link: { color: colors.accent, fontSize: typeScale.body },
 });

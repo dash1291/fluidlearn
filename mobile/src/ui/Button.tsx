@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, StyleSheet, Text } from 'react-native';
 
-import { colors, faded, radii, spacing, typeScale } from '@/theme/tokens';
+import { colors, faded, radii, spacing, typeScale, weights } from '@/theme/tokens';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label?: string;
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   iconOnly: { width: spacing.minTap, paddingHorizontal: 0, paddingVertical: 0 },
   disabled: { opacity: faded },
-  primaryText: { color: colors.onAccent, fontSize: typeScale.body, fontWeight: '500' },
-  secondaryText: { color: colors.text, fontSize: typeScale.small, fontWeight: '500' },
+  primaryText: { color: colors.onAccent, fontSize: typeScale.body, fontWeight: weights.medium },
+  secondaryText: { color: colors.text, fontSize: typeScale.small, fontWeight: weights.medium },
   gap: { marginLeft: 6 },
 });

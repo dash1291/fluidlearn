@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import type { Language } from '@/config/languages';
-import { colors, spacing, typeScale } from '@/theme/tokens';
+import { colors, spacing, typeScale, weights } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { ModeSwitch } from '@/ui/ModeSwitch';
 
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   flag: { fontSize: typeScale.large },
-  name: { color: colors.text, fontSize: typeScale.large, fontWeight: '600' },
+  name: { color: colors.text, fontSize: typeScale.large, fontWeight: weights.semibold },
   spacer: { flex: 1 },
   switchRow: { alignItems: 'center' },
 });

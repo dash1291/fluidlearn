@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typeScale } from '@/theme/tokens';
+import { colors, radii, spacing, typeScale, weights } from '@/theme/tokens';
 
 type Props = { language: string; active: 'learn' | 'practice' | null };
 
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.control - 1,
   },
   on: { backgroundColor: colors.accent },
-  text: { color: colors.text, fontSize: typeScale.body, fontWeight: '500' },
+  text: { color: colors.text, fontSize: typeScale.body, fontWeight: weights.medium },
   onText: { color: colors.onAccent },
 });

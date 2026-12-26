@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated } from 'react-native';
 
+import { faded } from '@/theme/tokens';
 import { WaitingDots } from '@/ui/WaitingDots';
 
 afterEach(() => jest.restoreAllMocks());
@@ -30,5 +31,8 @@ describe('WaitingDots', () => {
     expect(screen.getAllByTestId('waiting-dot')).toHaveLength(3);
     expect(loop).not.toHaveBeenCalled();
     expect(timing).not.toHaveBeenCalled();
+    for (const dot of screen.getAllByTestId('waiting-dot')) {
+      expect(dot).toHaveStyle({ opacity: faded });
+    }
   });
 });

@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, typeScale } from '@/theme/tokens';
+import { colors, radii, typeScale, weights } from '@/theme/tokens';
 
 type Props = { correct: boolean; answer?: string };
 
@@ -31,6 +31,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radii.control,
   },
-  word: { fontSize: typeScale.body, fontWeight: '600' },
-  answer: { fontSize: typeScale.large, fontWeight: '600', color: colors.text },
+  word: { fontSize: typeScale.body, fontWeight: weights.semibold },
+  answer: { fontSize: typeScale.large, fontWeight: weights.semibold, color: colors.text },
 });

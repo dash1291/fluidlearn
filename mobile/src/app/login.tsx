@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { getGoogleIdToken } from '@/auth/google';
 import { getSupabase } from '@/auth/supabase';
 import { isTestLearnerEnabled, signInWithTestLearner } from '@/auth/testLearner';
+import { displayText } from '@/theme/fonts';
+import { colors, radii, typeScale } from '@/theme/tokens';
+import { Button } from '@/ui/Button';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -32,15 +35,14 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Fluid</Text>
-      <Pressable style={styles.button} onPress={signInWithGoogle}>
-        <Text style={styles.buttonText}>Sign in with Google</Text>
-      </Pressable>
+      <Text style={[displayText, styles.title]}>Fluid</Text>
+      <Button label="Sign in with Google" onPress={signInWithGoogle} />
       {isTestLearnerEnabled() ? (
         <View style={styles.form}>
           <TextInput
             style={styles.input}
             placeholder="Email"
+            placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             keyboardType="email-address"
             value={email}
@@ -49,15 +51,16 @@ export default function Login() {
           <TextInput
             style={styles.input}
             placeholder="Password"
+            placeholderTextColor={colors.textMuted}
             secureTextEntry
             value={password}
             onChangeText={setPassword}
           />
-          <Pressable
-            style={styles.button}
-            onPress={() => run(() => signInWithTestLearner(email, password))}>
-            <Text style={styles.buttonText}>Sign in with email</Text>
-          </Pressable>
+          <Button
+            variant="secondary"
+            label="Sign in with email"
+            onPress={() => run(() => signInWithTestLearner(email, password))}
+          />
         </View>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -66,11 +69,25 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
-  title: { fontSize: 32, fontWeight: '600' },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 16,
+    backgroundColor: colors.surface,
+  },
+  title: { color: colors.text, fontSize: typeScale.title },
   form: { alignSelf: 'stretch', gap: 12 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 6, padding: 10, fontSize: 16 },
-  button: { backgroundColor: '#208AEF', borderRadius: 6, paddingVertical: 12, paddingHorizontal: 20 },
-  buttonText: { color: '#fff', fontSize: 16, textAlign: 'center' },
-  error: { color: '#c00' },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.card,
+  },
+  error: { color: colors.wrong, fontSize: typeScale.body },
 });
