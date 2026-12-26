@@ -77,4 +77,13 @@ describe('answered cards over the wire', () => {
     expect(r.content).toEqual([{ type: 'text', text: '{"choice":"Stop"}' }]);
     expect(screen.getByText('You chose: Stop')).toBeTruthy();
   });
+
+  it('show_flashcard posts the rating and the default text', async () => {
+    await showCard('show_flashcard', { front: 'neeru', back: 'water', mode: 'reading' });
+    await fireEvent.press(screen.getByTestId('flashcard-face'));
+    await fireEvent.press(screen.getByText('Hard'));
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ rating: 'hard' });
+    expect(r.content).toEqual([{ type: 'text', text: 'User self-rating: hard' }]);
+  });
 });

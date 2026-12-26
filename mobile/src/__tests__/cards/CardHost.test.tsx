@@ -55,7 +55,6 @@ describe('CardHost', () => {
   });
 
   it.each([
-    ['show_flashcard', 'Flashcard'],
     ['set_learning_plan', 'Learning plan'],
   ])('renders %s as a pending card', async (toolName, label) => {
     await render(<CardHost item={item({ toolName, input: {}, submitted: true })} onSubmit={jest.fn()} />);
