@@ -60,6 +60,10 @@ describe('POST /api/agent/stt', () => {
       expect(await forwardedName(new Blob(['x'], { type: 'audio/mp4' }))).toBe('audio.m4a')
     })
 
+    it('ignores type parameters when choosing the name', async () => {
+      expect(await forwardedName(new Blob(['x'], { type: 'audio/mp4;codecs=mp4a.40.2' }))).toBe('audio.m4a')
+    })
+
     it('names a nameless audio/webm blob audio.webm', async () => {
       expect(await forwardedName(new Blob(['x'], { type: 'audio/webm' }))).toBe('audio.webm')
     })

@@ -10,7 +10,8 @@ const M4A_TYPES = ['audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/aac']
 function uploadName(audio: Blob): string {
   const name = (audio as File).name
   if (name && /\.[A-Za-z0-9]+$/.test(name)) return name
-  return M4A_TYPES.includes(audio.type) ? 'audio.m4a' : 'audio.webm'
+  const type = audio.type.split(';')[0].trim().toLowerCase()
+  return M4A_TYPES.includes(type) ? 'audio.m4a' : 'audio.webm'
 }
 
 export async function POST(req: Request) {
