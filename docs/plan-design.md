@@ -6,13 +6,11 @@ A learning plan takes minutes to design, longer than a learner keeps the app in 
 
 1. The tutor calls `set_learning_plan` inside the streaming request to `/api/agent/message`. The tool designs nothing and writes nothing: it returns at once and the card's args are the tutor's request (goal, isDefault, level and the optional brief fields). The turn ends in the time of the tutor's own reply, so the conversation, with the learner's last answer and the plan card, is saved by the usual save at the end of the request.
 2. The browser starts the roadmap. The plan card (live, or replayed from the saved conversation) posts `POST /api/plan/roadmap` with the request only; the server sets `learnerContext` from the learner's `language_memory` row (`buildMemoryContext`, see `docs/learner-memory.md`) and ignores any the body carries. The route writes a `designing` row (which clears that learner's unit rows), runs `designRoadmap` (one model call, the roadmap only) and saves `roadmap` or `failed`. It does not start a second design while the row is `designing` and not stale; it returns the current state.
-3. `usePlanDesign` polls `GET /api/plan` while a design runs, applies the roadmap to the local memory store with `applyDesign`, persists, and posts `/api/plan/unit` for the first unit.
-4. `POST /api/plan/unit` claims the unit, runs `expandUnit` against the stored roadmap, and saves `detail` with status `ready` (or `failed`). The browser merges the detail into its memory store.
+3. `usePlanDesign` polls `GET /api/plan` while a design runs. That route writes the stored design into the learner's `language_memory` row (`applyDesign`); the hook then reads the memory back and posts `/api/plan/unit` for the first unit.
+4. `POST /api/plan/unit` claims the unit, runs `expandUnit` against the stored roadmap, and saves `detail` with status `ready` (or `failed`). The next `GET /api/plan` merges the detail into the learner's row and the browser reads it back.
 5. `update_learning_plan` returns `nextUnitId` at once. The progress card posts `/api/plan/unit` for it and acknowledges the update only after the detail has been merged.
 
 If the learner leaves, the server still finishes step 2 or 4. The browser loads the stored design on mount and when the page becomes visible, and the saved conversation shows the plan card in whatever state the design has reached.
-
-Signed-out requests have no user, so `set_learning_plan` and `update_learning_plan` keep the inline behaviour: `designPlan` (roadmap, then first unit) inside the stream, and `expandUnit` inside `update_learning_plan`. `src/middleware.ts` sends signed-out visitors away from `/learn`, so this path is for direct API calls.
 
 ## Tables
 
@@ -23,7 +21,7 @@ Both are read and written with the user's own cookie-authenticated Supabase clie
 | `plan_designs` | `user_id`, `language` | `attempt_id`, `status` (`designing`, `roadmap`, `failed`), `request` (goal, isDefault, level, brief, learnerContext), `roadmap`, `error`, `started_at`, `updated_at` |
 | `plan_design_units` | `user_id`, `language`, `unit_id` | `status` (`designing`, `ready`, `failed`), `detail`, `started_at` |
 
-The server never writes `language_memory`. The browser stays its only writer (`persistMemory` in `LearnClient.tsx`); a server write would be overwritten by the browser's whole-blob upsert, or would overwrite progress saved in between. The tables are an additional record the browser copies from.
+The server is the only writer of `language_memory`; the browser reads it back after each turn and never writes it (one-time upload excepted, see `docs/learner-memory.md`). The tables above are an additional record that `GET /api/plan` copies into the row.
 
 ## Rules
 
@@ -32,7 +30,7 @@ The server never writes `language_memory`. The browser stays its only writer (`p
 - **Attempt id.** The roadmap's `saveRoadmap` and `failRoadmap` match on `attempt_id`, so an older invocation cannot overwrite a newer attempt. Starting a roadmap deletes the unit rows of the previous one, because unit ids repeat between roadmaps.
 - **Fallback plan.** `/api/plan/unit` takes the roadmap from `plan_designs`, or from `learningPlan` in the learner's `language_memory` row, for plans stored before this change. A `plan` in the request body is ignored.
 - **Request validation.** `POST /api/plan/roadmap` keeps only the fields the designer reads (`parseDesignRequest`, `src/lang-app/plan/designRequest.ts`) and answers 400 for any other shape. The design is stored only in that learner's own rows.
-- **`applyDesign`** (`src/lang-app/plan/applyDesign.ts`) never overwrites progress: it sets the plan only when the store has none and sets `detail` only on units that lack it. It returns whether anything changed, and the caller persists only then.
+- **`applyDesign`** (`src/lang-app/plan/applyDesign.ts`) never overwrites progress: it sets the plan only when the row has none and sets `detail` only on units that lack it. It returns the changed blob, or null when nothing changed, and `GET /api/plan` writes the row only then.
 
 ## Routes
 
@@ -46,7 +44,7 @@ All require a signed-in user.
 
 ## States in the browser
 
-`usePlanDesign` (`src/app/learn/[language]/usePlanDesign.ts`) loads `GET /api/plan` on mount and when the page becomes visible, applies it with `applyDesign` and persists if anything changed. It polls every 5 seconds while the roadmap or any unit is designing, or a request of its own is in flight. Each poll also requests the first unit once when a stored roadmap's first unit has no detail locally and its row is missing or failed (also after a successful Try again). A unit request that rejects or returns a non-OK response marks that unit failed in the client, so its card offers Try again even when the server wrote no row. The chat is always mounted; it never waits for the plan.
+`usePlanDesign` (`src/app/learn/[language]/usePlanDesign.ts`) loads `GET /api/plan` on mount and when the page becomes visible, and reads the learner's memory back (`refreshMemory`) after each load; it applies and persists nothing itself. It polls every 5 seconds while the roadmap or any unit is designing, or a request of its own is in flight. Each poll also requests the first unit once when a stored roadmap's first unit has no detail locally and its row is missing or failed (also after a successful Try again). A unit request that rejects or returns a non-OK response marks that unit failed in the client, so its card offers Try again even when the server wrote no row. The chat is always mounted; it never waits for the plan.
 
 - **Plan card** (`LearningPlanCard`), live or replayed, in the conversation:
   - A plan is in the memory store: the roadmap (the plan's goal as heading, counts, starting level, every milestone with its units) and the Start button, disabled with "Preparing your first unit" until the first unit's detail is in the store; a failed unit shows Try again. A card whose result is `{ accepted: true }` shows "Learning plan accepted" and no button; a skipped card shows the roadmap with no button and no label.
@@ -99,8 +97,8 @@ Each plan defines its own romanisation, so plans of one language differ in it (m
 - The scripts do not read `.env.local`. For `load.ts --write`, pass the file to node: `node --env-file=<path to .env.local> --import tsx scripts/shared-plans/load.ts --write`. A git worktree has no `.env.local` of its own.
 - A combination the app has already designed keeps its row: `load.ts --write` prints "already ready" for it and the file is not used. `designed_by` in `shared_plans` shows which roadmaps came from a file; a learner's copy points at its shared row through `origin` in `plan_designs.roadmap`. `shared_plan_units` has no such column, and the loader decides the roadmap and the unit separately, so `designed_by` says nothing about where a unit's detail came from.
 - The designer prompts (`designerSpec.ts`) do not include the verb reference (`verbReferenceFor`) that the tutor and practice prompts get, so plans for Kannada and Tamil are written without it.
-- To try the start flow again as a new learner, delete the learner's rows for that language in `conversation_history`, `language_memory`, `language_time`, `learn_compactions`, `practice_sessions`, `plan_designs` and `plan_design_units`. That is not enough on its own: the browser keeps the language memory, plan included, in local storage under `fluid_lang_<language>` (`src/lang-app/memory/store.ts`). A missing server row does not clear it, the browser's copy is written to the server at the next persist, and the tutor reads the plan from the server row, not from the browser. Remove that key, or use a private window, as well.
+- To try the start flow again as a new learner, delete the learner's rows for that language in `conversation_history`, `language_memory`, `language_time`, `learn_compactions`, `practice_sessions`, `plan_designs` and `plan_design_units`. That is not enough on its own: a browser that still holds the old copy under `fluid_lang_<language>` uploads it once (see `docs/learner-memory.md`) if the flag `fluid_lang_uploaded_<language>` is unset. Remove both keys, or use a private window, as well.
 
 ## Tests
 
-`designStore.test.ts` (stale rule, claim), `sharedPlans.test.ts` (shared claim, wait, copies), `options.test.ts`, `designRun.test.ts` (unit and roadmap runs, starting a roadmap), `designRequest.test.ts`, `designer.test.ts` (designer sends the prompts `designerSpec.ts` builds), `validatePlan.test.ts`, `scripts/shared-plans/loadPlans.test.ts` (loader against the memory store), `scripts/shared-plans/common.test.ts` (accepting a changed roadmap), `applyDesign.test.ts`, `piDefinitions.test.ts` (plan tools with a fake designer), `LearningPlanCard.test.tsx`, `planCardStart.test.tsx` (card, hook and a fake server), `PlanDesignBanner.test.tsx`, `usePlanDesign.test.tsx`, `LearnClient.test.tsx`. No test calls a model or a database.
+`designStore.test.ts` (stale rule, claim), `sharedPlans.test.ts` (shared claim, wait, copies), `options.test.ts`, `designRun.test.ts` (unit and roadmap runs, starting a roadmap), `designRequest.test.ts`, `designer.test.ts` (designer sends the prompts `designerSpec.ts` builds), `validatePlan.test.ts`, `scripts/shared-plans/loadPlans.test.ts` (loader against the memory store), `scripts/shared-plans/common.test.ts` (accepting a changed roadmap), `applyDesign.test.ts`, `piDefinitions.test.ts` (plan tools, vocabulary writes), `LearningPlanCard.test.tsx`, `planCardStart.test.tsx` (card, hook and a fake server), `PlanDesignBanner.test.tsx`, `usePlanDesign.test.tsx`, `LearnClient.test.tsx`. No test calls a model or a database.
