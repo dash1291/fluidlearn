@@ -38,11 +38,20 @@ export async function updateLanguageMemory(
   const current = (await readLanguageMemory(supabase, userId, language)) ?? emptyMemoryData()
   const next = change(current)
   if (!next) return current
+  await saveLanguageMemory(supabase, userId, language, next)
+  return next
+}
+
+export async function saveLanguageMemory(
+  supabase: SupabaseClient,
+  userId: string,
+  language: string,
+  data: LanguageMemoryData,
+): Promise<void> {
   const { error } = await supabase
     .from('language_memory')
-    .upsert({ user_id: userId, language, data: next }, { onConflict: 'user_id,language' })
+    .upsert({ user_id: userId, language, data }, { onConflict: 'user_id,language' })
   if (error) throw new Error(`Saving language memory failed: ${error.message}`)
-  return next
 }
 
 // Writes made in one request run one after another, so two tool calls of the

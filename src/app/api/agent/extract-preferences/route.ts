@@ -1,8 +1,18 @@
 import { completeSimple } from '@earendil-works/pi-ai'
 import { UTILITY_MODEL } from '@/lang-app/models'
+import { updatePreferences } from '@/lang-app/memory/progress'
+import { loadLanguageMemory, updateLanguageMemory } from '@/lang-app/memory/server'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
-  const { newMessages, existingPreferences, languageName } = await request.json()
+  const { newMessages, languageName, language } = await request.json()
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const learner = user && typeof language === 'string' && language ? { id: user.id, language } : null
+  const existingPreferences = learner
+    ? (await loadLanguageMemory(supabase, learner.id, learner.language))?.userPreferences ?? null
+    : null
 
   // Pull user text from the new turn only
   const userTexts: string[] = (newMessages as unknown[])
@@ -50,6 +60,11 @@ Return a concise bullet list of ALL current preferences (merging old and new). I
       .join('')
       .trim()
 
+    if (learner && text && text !== existingPreferences) {
+      await updateLanguageMemory(supabase, learner.id, learner.language, data => updatePreferences(data, text)).catch(err =>
+        console.error('Saving preferences failed:', err),
+      )
+    }
     return Response.json({ preferences: text || null })
   } catch (err) {
     console.error('Failed to extract preferences:', err)

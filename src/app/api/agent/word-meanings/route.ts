@@ -1,8 +1,11 @@
 import { completeSimple, getEnvApiKey } from '@earendil-works/pi-ai'
 import { TUTOR_MODEL } from '@/lang-app/models'
+import { setWordMeanings } from '@/lang-app/memory/progress'
+import { updateLanguageMemory } from '@/lang-app/memory/server'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
-  const { languageName, words } = (await request.json()) as { languageName?: string; words?: unknown }
+  const { language, languageName, words } = (await request.json()) as { language?: string; languageName?: string; words?: unknown }
   const list = Array.isArray(words)
     ? words.filter((w): w is string => typeof w === 'string' && w.trim().length > 0).slice(0, 100)
     : []
@@ -35,6 +38,21 @@ ${list.map(w => JSON.stringify(w)).join('\n')}`
       )
     } catch {
       meanings = {}
+    }
+  }
+
+  if (typeof language === 'string' && language && Object.keys(meanings).length > 0) {
+    try {
+      const supabase = await createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        await updateLanguageMemory(supabase, user.id, language, data => {
+          const next = setWordMeanings(data, meanings)
+          return JSON.stringify(next.words) === JSON.stringify(data.words) ? null : next
+        })
+      }
+    } catch (err) {
+      console.error('Saving word meanings failed:', err)
     }
   }
   return Response.json({ meanings })
