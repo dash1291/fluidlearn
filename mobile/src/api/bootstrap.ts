@@ -15,10 +15,14 @@ export class BootstrapError extends Error {
 export async function fetchLearnBootstrap(
   language: string,
   getAccessToken: () => string | null,
+  practiceSession?: string,
 ): Promise<LearnBootstrap> {
+  const query = practiceSession
+    ? `language=${encodeURIComponent(language)}&practiceSession=${encodeURIComponent(practiceSession)}`
+    : `language=${encodeURIComponent(language)}`;
   let response: Response;
   try {
-    response = await fetch(`${apiUrl()}/api/learn/bootstrap?language=${encodeURIComponent(language)}`, {
+    response = await fetch(`${apiUrl()}/api/learn/bootstrap?${query}`, {
       method: 'GET',
       headers: authHeaders(getAccessToken),
     });

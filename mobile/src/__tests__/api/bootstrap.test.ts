@@ -32,6 +32,16 @@ describe('fetchLearnBootstrap', () => {
     expect(result).toEqual(bootstrap);
   });
 
+  it('adds the practiceSession query param when given', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(bootstrap));
+
+    await fetchLearnBootstrap('kannada', () => 'tok', 'p 1');
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://fluid.example.com/api/learn/bootstrap?language=kannada&practiceSession=p%201',
+    );
+  });
+
   it('throws an unauthorized error on 401', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ error: 'Not signed in' }, 401));
 
