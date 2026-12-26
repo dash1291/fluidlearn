@@ -14,6 +14,7 @@ const mockSend = jest.fn();
 const mockSignOut = jest.fn();
 const mockFetchMemory = jest.fn();
 const mockPostTime = jest.fn();
+const mockExtract = jest.fn();
 const kannada = getLanguage('kannada')!;
 let mockPractice: { displayItems: DisplayItem[]; isStreaming: boolean; progress: { answered: number; size: number } };
 
@@ -45,6 +46,7 @@ jest.mock('@/api/memory', () => ({
   ...jest.requireActual('@/api/memory'),
   fetchMemory: (...a: unknown[]) => mockFetchMemory(...a),
   postWordMeanings: jest.fn(async () => true),
+  postExtractTaught: (...a: unknown[]) => mockExtract(...a),
 }));
 jest.mock('@/api/time', () => ({ postStudyTime: (...a: unknown[]) => mockPostTime(...a) }));
 jest.mock('expo-router', () => ({
@@ -57,7 +59,7 @@ jest.mock('@/auth/AuthProvider', () => ({
 }));
 
 beforeEach(() => {
-  [mockStart, mockAbandon, mockUsePractice, mockSend, mockSignOut, mockFetchMemory, mockPostTime].forEach((m) => m.mockReset());
+  [mockStart, mockAbandon, mockUsePractice, mockSend, mockSignOut, mockFetchMemory, mockPostTime, mockExtract].forEach((m) => m.mockReset());
   mockPostTime.mockResolvedValue(null);
   mockStart.mockResolvedValue(bootstrap());
   mockAbandon.mockResolvedValue('abandoned');
@@ -149,6 +151,14 @@ describe('PracticeScreen', () => {
     mockStart.mockRejectedValue(new BootstrapError('unauthorized', 'Not signed in', 401));
     await fireEvent.press(screen.getByText('Start over'));
     await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
+  });
+
+  it('never calls extract-taught', async () => {
+    await render(<PracticeScreen language={kannada} />);
+    await screen.findByText('1 of 5');
+    await fireEvent.press(screen.getByText('Vocabulary'));
+    await act(async () => {});
+    expect(mockExtract).not.toHaveBeenCalled();
   });
 
   it('shows the study timer with the bootstrap total', async () => {

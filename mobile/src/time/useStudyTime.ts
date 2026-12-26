@@ -43,7 +43,7 @@ export function useStudyTime(options: { language: string; initialTotalSeconds: n
     if (AppState.currentState !== 'background') lastTick.current = Date.now();
     const id = setInterval(tick, 1000);
     const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') {
+      if (next !== 'background') {
         if (lastTick.current === null) lastTick.current = Date.now();
         return;
       }

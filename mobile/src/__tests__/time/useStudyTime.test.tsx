@@ -62,6 +62,19 @@ describe('useStudyTime', () => {
     expect(result.current.sessionSeconds).toBe(5);
   });
 
+  it('keeps counting and posts nothing while the app is inactive', async () => {
+    const { result } = await setup();
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+      change('inactive');
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(mockPost).not.toHaveBeenCalled();
+    expect(result.current.sessionSeconds).toBe(5);
+  });
+
   it('posts the accumulated seconds once on background and takes the response total', async () => {
     mockPost.mockResolvedValue(250);
     const { result } = await setup();
