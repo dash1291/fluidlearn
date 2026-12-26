@@ -174,6 +174,13 @@ describe('agent message route', () => {
       expect(lastMemory().words.neeru.incorrectCount).toBe(1)
     })
 
+    it('a replayed result already in the stored history writes no exercise', async () => {
+      const stored = result('c1', 'show_flashcard', { rating: 'good' })
+      await turn([flashcard, stored], stored, emptyMemoryData())
+      expect(lastMemory().totalExercises).toBe(0)
+      expect(lastMemory().words).toEqual({})
+    })
+
     it('a skipped result writes no exercise', async () => {
       await turn([flashcard], result('c1', 'show_flashcard', { skipped: true }), emptyMemoryData())
       expect(lastMemory().totalExercises).toBe(0)
@@ -201,16 +208,34 @@ describe('agent message route', () => {
       const planned = () => setPlan(emptyMemoryData(), roadmap)
       const update = toolCall('c3', 'update_learning_plan', { completedUnitId: 'm1u1' })
 
-      it('completes the unit when the learner accepts, with the designed detail of the next unit', async () => {
+      it('completes the unit when the learner accepts, leaving the next unit without detail when none is designed', async () => {
         await turn([update], result('c3', 'update_learning_plan', { accepted: true }), planned())
         const units = lastMemory().learningPlan!.milestones[0].units!
         expect(units[0].status).toBe('completed')
         expect(units[1].status).toBe('in_progress')
+        expect(units[1].detail).toBeUndefined()
       })
 
       it('does not complete anything for a skipped card', async () => {
         await turn([update], result('c3', 'update_learning_plan', { skipped: true }), planned())
         expect(lastMemory().learningPlan!.milestones[0].units![0].status).toBe('in_progress')
+      })
+
+      it.each(['designing', 'failed'])('ignores a %s design row for the next unit', async status => {
+        state.user = { id: 'u1' }
+        state.tables = {
+          language_memory: { data: planned() },
+          conversation_history: { messages: [update] },
+          plan_design_units: [{ unit_id: 'm1u2', status, detail, started_at: new Date(NOW).toISOString() }],
+        }
+        const params = body()
+        const request = new Request('http://x', {
+          method: 'POST',
+          body: JSON.stringify({ ...params, toolResult: result('c3', 'update_learning_plan', { accepted: true }) }),
+        })
+        await POST(request)
+        await state.config!.loadHistory(params, request)
+        expect(lastMemory().learningPlan!.milestones[0].units![1].detail).toBeUndefined()
       })
 
       it('gives the next unit detail the design store holds', async () => {

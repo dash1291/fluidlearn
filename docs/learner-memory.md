@@ -49,6 +49,6 @@ A browser copy from before the server wrote memory is uploaded once. On mount, i
 
 ## Pitfalls
 
-- Two requests for the same learner at the same moment (for example the preference extraction after a turn and the next turn's `loadHistory`) each read and write the whole blob, so the later write can drop the earlier one's change. Writes within one request are serialised; across requests they are not.
+- Overlapping writers: the preference extraction after a turn, the next turn's `loadHistory`, the 5-second `GET /api/plan` poll and `PUT /api/learn/memory` (the one-time upload) each read and write the whole blob, so the later write can drop the earlier one's change. Writes within one request are serialised; across requests they are not.
 - A failed memory write in a turn is logged and the turn goes on; the learner's progress for that event is lost.
 - Changing the text `buildMemoryContext` produces changes the tutor prompt; update the fixtures in `context.test.ts` deliberately.

@@ -129,7 +129,13 @@ const route = createAgentRoute({
       .maybeSingle()
     const history = (data?.messages as AgentMessage[]) ?? []
 
-    const answered = answeredCard(history, submittedResults.get(request))
+    // A result already in the stored history was applied by an earlier request; a replay writes nothing.
+    const submitted = answeredCard(history, submittedResults.get(request))
+    const answered =
+      submitted &&
+      !history.some(m => (m as { role?: string; toolCallId?: string }).role === 'toolResult' && (m as { toolCallId?: string }).toolCallId === submitted.toolCallId)
+        ? submitted
+        : null
     const designed =
       answered?.toolName === 'update_learning_plan' && answered.details.accepted === true
         ? await createSupabaseDesignStore(supabase).listUnits(user.id, language).catch(() => [])

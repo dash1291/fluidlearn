@@ -17,9 +17,9 @@ The cost was that the tutor's context could be one persist behind, that every cl
 The server owns everything that teaches, including learner memory and the learning plan (Ashish, 2026-12-24). Clients stop sending and writing it; the server loads and updates it. Every change goes through `updateLanguageMemory` in `src/lang-app/memory/server.ts`, which applies a pure function from `src/lang-app/memory/progress.ts` to the row under the learner's own client. Four further decisions of 2026-12-26 shape it:
 
 - **One-time upload.** A browser copy newer than the server's is uploaded once when the server takes over (`PUT /api/learn/memory`, once-flag `fluid_lang_uploaded_<language>`), then ignored. The upload code is deleted later.
-- **Sessions (D11).** A session starts when a turn begins more than 30 minutes after the last one, counted on the server (`touchSession`). Leaving the page no longer ends a session.
-- **Study time (D12).** Study time is read from `language_time`; `totalStudyTimeSeconds` is no longer written to the blob.
-- **Per-answer writes (D13).** The server writes word results and exercise totals on every answer, at verdict time, not when the session ends.
+- **Sessions (D11).** A session starts when a turn begins more than 30 minutes after the last one, counted on the server (`touchSession`). The server cannot see a page close, and the browser's unmount hook was not reliable, so the gap is the only boundary every client can share.
+- **Study time (D12).** Study time is read from `language_time`; `totalStudyTimeSeconds` is no longer written to the blob, because `language_time` already receives the beacon and a second copy in the blob could only disagree.
+- **Per-answer writes (D13).** The server writes word results and exercise totals on every answer, at verdict time, not when the session ends, because there is no session end on the server and a closed tab would lose the answers.
 
 There is no store interface: the memory module uses supabase-js directly like the rest of the server.
 

@@ -5,6 +5,7 @@ import { emptyMemoryData } from '@/lang-app/memory/progress'
 const state = vi.hoisted(() => ({
   user: null as { id: string } | null,
   row: null as unknown,
+  readError: null as unknown,
   upserts: [] as { row: unknown; options: unknown }[],
 }))
 
@@ -13,7 +14,7 @@ vi.mock('@/lib/supabase/server', () => ({
     const chain = {
       select: () => chain,
       eq: () => chain,
-      maybeSingle: async () => ({ data: state.row ? { data: state.row } : null }),
+      maybeSingle: async () => ({ data: state.row ? { data: state.row } : null, error: state.readError }),
       upsert: async (row: unknown, options: unknown) => {
         state.upserts.push({ row, options })
         return { error: null }
@@ -33,6 +34,7 @@ beforeEach(() => {
   state.user = { id: 'u1' }
   state.row = activeLearner
   state.upserts = []
+  state.readError = null
 })
 
 describe('GET /api/learn/memory', () => {
@@ -44,6 +46,12 @@ describe('GET /api/learn/memory', () => {
   it('400 for a missing or unknown language', async () => {
     expect((await get('')).status).toBe(400)
     expect((await get('?language=klingon')).status).toBe(400)
+  })
+
+  it('500 when the read fails', async () => {
+    state.readError = { message: 'down' }
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect((await get()).status).toBe(500)
   })
 
   it('200 with the blob, or null without a row', async () => {
