@@ -2,6 +2,7 @@ const preset = require('jest-expo/jest-preset');
 
 module.exports = {
   ...preset,
+  setupFiles: [...(preset.setupFiles ?? []), '<rootDir>/jest.setup.js'],
   moduleNameMapper: {
     ...preset.moduleNameMapper,
     // @fluid/ui's exports map has only "import" and "types" conditions; Jest resolves "require".

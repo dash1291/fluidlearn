@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { LessonProvider } from '@/cards/lessonContext';
 import { VocabularyCard } from '@/cards/VocabularyCard';
 import { colors, radii } from '@/theme/tokens';
 
@@ -30,12 +31,30 @@ describe('VocabularyCard', () => {
     expect(screen.queryByTestId('vocab-example')).toBeNull();
   });
 
-  it('keeps a 40 by 40 space per word for the speaker button, with no icon', async () => {
-    await render(<VocabularyCard input={input} submitted={false} onSubmit={jest.fn()} />);
-    const slots = screen.getAllByTestId('vocab-speaker-slot');
-    expect(slots).toHaveLength(2);
-    expect(slots[0]).toHaveStyle({ width: 40, height: 40 });
-    expect(screen.queryByRole('button', { name: /speak|play/i })).toBeNull();
+  it('has a speaker per word that plays tts_text, falling back to the word', async () => {
+    const audio = jest.requireMock('expo-audio').__player;
+    process.env.EXPO_PUBLIC_API_URL = 'https://fluid.example.com';
+    const words = [
+      { word: 'neeru', tts_text: 'neeru (water)', translation: 'water' },
+      { word: 'mane', translation: 'house' },
+    ];
+    await render(
+      <LessonProvider value={{ speechCode: 'kn', getAccessToken: () => 't1' }}>
+        <VocabularyCard input={{ words }} submitted={false} onSubmit={jest.fn()} />
+      </LessonProvider>,
+    );
+    const speakers = screen.getAllByLabelText('Play pronunciation');
+    expect(speakers).toHaveLength(2);
+    await fireEvent.press(speakers[0]);
+    expect(audio.replace).toHaveBeenLastCalledWith({
+      uri: 'https://fluid.example.com/api/agent/tts?text=neeru%20(water)&lang=kn',
+      headers: { Authorization: 'Bearer t1' },
+    });
+    await fireEvent.press(speakers[1]);
+    expect(audio.replace).toHaveBeenLastCalledWith({
+      uri: 'https://fluid.example.com/api/agent/tts?text=mane&lang=kn',
+      headers: { Authorization: 'Bearer t1' },
+    });
   });
 
   it('submits {acknowledged:true} from Got it, then shows Reviewed', async () => {

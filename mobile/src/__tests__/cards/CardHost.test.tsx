@@ -54,12 +54,11 @@ describe('CardHost', () => {
     expect(screen.getByText('show_mystery')).toBeTruthy();
   });
 
-  it.each([['show_pronunciation_drill', 'Pronunciation']])('renders %s as a pending card', async (toolName, label) => {
-    await render(<CardHost item={item({ toolName, input: {}, submitted: true })} onSubmit={jest.fn()} />);
-    expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.getByText('Not available in this version yet')).toBeTruthy();
-    expect(screen.queryByText('Got it')).toBeNull();
-    expect(screen.queryByTestId('feedback-band')).toBeNull();
+  it('renders show_pronunciation_drill as the pronunciation card', async () => {
+    await render(<CardHost item={item({ toolName: 'show_pronunciation_drill', input: { word: 'neeru' } })} onSubmit={jest.fn()} />);
+    expect(screen.getByText('Pronunciation')).toBeTruthy();
+    expect(screen.getByText('Say it')).toBeTruthy();
+    expect(screen.queryByText('Not available in this version yet')).toBeNull();
   });
 
   it('registers every website tool', () => {

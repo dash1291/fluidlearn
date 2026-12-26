@@ -1,16 +1,21 @@
 import type { ExerciseComponentProps } from '@fluid/ui/types';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useSpeech } from '@/audio/usePlayer';
 import { colors, radii, spacing, typeScale, weights } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
+import { SpeakerButton } from '@/ui/SpeakerButton';
 
 import { CardFrame } from './CardFrame';
+import { useSpeechCode } from './lessonContext';
 
 type VocabularyInput = {
   words: { word: string; tts_text?: string; translation: string; pronunciation?: string; example?: string }[];
 };
 
 export function VocabularyCard({ input, submitted, result, onSubmit }: ExerciseComponentProps<VocabularyInput>) {
+  const speechCode = useSpeechCode();
+  const { speak, speakingKey } = useSpeech();
   return (
     <CardFrame label="Vocabulary" submitted={submitted} result={result}>
       <View style={styles.grid}>
@@ -18,7 +23,12 @@ export function VocabularyCard({ input, submitted, result, onSubmit }: ExerciseC
           <View key={i} testID="vocab-item" style={styles.item}>
             <View style={styles.wordRow}>
               <Text style={styles.word}>{w.word}</Text>
-              <View testID="vocab-speaker-slot" style={styles.speakerSlot} />
+              <SpeakerButton
+                itemKey={String(i)}
+                speakingKey={speakingKey}
+                size={16}
+                onPress={() => speak(w.tts_text || w.word, speechCode, String(i))}
+              />
             </View>
             {w.pronunciation ? (
               <Text testID="vocab-pronunciation" style={styles.pronunciation}>
@@ -54,7 +64,6 @@ const styles = StyleSheet.create({
   },
   wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   word: { fontSize: typeScale.large, fontWeight: weights.semibold, color: colors.text, flexShrink: 1 },
-  speakerSlot: { width: spacing.minTap, height: spacing.minTap },
   pronunciation: { fontSize: typeScale.small, fontStyle: 'italic', color: colors.textMuted },
   translation: { fontSize: typeScale.body, color: colors.textMuted },
   example: {

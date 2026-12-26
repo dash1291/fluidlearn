@@ -51,7 +51,7 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <LessonProvider value={{ languageName: language.name, plan }}>
+      <LessonProvider value={{ languageName: language.name, speechCode: language.speechCode, getAccessToken: () => token.current(), plan }}>
         <VerdictProvider>
           <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
         </VerdictProvider>

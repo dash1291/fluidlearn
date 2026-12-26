@@ -1,14 +1,15 @@
 import type { ExerciseComponentProps } from '@fluid/ui/types';
-import { Volume2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useSpeech } from '@/audio/usePlayer';
 import { displayText } from '@/theme/fonts';
 import { colors, radii, typeScale } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
+import { SpeakerButton } from '@/ui/SpeakerButton';
 
 import { CardFrame } from './CardFrame';
-import { useLanguageName } from './lessonContext';
+import { useLanguageName, useSpeechCode } from './lessonContext';
 
 type Mode = 'listening' | 'production' | 'reading';
 type Rating = 'again' | 'hard' | 'good' | 'easy';
@@ -22,16 +23,18 @@ const RATINGS: { label: string; value: Rating }[] = [
   { label: 'Easy', value: 'easy' },
 ];
 
-function Speaker({ size }: { size: number }) {
-  return (
-    <View testID="speaker-placeholder">
-      <Volume2 size={size} strokeWidth={1.75} color={colors.textMuted} />
-    </View>
-  );
-}
-
 export function FlashcardCard({ input, submitted, result, onSubmit }: ExerciseComponentProps<Input, Result>) {
   const languageName = useLanguageName();
+  const speechCode = useSpeechCode();
+  const { speak, speakingKey } = useSpeech();
+  const speaker = (size: number) => (
+    <SpeakerButton
+      itemKey="front"
+      speakingKey={speakingKey}
+      size={size}
+      onPress={() => speak(input.tts_text || input.front, speechCode, 'front')}
+    />
+  );
   const [flipped, setFlipped] = useState(false);
   const [chosen, setChosen] = useState<Rating | null>(null);
   const mode: Mode = input.mode ?? 'reading';
@@ -54,7 +57,7 @@ export function FlashcardCard({ input, submitted, result, onSubmit }: ExerciseCo
           <View style={styles.side}>
             {mode === 'listening' ? (
               <>
-                <Speaker size={32} />
+                {speaker(32)}
                 <Text style={styles.context}>Tap the card to reveal.</Text>
               </>
             ) : null}
@@ -67,7 +70,7 @@ export function FlashcardCard({ input, submitted, result, onSubmit }: ExerciseCo
             {mode === 'reading' ? (
               <View style={styles.row}>
                 <Text style={styles.word}>{input.front}</Text>
-                <Speaker size={18} />
+                {speaker(18)}
               </View>
             ) : null}
           </View>
@@ -79,7 +82,7 @@ export function FlashcardCard({ input, submitted, result, onSubmit }: ExerciseCo
               <>
                 <View style={styles.row}>
                   <Text style={styles.word}>{input.front}</Text>
-                  <Speaker size={18} />
+                  {speaker(18)}
                 </View>
                 <Text style={styles.context}>{input.back}</Text>
               </>

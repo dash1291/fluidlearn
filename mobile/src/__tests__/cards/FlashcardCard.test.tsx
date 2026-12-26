@@ -9,7 +9,7 @@ const base = { front: 'neeru', back: 'water', pronunciation: 'nee-roo', context:
 
 function card(input: object, props: Partial<React.ComponentProps<typeof FlashcardCard>> = {}) {
   return (
-    <LessonProvider value={{ languageName: 'Kannada' }}>
+    <LessonProvider value={{ languageName: 'Kannada', speechCode: 'kn', getAccessToken: () => 't1' }}>
       <FlashcardCard input={input as never} submitted={false} onSubmit={jest.fn()} {...props} />
     </LessonProvider>
   );
@@ -18,11 +18,11 @@ function card(input: object, props: Partial<React.ComponentProps<typeof Flashcar
 const flip = () => fireEvent.press(screen.getByTestId('flashcard-face'));
 
 describe('FlashcardCard', () => {
-  it('reading front: the front word in Fraunces and a speaker placeholder; no ratings', async () => {
+  it('reading front: the front word in Fraunces and a speaker; no ratings', async () => {
     await render(card({ ...base, mode: 'reading' }));
     expect(screen.getByText('Flashcard')).toBeTruthy();
     expect(screen.getByText('neeru')).toHaveStyle({ fontFamily: displayFontFamily, fontSize: 24, fontWeight: '600' });
-    expect(screen.getByTestId('speaker-placeholder')).toBeTruthy();
+    expect(screen.getByLabelText('Play pronunciation')).toBeTruthy();
     expect(screen.getByTestId('flashcard-face')).toHaveStyle({ minHeight: 120, backgroundColor: colors.surface, borderRadius: 6 });
     expect(screen.queryByText('Again')).toBeNull();
   });
@@ -35,7 +35,7 @@ describe('FlashcardCard', () => {
   it('listening front: speaker and the reveal prompt only', async () => {
     await render(card({ ...base, mode: 'listening' }));
     expect(screen.getByText('Tap the card to reveal.')).toHaveStyle({ fontSize: 15, color: colors.textMuted });
-    expect(screen.getByTestId('speaker-placeholder')).toBeTruthy();
+    expect(screen.getByLabelText('Play pronunciation')).toBeTruthy();
     expect(screen.queryByText('neeru')).toBeNull();
     expect(screen.queryByText('water')).toBeNull();
   });
@@ -64,7 +64,7 @@ describe('FlashcardCard', () => {
     await flip();
     expect(screen.getByText('neeru')).toHaveStyle({ fontFamily: displayFontFamily });
     expect(screen.getByText('water')).toHaveStyle({ fontSize: 15, color: colors.textMuted });
-    expect(screen.getByTestId('speaker-placeholder')).toBeTruthy();
+    expect(screen.getByLabelText('Play pronunciation')).toBeTruthy();
     expect(screen.queryByText('nee-roo')).toBeNull();
   });
 
@@ -103,5 +103,47 @@ describe('FlashcardCard', () => {
     expect(screen.queryByText(/Rated/)).toBeNull();
     expect(screen.queryByTestId('feedback-band')).toBeNull();
     expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.completed });
+  });
+
+  describe('speaker', () => {
+    const player = jest.requireMock('expo-audio').__player;
+    const played = (text: string) => ({
+      uri: `https://fluid.example.com/api/agent/tts?text=${text}&lang=kn`,
+      headers: { Authorization: 'Bearer t1' },
+    });
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      process.env.EXPO_PUBLIC_API_URL = 'https://fluid.example.com';
+    });
+
+    it('plays the front text and does not flip the card', async () => {
+      await render(card({ ...base, mode: 'reading' }));
+      await fireEvent.press(screen.getByLabelText('Play pronunciation'));
+      expect(player.replace).toHaveBeenCalledWith(played('neeru'));
+      expect(screen.queryByText('Again')).toBeNull();
+      expect(screen.getByText('neeru')).toBeTruthy();
+    });
+
+    it('plays tts_text when given', async () => {
+      await render(card({ ...base, tts_text: 'neeru (water)', mode: 'reading' }));
+      await fireEvent.press(screen.getByLabelText('Play pronunciation'));
+      expect(player.replace).toHaveBeenCalledWith(played('neeru%20(water)'));
+    });
+
+    it('listening: the speaker plays without flipping, and the flipped back has one too', async () => {
+      await render(card({ ...base, mode: 'listening' }));
+      await fireEvent.press(screen.getByLabelText('Play pronunciation'));
+      expect(player.replace).toHaveBeenCalledWith(played('neeru'));
+      expect(screen.queryByText('Again')).toBeNull();
+      await flip();
+      expect(screen.getAllByLabelText('Play pronunciation')).toHaveLength(1);
+    });
+
+    it('reading back has no speaker', async () => {
+      await render(card({ ...base, mode: 'reading' }));
+      await flip();
+      expect(screen.queryByLabelText('Play pronunciation')).toBeNull();
+    });
   });
 });

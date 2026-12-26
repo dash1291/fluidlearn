@@ -7,7 +7,7 @@ import { FlashcardCard } from '@/cards/FlashcardCard';
 import { LearningPlanCard } from '@/cards/LearningPlanCard';
 import { LessonCard } from '@/cards/LessonCard';
 import { MultipleChoiceCard } from '@/cards/MultipleChoiceCard';
-import { pendingCard } from '@/cards/PendingCard';
+import { PronunciationCard } from '@/cards/PronunciationCard';
 import { TranslationCard } from '@/cards/TranslationCard';
 import { VerdictRecorder } from '@/cards/verdicts';
 import { VocabularyCard } from '@/cards/VocabularyCard';
@@ -19,7 +19,7 @@ export const cardRegistry: Record<string, CardComponent> = {
   show_vocabulary: VocabularyCard,
   record_answer_result: VerdictRecorder,
   show_flashcard: FlashcardCard,
-  show_pronunciation_drill: pendingCard('Pronunciation'),
+  show_pronunciation_drill: PronunciationCard,
   show_multiple_choice: MultipleChoiceCard,
   show_fill_blank: FillBlankCard,
   show_translation: TranslationCard,
