@@ -27,3 +27,7 @@ Run with `npm test` (`vitest run`). Each test file:
 - A route that calls `fetch` (`stt`, `tts`): stub the global `fetch` and assert it was not called when signed out.
 - A route that calls the model (`word-meanings`, `extract-preferences`): mock `completeSimple` from `@earendil-works/pi-ai` and `@/lang-app/models`, and assert `completeSimple` was not called when signed out.
 - A POST route: pass `{ json }` or `{ formData }` as a stub request and assert the reader was not called when signed out. `tts` is a GET: build the request with `new NextRequest(url)`.
+
+## STT upload name
+
+`stt/route.ts` names the file it sends to Groq after the upload: the uploaded file's own name when it has an extension, otherwise `audio.m4a` for `audio/mp4`, `audio/m4a`, `audio/x-m4a` and `audio/aac`, otherwise `audio.webm`. The website appends a typed `Blob`, which `FormData` names `blob`, so it still reaches Groq as `audio.webm`; the mobile app's `.m4a` recording keeps its extension.
