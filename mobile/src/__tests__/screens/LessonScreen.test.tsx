@@ -8,6 +8,7 @@ import { getLanguage } from '@/config/languages';
 import { LessonScreen } from '@/screens/learn/LessonScreen';
 
 const mockSendUserMessage = jest.fn();
+const mockSubmitExercise = jest.fn();
 const mockSignOut = jest.fn();
 const mockFetchBootstrap = jest.fn();
 const mockUseLesson = jest.fn();
@@ -28,7 +29,7 @@ const bootstrap: LearnBootstrap = {
 jest.mock('@/agent/useLesson', () => ({
   useLesson: (props: unknown) => {
     mockUseLesson(props);
-    return { ...mockLesson, sendUserMessage: mockSendUserMessage };
+    return { ...mockLesson, sendUserMessage: mockSendUserMessage, submitExerciseResult: mockSubmitExercise };
   },
 }));
 jest.mock('@/api/bootstrap', () => ({
@@ -46,6 +47,7 @@ jest.mock('@/auth/AuthProvider', () => ({
 
 beforeEach(() => {
   mockSendUserMessage.mockReset();
+  mockSubmitExercise.mockReset();
   mockSignOut.mockReset();
   mockUseLesson.mockReset();
   mockFetchBootstrap.mockReset();
@@ -102,6 +104,20 @@ describe('LessonScreen', () => {
     await fireEvent.press(screen.getByLabelText('Send'));
 
     expect(mockSendUserMessage).toHaveBeenCalledWith('hello');
+  });
+
+  it('sends a card answer through the hook', async () => {
+    mockLesson = {
+      displayItems: [
+        { kind: 'exercise', id: 'e', toolCallId: 'c1', toolName: 'show_lesson', input: { title: 'T', content: 'c' }, submitted: false },
+      ],
+      isStreaming: false,
+    };
+    await render(<LessonScreen language={kannada} />);
+
+    await fireEvent.press(await screen.findByText('Got it'));
+
+    expect(mockSubmitExercise).toHaveBeenCalledWith('c1', { acknowledged: true });
   });
 
   it('calls signOut from the Sign out button', async () => {

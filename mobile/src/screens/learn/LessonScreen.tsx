@@ -6,6 +6,7 @@ import { useLesson } from '@/agent/useLesson';
 import { BootstrapError, fetchLearnBootstrap } from '@/api/bootstrap';
 import type { LearnBootstrap } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
+import { VerdictProvider } from '@/cards/verdicts';
 import type { Language } from '@/config/languages';
 import { colors, typeScale } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
@@ -18,7 +19,7 @@ import { MessageList } from './MessageList';
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; bootstrap: LearnBootstrap };
 
 function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnBootstrap }) {
-  const { displayItems, isStreaming, sendUserMessage } = useLesson({
+  const { displayItems, isStreaming, sendUserMessage, submitExerciseResult } = useLesson({
     language: language.code,
     languageName: language.name,
     initialMessages: bootstrap.initialMessages,
@@ -26,7 +27,9 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <MessageList items={displayItems} isStreaming={isStreaming} />
+      <VerdictProvider>
+        <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
+      </VerdictProvider>
       <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
     </KeyboardAvoidingView>
   );

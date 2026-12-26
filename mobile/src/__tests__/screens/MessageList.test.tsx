@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { FlatList } from 'react-native';
 
+import { VerdictProvider } from '@/cards/verdicts';
 import { MessageList } from '@/screens/learn/MessageList';
 
 const items: DisplayItem[] = [
@@ -21,9 +22,64 @@ describe('MessageList', () => {
     expect(screen.getByTestId('bubble-assistant')).toBeTruthy();
     expect(screen.getByText('words')).toHaveStyle({ fontWeight: '600' });
     expect(screen.getByTestId('bubble-error')).toHaveTextContent('it broke');
-    expect(screen.getByText('earlier chat')).toBeTruthy();
-    expect(screen.getByText('Card: show_fill_blank (not supported yet)')).toBeTruthy();
+    expect(screen.getByText('Earlier conversation summarized')).toBeTruthy();
+    expect(screen.getByText('Fill in the blank')).toBeTruthy();
     expect(screen.queryByTestId('waiting-dot')).toBeNull();
+  });
+
+  it('renders an exercise item through CardHost and routes its submit', async () => {
+    const onSubmit = jest.fn();
+    await render(
+      <MessageList
+        items={[
+          {
+            kind: 'exercise',
+            id: 'e',
+            toolCallId: 'c1',
+            toolName: 'show_lesson',
+            input: { title: 'Greetings', content: 'Hi' },
+            submitted: false,
+          },
+        ]}
+        isStreaming={false}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await fireEvent.press(screen.getByText('Got it'));
+    expect(onSubmit).toHaveBeenCalledWith('c1', { acknowledged: true });
+  });
+
+  it('renders no row for the verdict item', async () => {
+    await render(
+      <VerdictProvider>
+        <MessageList
+          items={[
+            {
+              kind: 'exercise',
+              id: 'e',
+              toolCallId: 'c1',
+              toolName: 'show_fill_blank',
+              input: {},
+              submitted: true,
+              result: { answer: 'x' },
+            },
+            {
+              kind: 'exercise',
+              id: 'v',
+              toolCallId: 'c1-verdict',
+              toolName: 'record_answer_result',
+              input: { correct: false, correctForm: 'namaskara', correction: '', recorded: true, cardToolCallId: 'c1' },
+              submitted: false,
+            },
+          ]}
+          isStreaming={false}
+        />
+      </VerdictProvider>,
+    );
+
+    expect(screen.queryByText('This card could not be shown')).toBeNull();
+    expect(screen.getAllByText('Fill in the blank')).toHaveLength(1);
   });
 
   it('shows WaitingDots while streaming with an empty newest assistant item', async () => {

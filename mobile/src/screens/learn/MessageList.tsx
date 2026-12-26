@@ -1,16 +1,21 @@
 import type { DisplayItem } from '@fluid/ui/types';
 import { useRef } from 'react';
-import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, Text } from 'react-native';
+import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 
-import { colors, spacing, typeScale } from '@/theme/tokens';
+import { SILENT_TOOLS } from '@/agent/cardRegistry';
+import { CardHost } from '@/cards/CardHost';
+import { spacing } from '@/theme/tokens';
 import { Bubble } from '@/ui/Bubble';
 import { WaitingDots } from '@/ui/WaitingDots';
 
+import { SummaryNote } from './SummaryNote';
 import { TutorText } from './TutorText';
 
 const BOTTOM_THRESHOLD = 80;
 
-function Item({ item }: { item: DisplayItem }) {
+type Submit = (toolCallId: string, result: unknown) => void;
+
+function Item({ item, onSubmit }: { item: DisplayItem; onSubmit: Submit }) {
   switch (item.kind) {
     case 'user_message':
       return <Bubble variant="user">{item.text}</Bubble>;
@@ -23,9 +28,9 @@ function Item({ item }: { item: DisplayItem }) {
     case 'error':
       return <Bubble variant="error">{item.details}</Bubble>;
     case 'summary':
-      return <Text style={styles.muted}>{item.text}</Text>;
+      return <SummaryNote text={item.text} />;
     case 'exercise':
-      return <Text style={styles.muted}>{`Card: ${item.toolName} (not supported yet)`}</Text>;
+      return <CardHost item={item} onSubmit={onSubmit} />;
   }
 }
 
@@ -35,9 +40,17 @@ function isWaiting(items: DisplayItem[], isStreaming: boolean) {
   return !(last?.kind === 'assistant_text' && last.text.length > 0);
 }
 
-type Props = { items: DisplayItem[]; isStreaming: boolean };
+type Props = { items: DisplayItem[]; isStreaming: boolean; onSubmit?: Submit };
 
-export function MessageList({ items, isStreaming }: Props) {
+const noop: Submit = () => {};
+
+function isSilent(item: DisplayItem) {
+  return item.kind === 'exercise' && SILENT_TOOLS.has(item.toolName);
+}
+
+export function MessageList({ items, isStreaming, onSubmit = noop }: Props) {
+  const shown = items.filter((i) => !isSilent(i));
+  const silent = items.filter(isSilent);
   const list = useRef<FlatList<DisplayItem>>(null);
   const atBottom = useRef(true);
 
@@ -47,27 +60,29 @@ export function MessageList({ items, isStreaming }: Props) {
   }
 
   return (
-    <FlatList
-      ref={list}
-      testID="message-list"
-      style={styles.list}
-      contentContainerStyle={styles.content}
-      data={items}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <Item item={item} />}
-      ListFooterComponent={isWaiting(items, isStreaming) ? <WaitingDots /> : undefined}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      onContentSizeChange={() => {
-        if (atBottom.current) list.current?.scrollToEnd({ animated: false });
-      }}
-      keyboardShouldPersistTaps="handled"
-    />
+    <View style={styles.list}>
+      <FlatList
+        ref={list}
+        testID="message-list"
+        style={styles.list}
+        contentContainerStyle={styles.content}
+        data={shown}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <Item item={item} onSubmit={onSubmit} />}
+        ListFooterComponent={isWaiting(items, isStreaming) ? <WaitingDots /> : undefined}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        onContentSizeChange={() => {
+          if (atBottom.current) list.current?.scrollToEnd({ animated: false });
+        }}
+        keyboardShouldPersistTaps="handled"
+      />
+      {silent.map((item) => (item.kind === 'exercise' ? <CardHost key={item.id} item={item} onSubmit={onSubmit} /> : null))}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { paddingTop: 24, paddingHorizontal: 16, paddingBottom: 8, gap: spacing.messageGap },
-  muted: { color: colors.textMuted, fontSize: typeScale.small },
 });

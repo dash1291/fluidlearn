@@ -1,0 +1,25 @@
+import type { ExerciseComponent } from '@fluid/ui/types';
+
+import { LessonCard } from '@/cards/LessonCard';
+import { pendingCard } from '@/cards/PendingCard';
+import { VerdictRecorder } from '@/cards/verdicts';
+import { VocabularyCard } from '@/cards/VocabularyCard';
+
+export type CardComponent = ExerciseComponent;
+
+export const cardRegistry: Record<string, CardComponent> = {
+  show_lesson: LessonCard,
+  show_vocabulary: VocabularyCard,
+  record_answer_result: VerdictRecorder,
+  show_flashcard: pendingCard('Flashcard'),
+  show_pronunciation_drill: pendingCard('Pronunciation'),
+  show_multiple_choice: pendingCard('Multiple choice'),
+  show_fill_blank: pendingCard('Fill in the blank'),
+  show_translation: pendingCard('Translation'),
+  show_arrange: pendingCard('Arrange'),
+  ask_choice: pendingCard('Question'),
+  set_learning_plan: pendingCard('Learning plan'),
+  update_learning_plan: pendingCard('Learning plan'),
+};
+
+export const SILENT_TOOLS: ReadonlySet<string> = new Set(['record_answer_result']);
