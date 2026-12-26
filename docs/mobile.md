@@ -20,7 +20,7 @@ A separate Expo project (React Native, Expo Router) with its own `package.json` 
 | Jest mapping for `@fluid/ui` | `mobile/jest.config.js` |
 | OTA updates | `mobile/app.config.ts` (`updates.url`, `runtimeVersion`) |
 | Check script | `mobile/tool/check.sh` |
-| Tests | `mobile/src/__tests__/`, preset `jest-expo` in `mobile/package.json` |
+| Tests | `mobile/src/__tests__/`, config in `mobile/jest.config.js` (extends the `jest-expo` preset) |
 | Pull request check | `.github/workflows/mobile-check.yml` |
 | Git ignore rules | `mobile/.gitignore`, root `.gitignore` |
 | Upload filter for cloud builds | `.easignore` (repository root) |
@@ -30,7 +30,7 @@ A separate Expo project (React Native, Expo Router) with its own `package.json` 
 
 - Install packages with `npx expo install` so versions match the SDK.
 - Only public values are read by the app (`EXPO_PUBLIC_*`); no secret goes in the app or in `app.config.ts`.
-- `tool/check.sh`, run from `mobile/`, stops at the first failure: `tsc --noEmit`, `expo lint`, `jest`, `expo-doctor`, `expo install --check`, `expo export --platform android` (to a temporary folder outside the repository). The workflow runs it on pull requests that touch `mobile/**`.
+- `tool/check.sh`, run from `mobile/`, stops at the first failure: a guard that fails when `package-lock.json` contains `git+ssh` (the `@fluid/ui` entry must be `git+https`), `tsc --noEmit`, `expo lint`, `jest`, `expo-doctor`, `expo install --check`, `expo export --platform android` (to a temporary folder outside the repository). The workflow runs it on pull requests that touch `mobile/**`.
 - Auth flow: `getSupabase()` builds the client on first use (a missing `EXPO_PUBLIC_SUPABASE_*` value throws then, not at import) with `expo-sqlite` local storage and auto-refresh tied to `AppState`. `AuthProvider` holds the session from `getSession()` and `onAuthStateChange`; `getAccessToken()` reads the latest session's token on every call. `useLesson` sends `Authorization: Bearer <token>` through `getRequestHeaders`, read per send.
 - Two sign-in paths. Google: `@react-native-google-signin/google-signin` (free module) gives an ID token, which `login.tsx` passes to `supabase.auth.signInWithIdToken`; needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Test learner: email and password form, rendered only when `EXPO_PUBLIC_ENABLE_TEST_LEARNER` is `'1'`; `eas.json` sets it on the `development` profile only, so `preview` and `production` builds do not show it. No password is stored in the repository.
 - Env names (all public, set per build profile as EAS environment variables): `EXPO_PUBLIC_API_URL` (no trailing slash needed), `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_ENABLE_TEST_LEARNER`.
