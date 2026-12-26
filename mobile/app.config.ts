@@ -28,7 +28,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-sqlite',
-    'expo-audio',
+    ['expo-audio', { enableBackgroundPlayback: false }],
     [
       'expo-splash-screen',
       {
