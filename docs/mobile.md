@@ -6,7 +6,7 @@ A separate Expo project (React Native, Expo Router) with its own `package.json` 
 
 | Concept | Where |
 |---|---|
-| App name `Fluid`, slug `fluid`, Expo project id | `mobile/app.config.ts` (`extra.eas.projectId`) |
+| App name `Fluid`, slug `fluid`, Android application id `com.fluidlearn`, Expo project id | `mobile/app.config.ts` (`android.package`, `extra.eas.projectId`) |
 | Build profiles | `mobile/eas.json` (`development`, `preview`, `production`) |
 | Routes | `mobile/src/app/` (`_layout.tsx`, `index.tsx`); alias `@/*` is `src/*` in `mobile/tsconfig.json` |
 | Public env names | `mobile/.env.example` |
@@ -33,6 +33,5 @@ A separate Expo project (React Native, Expo Router) with its own `package.json` 
 
 ## Not there yet
 
-- No Android application id (`android.package`): the owner chooses it; the first cloud build needs it.
 - `eas init`, any `eas build`, `runtimeVersion` and `updates.url` (written by `eas update:configure`), and `autoIncrement` on `production` are not set up.
 - The website's CI: the workflow covers `mobile/` only.

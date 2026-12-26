@@ -12,6 +12,7 @@ const config: ExpoConfig = {
     icon: './assets/expo.icon',
   },
   android: {
+    package: 'com.fluidlearn',
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/images/android-icon-foreground.png',
