@@ -36,6 +36,8 @@ module.exports = defineConfig([
       'src/__tests__/cards/verdicts.test.tsx',
       'src/__tests__/cards/optionState.test.ts',
       'src/__tests__/agent/resultText.test.ts',
+      'src/__tests__/memory/vocabulary.test.ts',
+      'src/__tests__/time/formatStudyTime.test.ts',
     ],
     rules: {
       'no-restricted-imports': ['error', { paths: [fluidUiPath], patterns: [fluidUiPattern] }],

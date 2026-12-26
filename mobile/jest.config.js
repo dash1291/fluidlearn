@@ -3,6 +3,8 @@ const preset = require('jest-expo/jest-preset');
 module.exports = {
   ...preset,
   setupFiles: [...(preset.setupFiles ?? []), '<rootDir>/jest.setup.js'],
+  // Website files read by drift tests sit outside mobile/ and need its Babel helpers.
+  modulePaths: ['<rootDir>/node_modules'],
   moduleNameMapper: {
     ...preset.moduleNameMapper,
     // @fluid/ui's exports map has only "import" and "types" conditions; Jest resolves "require".
