@@ -1,10 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getLanguage } from '@/lang-app/config'
-import { practiceMaterial } from '@/lang-app/practice/material'
-import { learnSummaryFrom } from '@/lang-app/practice/learnSummary'
-import { resolvePracticeSession } from '@/lang-app/practice/resolve'
-import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
-import type { LanguageMemoryData } from '@/lang-app/memory/types'
+import { loadPracticeBootstrap } from '@/lang-app/practice/bootstrap'
 import { createClient } from '@/lib/supabase/server'
 import { Footer } from '@/app/components/Footer'
 import { LearnHeader } from '../LearnHeader'
@@ -25,55 +21,28 @@ export default async function PracticePage({ params }: Props) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 
-  const compactionsPending = createSupabaseCompactionStore(supabase).listForLanguage(user.id, lang.code)
-
-  const [resolved, memResult, convResult, timeResult, compactions] = await Promise.all([
-    resolvePracticeSession({ supabase, userId: user.id, language: lang.code, compactions: compactionsPending }),
-    supabase
-      .from('language_memory')
-      .select('data')
-      .eq('user_id', user.id)
-      .eq('language', lang.code)
-      .maybeSingle(),
-    supabase
-      .from('conversation_history')
-      .select('messages')
-      .eq('user_id', user.id)
-      .eq('language', lang.code)
-      .maybeSingle(),
-    supabase
-      .from('language_time')
-      .select('total_seconds')
-      .eq('user_id', user.id)
-      .eq('language', lang.code)
-      .maybeSingle(),
-    compactionsPending.catch(() => []),
-  ])
-  if (resolved.status === 'unauthenticated') redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
-
-  const initialTotalSeconds = timeResult.data?.total_seconds ?? 0
-  const memory = (memResult.data?.data as LanguageMemoryData | undefined) ?? null
-  const material = practiceMaterial({ memory, compactions })
+  const bootstrap = await loadPracticeBootstrap(supabase, user.id, lang.code)
+  if (!bootstrap) redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
       <LearnHeader
         language={lang}
         active="practice"
-        initialTotalSeconds={initialTotalSeconds}
+        initialTotalSeconds={bootstrap.initialTotalSeconds}
       />
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <PracticeClient
-          key={resolved.session.id}
+          key={bootstrap.sessionId}
           language={lang.code}
           languageName={lang.name}
-          sessionId={resolved.session.id}
-          initialSize={resolved.session.items.length}
-          initialMessages={resolved.session.messages}
-          initialAnswered={resolved.session.results.length}
-          initialMemory={memory}
-          learnSummary={learnSummaryFrom(convResult.data?.messages as unknown[] | null | undefined)}
-          material={material}
+          sessionId={bootstrap.sessionId}
+          initialSize={bootstrap.initialSize}
+          initialMessages={bootstrap.initialMessages}
+          initialAnswered={bootstrap.initialAnswered}
+          initialMemory={bootstrap.initialMemory}
+          learnSummary={bootstrap.learnSummary}
+          material={bootstrap.material}
         />
       </div>
       <Footer />
