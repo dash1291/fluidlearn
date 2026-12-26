@@ -70,7 +70,7 @@ describe('ArrangeCard', () => {
   });
 
   it('skipped: an empty zone with a faded dash, no pool, no band', async () => {
-    await render(card({ submitted: true, result: { skipped: true } }, { correct: false }));
+    await render(card({ submitted: true, result: { skipped: true } as never }, { correct: false }));
     expect(screen.getByText('—')).toHaveStyle({ opacity: faded });
     expect(screen.queryAllByTestId(/^placed-/)).toHaveLength(0);
     expect(screen.queryAllByTestId(/^available-/)).toHaveLength(0);

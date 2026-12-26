@@ -74,7 +74,7 @@ describe('FillBlankCard', () => {
   });
 
   it('skipped: ___ in the muted style and no band', async () => {
-    await render(card({ submitted: true, result: { skipped: true } }, { correct: false }));
+    await render(card({ submitted: true, result: { skipped: true } as never }, { correct: false }));
     expect(screen.getByText('___')).toHaveStyle({ color: colors.textMuted, borderBottomColor: colors.border });
     expect(screen.queryByTestId('feedback-band')).toBeNull();
   });

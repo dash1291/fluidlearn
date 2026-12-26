@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { idlePlanActions, type PlanDesignActions } from '@/agent/usePlanDesign';
 import { streamResponse } from '../../../testing/fakeStream';
 import { cardStream, LessonHarness } from '../../../testing/wire';
 
@@ -15,12 +16,12 @@ beforeEach(() => {
   (globalThis as { fetch: unknown }).fetch = fetchMock;
 });
 
-async function showCard(toolName: string, args: Record<string, unknown>) {
+async function showCard(toolName: string, args: Record<string, unknown>, plan?: PlanDesignActions) {
   fetchMock.mockImplementationOnce(async () => streamResponse(cardStream('call_1', toolName, args)));
   fetchMock.mockImplementation(async () => streamResponse({ description: 'done', chunks: ['data: {"type":"done","messages":[]}\n\n'] }));
-  await render(<LessonHarness />);
+  await render(<LessonHarness plan={plan} />);
   await waitFor(() => expect(screen.getByTestId('card-frame')).toBeTruthy());
-  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 }
 
 // The toolResult the hook posts after the learner answers.
@@ -85,5 +86,24 @@ describe('answered cards over the wire', () => {
     const r = await sentToolResult();
     expect(r.details).toEqual({ rating: 'hard' });
     expect(r.content).toEqual([{ type: 'text', text: 'User self-rating: hard' }]);
+  });
+
+  it('set_learning_plan posts { accepted: true } with the default text', async () => {
+    const plan: PlanDesignActions = {
+      ...idlePlanActions,
+      storedPlan: () => ({ goal: 'Talk', milestones: [{ id: 'm', title: 'M', units: [{ id: 'u', title: 'U', detail: {} }] }] }),
+    };
+    await showCard('set_learning_plan', { goal: 'Talk', isDefault: false, level: 'beginner' }, plan);
+    await fireEvent.press(screen.getByText('Start Learning'));
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ accepted: true });
+    expect(r.content).toEqual([{ type: 'text', text: '{"accepted":true}' }]);
+  });
+
+  it('update_learning_plan acknowledges itself with { accepted: true } when the next unit is ready', async () => {
+    await showCard('update_learning_plan', { completedUnitId: 'u1' });
+    const r = await sentToolResult();
+    expect(r.details).toEqual({ accepted: true });
+    expect(r.content).toEqual([{ type: 'text', text: '{"accepted":true}' }]);
   });
 });

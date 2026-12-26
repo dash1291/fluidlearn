@@ -10,7 +10,7 @@ const base = { front: 'neeru', back: 'water', pronunciation: 'nee-roo', context:
 function card(input: object, props: Partial<React.ComponentProps<typeof FlashcardCard>> = {}) {
   return (
     <LessonProvider value={{ languageName: 'Kannada' }}>
-      <FlashcardCard input={input} submitted={false} onSubmit={jest.fn()} {...props} />
+      <FlashcardCard input={input as never} submitted={false} onSubmit={jest.fn()} {...props} />
     </LessonProvider>
   );
 }
@@ -99,7 +99,7 @@ describe('FlashcardCard', () => {
   });
 
   it('skipped: completed frame, no label, no ratings', async () => {
-    await render(card({ ...base, mode: 'reading' }, { submitted: true, result: { skipped: true } }));
+    await render(card({ ...base, mode: 'reading' }, { submitted: true, result: { skipped: true } as never }));
     expect(screen.queryByText(/Rated/)).toBeNull();
     expect(screen.queryByTestId('feedback-band')).toBeNull();
     expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.completed });

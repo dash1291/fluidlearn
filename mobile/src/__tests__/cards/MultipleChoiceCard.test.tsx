@@ -84,7 +84,7 @@ describe('MultipleChoiceCard', () => {
 
   it('skipped: all options disabled and no band', async () => {
     const onSubmit = jest.fn();
-    await render(card({ submitted: true, result: { skipped: true }, onSubmit }, { correct: false }));
+    await render(card({ submitted: true, result: { skipped: true } as never, onSubmit }, { correct: false }));
     for (const i of [0, 1, 2]) expect(option(i)).toHaveStyle({ opacity: faded, borderColor: colors.border });
     expect(screen.queryByTestId('feedback-band')).toBeNull();
     await fireEvent.press(option(0));

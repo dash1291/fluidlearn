@@ -1,4 +1,6 @@
 import { useLesson } from '@/agent/useLesson';
+import type { PlanDesignActions } from '@/agent/usePlanDesign';
+import { LessonProvider } from '@/cards/lessonContext';
 import { VerdictProvider } from '@/cards/verdicts';
 import { MessageList } from '@/screens/learn/MessageList';
 
@@ -17,15 +19,17 @@ export function cardStream(toolCallId: string, toolName: string, args: Record<st
   };
 }
 
-export function LessonHarness() {
+export function LessonHarness({ plan }: { plan?: PlanDesignActions }) {
   const { displayItems, isStreaming, submitExerciseResult } = useLesson({
     language: 'kannada',
     languageName: 'Kannada',
     initialMessages: [],
   });
   return (
-    <VerdictProvider>
-      <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
-    </VerdictProvider>
+    <LessonProvider value={{ languageName: 'Kannada', plan }}>
+      <VerdictProvider>
+        <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
+      </VerdictProvider>
+    </LessonProvider>
   );
 }

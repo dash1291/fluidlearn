@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { PlanDesignActions } from '@/agent/usePlanDesign';
+import { idlePlanActions, type PlanDesignActions } from '@/agent/usePlanDesign';
 
 type Lesson = { languageName?: string; plan?: PlanDesignActions };
 
@@ -12,6 +12,6 @@ export function useLanguageName(): string {
   return useContext(LessonContext).languageName ?? 'the target language';
 }
 
-export function usePlanActions(): PlanDesignActions | undefined {
-  return useContext(LessonContext).plan;
+export function usePlanActions(): PlanDesignActions {
+  return useContext(LessonContext).plan ?? idlePlanActions;
 }

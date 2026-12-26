@@ -4,6 +4,7 @@ import { ArrangeCard } from '@/cards/ArrangeCard';
 import { ChoiceCard } from '@/cards/ChoiceCard';
 import { FillBlankCard } from '@/cards/FillBlankCard';
 import { FlashcardCard } from '@/cards/FlashcardCard';
+import { LearningPlanCard } from '@/cards/LearningPlanCard';
 import { LessonCard } from '@/cards/LessonCard';
 import { MultipleChoiceCard } from '@/cards/MultipleChoiceCard';
 import { pendingCard } from '@/cards/PendingCard';
@@ -24,8 +25,8 @@ export const cardRegistry: Record<string, CardComponent> = {
   show_translation: TranslationCard,
   show_arrange: ArrangeCard,
   ask_choice: ChoiceCard,
-  set_learning_plan: pendingCard('Learning plan'),
-  update_learning_plan: pendingCard('Learning plan'),
+  set_learning_plan: LearningPlanCard,
+  update_learning_plan: LearningPlanCard,
 };
 
 export const SILENT_TOOLS: ReadonlySet<string> = new Set(['record_answer_result']);

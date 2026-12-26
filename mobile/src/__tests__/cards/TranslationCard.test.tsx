@@ -73,7 +73,7 @@ describe('TranslationCard', () => {
   });
 
   it('skipped: a dash in the muted box and no band', async () => {
-    await render(card({ submitted: true, result: { skipped: true } }, { correct: false }));
+    await render(card({ submitted: true, result: { skipped: true } as never }, { correct: false }));
     expect(screen.getByText('—')).toHaveStyle({ color: colors.textMuted });
     expect(screen.getByTestId('translation-result')).toHaveStyle({ borderColor: colors.border });
     expect(screen.queryByTestId('feedback-band')).toBeNull();

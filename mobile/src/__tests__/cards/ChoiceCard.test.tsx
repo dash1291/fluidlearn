@@ -44,7 +44,7 @@ describe('ChoiceCard', () => {
 
   it('skipped: disabled options inside the completed frame, no collapse, no band', async () => {
     const onSubmit = jest.fn();
-    await render(<ChoiceCard input={input} submitted result={{ skipped: true }} onSubmit={onSubmit} />);
+    await render(<ChoiceCard input={input} submitted result={{ skipped: true } as never} onSubmit={onSubmit} />);
     expect(screen.getByText('What next?')).toBeTruthy();
     expect(screen.getByTestId('card-frame')).toHaveStyle({ backgroundColor: colors.completed });
     expect(screen.getByTestId('choice-option-0')).toHaveStyle({ opacity: faded });
