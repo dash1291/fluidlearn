@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react-native';
 import LearnRoute from '@/app/learn/[language]/index';
 import PracticeRoute from '@/app/learn/[language]/practice';
 
-let mockParams: { language: string } = { language: 'kannada' };
+let mockParams: { language: string; again?: string; practiceSession?: string } = { language: 'kannada' };
 const mockUseLesson = jest.fn();
 
 jest.mock('@/agent/useLesson', () => ({
@@ -21,6 +21,10 @@ jest.mock('@/api/bootstrap', () => ({
   ...jest.requireActual('@/api/bootstrap'),
   fetchLearnBootstrap: async () => ({ initialMessages: [] }),
 }));
+const mockStartPractice = jest.fn();
+jest.mock('@/api/practice', () => ({
+  startPracticeSession: (...args: unknown[]) => mockStartPractice(...args),
+}));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: jest.fn(), getAccessToken: () => null }) }));
 jest.mock('expo-router', () => {
   return {
@@ -33,6 +37,8 @@ jest.mock('expo-router', () => {
 
 beforeEach(() => {
   mockUseLesson.mockReset();
+  mockStartPractice.mockReset();
+  mockStartPractice.mockResolvedValue({ empty: true, initialTotalSeconds: 0 });
   mockParams = { language: 'kannada' };
 });
 
@@ -55,10 +61,18 @@ describe('learn routes', () => {
     expect(mockUseLesson).not.toHaveBeenCalled();
   });
 
-  it('renders the practice placeholder inside the header', async () => {
+  it('renders the practice screen inside the header and starts a session for the route language', async () => {
     await render(<PracticeRoute />);
-    expect(screen.getByText('Practice arrives with M7')).toBeTruthy();
     expect(screen.getByTestId('mode-practice')).toBeTruthy();
+    await waitFor(() => expect(mockStartPractice).toHaveBeenCalledWith('kannada', expect.any(Function)));
+  });
+
+  it('starts a new practice session when the again param changes', async () => {
+    const { rerender } = await render(<PracticeRoute />);
+    await waitFor(() => expect(mockStartPractice).toHaveBeenCalledTimes(1));
+    mockParams = { language: 'kannada', again: '123' };
+    await rerender(<PracticeRoute />);
+    await waitFor(() => expect(mockStartPractice).toHaveBeenCalledTimes(2));
   });
 
   it('renders Language not found on the practice route for an unknown code', async () => {

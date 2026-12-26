@@ -2,10 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { getLanguage } from '@/config/languages';
 import { LanguageNotFound } from '@/screens/learn/LanguageNotFound';
-import { PracticePlaceholder } from '@/screens/learn/PracticePlaceholder';
+import { PracticeScreen } from '@/screens/practice/PracticeScreen';
 
 export default function PracticeRoute() {
-  const { language: code } = useLocalSearchParams<{ language: string }>();
+  const { language: code, again } = useLocalSearchParams<{ language: string; again?: string }>();
   const language = getLanguage(code);
-  return language ? <PracticePlaceholder language={language} /> : <LanguageNotFound />;
+  return language ? <PracticeScreen key={again ?? 'first'} language={language} /> : <LanguageNotFound />;
 }

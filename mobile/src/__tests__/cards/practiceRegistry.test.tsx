@@ -21,7 +21,7 @@ describe('practice registry entries', () => {
   });
 
   it('publishes a verdict from record_practice_result, live args and reloaded details alike', async () => {
-    const item = (input: object, result?: object) => ({
+    const item = (input: Record<string, unknown>, result?: Record<string, unknown>) => ({
       kind: 'exercise' as const,
       id: 'e',
       toolCallId: 'v1',
