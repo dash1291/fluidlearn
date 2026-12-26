@@ -20,11 +20,16 @@ export interface PracticeBootstrap {
   initialTotalSeconds: number
 }
 
+export interface PracticeBootstrapEmpty {
+  empty: true
+  initialTotalSeconds: number
+}
+
 export async function loadPracticeBootstrap(
   supabase: SupabaseClient,
   userId: string,
   language: string,
-): Promise<PracticeBootstrap | null> {
+): Promise<PracticeBootstrap | PracticeBootstrapEmpty | null> {
   const lang = getLanguage(language)
   if (!lang) throw new UnsupportedLanguageError(language)
 
@@ -38,6 +43,7 @@ export async function loadPracticeBootstrap(
     compactionsPending.catch(() => []),
   ])
   if (resolved.status === 'unauthenticated') return null
+  if (resolved.status === 'empty') return { empty: true, initialTotalSeconds: timeResult.data?.total_seconds ?? 0 }
 
   const memory = (memResult.data?.data as LanguageMemoryData | undefined) ?? null
   return {

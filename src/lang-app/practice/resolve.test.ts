@@ -19,12 +19,21 @@ const args = (store: ReturnType<typeof createMemoryPracticeStore>, compactions: 
 })
 
 describe('resolveSession', () => {
-  it('creates a new row with no items when there is no unfinished session', async () => {
+  it('returns empty and creates no row when the pool is empty', async () => {
     const store = createMemoryPracticeStore()
 
     const out = await resolveSession(args(store))
 
-    expect(out).toMatchObject({ status: 'ready', resumed: false, session: { items: [], results: [], finishedAt: null } })
+    expect(out).toEqual({ status: 'empty' })
+    expect(store.sessions.size).toBe(0)
+  })
+
+  it('creates a 3-item session for a pool of 3', async () => {
+    const store = createMemoryPracticeStore()
+
+    const out = await resolveSession(args(store, [taught(3)]))
+
+    expect(out.status === 'ready' && out.session.items).toHaveLength(3)
     expect(store.sessions.size).toBe(1)
   })
 
@@ -43,7 +52,7 @@ describe('resolveSession', () => {
     const empty = await store.create('u1', 'kannada', 5)
     await store.saveMessages('u1', empty.id, [{ role: 'user', content: 'hi' }])
 
-    const out = await resolveSession(args(store))
+    const out = await resolveSession(args(store, [taught(6)]))
 
     expect(out).toMatchObject({ status: 'ready', resumed: false, session: { id: empty.id, messages: [] } })
     expect((await store.getById('u1', empty.id))!.messages).toEqual([])
@@ -55,9 +64,9 @@ describe('resolveSession', () => {
     const stuck = await createWithItems(store, 'u1', 'kannada', [word('w0')], 5)
     await store.abandon('u1', stuck.id, 6)
 
-    const out = await resolveSession(args(store))
+    const out = await resolveSession(args(store, [taught(6)]))
 
-    expect(out).toMatchObject({ status: 'ready', resumed: false, session: { items: [], abandonedAt: null } })
+    expect(out).toMatchObject({ status: 'ready', resumed: false, session: { abandonedAt: null } })
     expect(out.status === 'ready' && out.session.id).not.toBe(stuck.id)
     expect(store.sessions.size).toBe(2)
   })
@@ -67,7 +76,7 @@ describe('resolveSession', () => {
     const empty = await store.create('u1', 'kannada', 5)
     await store.abandon('u1', empty.id, 6)
 
-    const out = await resolveSession(args(store))
+    const out = await resolveSession(args(store, [taught(6)]))
 
     expect(out.status === 'ready' && out.session.id).not.toBe(empty.id)
     expect(store.sessions.size).toBe(2)
@@ -93,12 +102,15 @@ describe('resolveSession', () => {
     expect((await store.getById('u1', empty.id))!.items).toHaveLength(6)
   })
 
-  it('leaves the session without items when fewer than 5 items were learned', async () => {
+  it('returns empty for a reusable itemless session when the pool is empty, leaving its messages', async () => {
     const store = createMemoryPracticeStore()
+    const empty = await store.create('u1', 'kannada', 5)
+    await store.saveMessages('u1', empty.id, [{ role: 'user', content: 'hi' }])
 
-    const out = await resolveSession(args(store, [taught(4)]))
+    const out = await resolveSession(args(store))
 
-    expect(out.status === 'ready' && out.session.items).toEqual([])
+    expect(out).toEqual({ status: 'empty' })
+    expect((await store.getById('u1', empty.id))!.messages).toHaveLength(1)
   })
 
   it('does not choose again for a session that already has items', async () => {

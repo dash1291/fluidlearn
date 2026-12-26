@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLanguage } from '@/lang-app/config'
 import { loadPracticeBootstrap } from '@/lang-app/practice/bootstrap'
@@ -23,6 +24,18 @@ export default async function PracticePage({ params }: Props) {
 
   const bootstrap = await loadPracticeBootstrap(supabase, user.id, lang.code)
   if (!bootstrap) redirect(`/login?next=${encodeURIComponent(`/learn/${lang.code}/practice`)}`)
+  if ('empty' in bootstrap) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+        <LearnHeader language={lang} active="practice" initialTotalSeconds={bootstrap.initialTotalSeconds} />
+        <div style={{ flex: 1, overflow: 'auto' }}>
+          <p>Nothing to practise yet. Keep learning and come back.</p>
+          <Link className="btn-primary" href={`/learn/${lang.code}`}>Back to Learn</Link>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>

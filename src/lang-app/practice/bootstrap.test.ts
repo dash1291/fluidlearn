@@ -69,12 +69,28 @@ describe('loadPracticeBootstrap', () => {
   it('fewer than 5 pool items yields initialSize 0', async () => {
     resolve.mockResolvedValue({ status: 'ready', session: session([]), resumed: false })
     const out = await loadPracticeBootstrap(client({}), 'u1', 'spanish')
-    expect(out?.initialSize).toBe(0)
+    expect(out).toMatchObject({ initialSize: 0 })
   })
 
   it('returns null when the resolver reports unauthenticated', async () => {
     resolve.mockResolvedValue({ status: 'unauthenticated' })
     expect(await loadPracticeBootstrap(client({}), 'u1', 'spanish')).toBeNull()
+  })
+
+  it('returns { empty: true } with the study time and writes no row when the resolver reports empty', async () => {
+    resolve.mockResolvedValue({ status: 'empty' })
+    const write = vi.fn()
+    const supabase = {
+      from: (table: string) => {
+        const q: Record<string, unknown> = { insert: write, upsert: write, update: write, delete: write }
+        q.select = () => q
+        q.eq = () => q
+        q.maybeSingle = async () => ({ data: table === 'language_time' ? { total_seconds: 9 } : null })
+        return q
+      },
+    } as never
+    expect(await loadPracticeBootstrap(supabase, 'u1', 'spanish')).toEqual({ empty: true, initialTotalSeconds: 9 })
+    expect(write).not.toHaveBeenCalled()
   })
 
   it('throws the typed error for an unsupported language', async () => {

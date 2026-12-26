@@ -48,6 +48,13 @@ describe('POST /api/practice/session', () => {
     expect((await res.json()).initialSize).toBe(0)
   })
 
+  it('200 with { empty: true } when there is nothing to practise', async () => {
+    load.mockResolvedValue({ empty: true, initialTotalSeconds: 9 })
+    const res = await POST(req({ language: 'spanish' }))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ empty: true, initialTotalSeconds: 9 })
+  })
+
   it('401 when the resolver reports unauthenticated', async () => {
     load.mockResolvedValue(null)
     expect((await POST(req({ language: 'spanish' }))).status).toBe(401)
