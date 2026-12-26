@@ -1,9 +1,11 @@
-import type { DisplayItem } from '@fluid/ui/types';
+import type { DisplayItem, ExerciseComponentProps } from '@fluid/ui/types';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { FlatList } from 'react-native';
 
-import { VerdictProvider } from '@/cards/verdicts';
+import { cardRegistry } from '@/agent/cardRegistry';
+import { CardFrame } from '@/cards/CardFrame';
+import { useCardVerdict, VerdictProvider } from '@/cards/verdicts';
 import { MessageList } from '@/screens/learn/MessageList';
 
 const items: DisplayItem[] = [
@@ -48,6 +50,51 @@ describe('MessageList', () => {
 
     await fireEvent.press(screen.getByText('Got it'));
     expect(onSubmit).toHaveBeenCalledWith('c1', { acknowledged: true });
+  });
+
+  it('shows the FeedbackBand on the matching card once the verdict item publishes', async () => {
+    const saved = cardRegistry.show_fill_blank;
+    function ProbeCard({ submitted, result, toolCallId }: ExerciseComponentProps) {
+      const verdict = useCardVerdict(toolCallId);
+      return <CardFrame label="Probe" submitted={submitted} result={result} verdict={verdict} />;
+    }
+    cardRegistry.show_fill_blank = ProbeCard;
+    const card = {
+      kind: 'exercise' as const,
+      id: 'e',
+      toolCallId: 'c1',
+      toolName: 'show_fill_blank',
+      input: {},
+      submitted: true,
+      result: { answer: 'x' },
+    };
+    const verdict = {
+      kind: 'exercise' as const,
+      id: 'v',
+      toolCallId: 'c1-verdict',
+      toolName: 'record_answer_result',
+      input: { correct: false, correctForm: 'namaskara', correction: '', recorded: true, cardToolCallId: 'c1' },
+      submitted: false,
+    };
+    try {
+      const { rerender } = await render(
+        <VerdictProvider>
+          <MessageList items={[card]} isStreaming={false} />
+        </VerdictProvider>,
+      );
+      expect(screen.queryByTestId('feedback-band')).toBeNull();
+
+      await rerender(
+        <VerdictProvider>
+          <MessageList items={[card, verdict]} isStreaming={false} />
+        </VerdictProvider>,
+      );
+      expect(await screen.findByText('Not quite')).toBeTruthy();
+      expect(screen.getByText('Answer: namaskara')).toBeTruthy();
+      expect(screen.getAllByTestId('card-frame')).toHaveLength(1);
+    } finally {
+      cardRegistry.show_fill_blank = saved;
+    }
   });
 
   it('renders no row for the verdict item', async () => {

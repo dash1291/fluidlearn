@@ -50,6 +50,21 @@ describe('verdicts', () => {
     expect(screen.getByTestId('v-c1')).toHaveTextContent('none');
   });
 
+  it('publishes nothing when recorded is false even with a card id and a boolean correct', async () => {
+    await render(
+      <VerdictProvider>
+        <VerdictRecorder
+          input={{ correct: true, correctForm: 'a', correction: '', recorded: false, cardToolCallId: 'c1' }}
+          submitted={false}
+          toolCallId="c1-verdict"
+          onSubmit={jest.fn()}
+        />
+        <Show id="c1" />
+      </VerdictProvider>,
+    );
+    expect(screen.getByTestId('v-c1')).toHaveTextContent('none');
+  });
+
   it('publishes nothing when correct is not a boolean', async () => {
     await render(
       <VerdictProvider>
