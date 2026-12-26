@@ -1,6 +1,12 @@
+import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+
 const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions'
 
 export async function POST(req: Request) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   try {
     const formData = await req.formData()
 

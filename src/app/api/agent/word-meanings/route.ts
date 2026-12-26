@@ -1,7 +1,12 @@
 import { completeSimple, getEnvApiKey } from '@earendil-works/pi-ai'
 import { TUTOR_MODEL } from '@/lang-app/models'
+import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   const { languageName, words } = (await request.json()) as { languageName?: string; words?: unknown }
   const list = Array.isArray(words)
     ? words.filter((w): w is string => typeof w === 'string' && w.trim().length > 0).slice(0, 100)
