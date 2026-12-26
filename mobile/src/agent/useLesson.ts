@@ -2,10 +2,9 @@ import { useAgent } from '@fluid/ui/hooks';
 
 import { apiUrl, authHeaders } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
+import type { Language } from '@/config/languages';
 
-import { LESSON_LANGUAGE } from './lesson';
-
-export function useLesson() {
+export function useLesson(language: Pick<Language, 'code' | 'name'>) {
   const { getAccessToken } = useAuth();
 
   return useAgent({
@@ -15,8 +14,8 @@ export function useLesson() {
     initialMessages: [],
     startTrigger: '__lesson_start__',
     getRequestParams: () => ({
-      language: LESSON_LANGUAGE.code,
-      languageName: LESSON_LANGUAGE.name,
+      language: language.code,
+      languageName: language.name,
       memoryContext: '',
       plan: null,
     }),

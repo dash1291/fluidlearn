@@ -1,15 +1,25 @@
+import { View as MockView } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { DisplayItem } from '@fluid/ui/types';
 
+import { getLanguage } from '@/config/languages';
 import { LessonScreen } from '@/screens/learn/LessonScreen';
 
 const mockSendUserMessage = jest.fn();
 const mockSignOut = jest.fn();
+const kannada = getLanguage('kannada')!;
 let mockLesson: { displayItems: DisplayItem[]; isStreaming: boolean };
 
 jest.mock('@/agent/useLesson', () => ({
   useLesson: () => ({ ...mockLesson, sendUserMessage: mockSendUserMessage }),
 }));
+jest.mock('expo-router', () => {
+  return {
+    Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+      <MockView testID={`link:${href}`}>{children}</MockView>
+    ),
+  };
+});
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: mockSignOut }) }));
 
 beforeEach(() => {
@@ -34,7 +44,7 @@ describe('LessonScreen', () => {
         submitted: false,
       },
     ];
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     expect(screen.getByText('my question')).toBeTruthy();
     expect(screen.getByText('tutor words')).toBeTruthy();
@@ -48,14 +58,14 @@ describe('LessonScreen', () => {
       { kind: 'assistant_text', id: '2', text: 'partial', isStreaming: true },
     ];
     mockLesson.isStreaming = true;
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     expect(screen.getByTestId('streaming-indicator')).toBeTruthy();
   });
 
   it('disables Send while streaming', async () => {
     mockLesson.isStreaming = true;
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'hello');
     await fireEvent.press(screen.getByText('Send'));
@@ -64,7 +74,7 @@ describe('LessonScreen', () => {
   });
 
   it('disables Send when the input is empty', async () => {
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     await fireEvent.press(screen.getByText('Send'));
 
@@ -72,7 +82,7 @@ describe('LessonScreen', () => {
   });
 
   it('calls sendUserMessage with the typed text and clears the input', async () => {
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'hello');
     await fireEvent.press(screen.getByText('Send'));
@@ -82,7 +92,7 @@ describe('LessonScreen', () => {
   });
 
   it('calls signOut from the Sign out button', async () => {
-    await render(<LessonScreen />);
+    await render(<LessonScreen language={kannada} />);
 
     await fireEvent.press(screen.getByText('Sign out'));
 

@@ -33,10 +33,22 @@ beforeEach(() => {
 });
 
 describe('useLesson', () => {
+  it('sends the language it is given', async () => {
+    fetchMock.mockResolvedValue(streamResponse([{ type: 'done', messages: [] }]));
+
+    await renderHook(() => useLesson({ code: 'hindi', name: 'Hindi' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      language: 'hindi',
+      languageName: 'Hindi',
+    });
+  });
+
   it('posts the start trigger with the bearer token and the lesson params on mount', async () => {
     fetchMock.mockResolvedValue(streamResponse([{ type: 'done', messages: [] }]));
 
-    const { result } = await renderHook(() => useLesson());
+    const { result } = await renderHook(() => useLesson({ code: 'kannada', name: 'Kannada' }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
 
@@ -65,7 +77,7 @@ describe('useLesson', () => {
       ]),
     );
 
-    const { result } = await renderHook(() => useLesson());
+    const { result } = await renderHook(() => useLesson({ code: 'kannada', name: 'Kannada' }));
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
     await waitFor(() => expect(result.current.displayItems).toHaveLength(1));
 
@@ -89,7 +101,7 @@ describe('useLesson', () => {
       ]),
     );
 
-    const { result } = await renderHook(() => useLesson());
+    const { result } = await renderHook(() => useLesson({ code: 'kannada', name: 'Kannada' }));
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
 
     expect(result.current.displayItems).toHaveLength(1);
@@ -102,7 +114,7 @@ describe('useLesson', () => {
   it('reads the token again on each send', async () => {
     fetchMock.mockImplementation(async () => streamResponse([{ type: 'done', messages: [] }]));
 
-    const { result } = await renderHook(() => useLesson());
+    const { result } = await renderHook(() => useLesson({ code: 'kannada', name: 'Kannada' }));
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
 
     mockToken = 't2';
@@ -117,7 +129,7 @@ describe('useLesson', () => {
   it('shows an error event as an error item', async () => {
     fetchMock.mockResolvedValue(streamResponse([{ type: 'error', message: 'boom' }]));
 
-    const { result } = await renderHook(() => useLesson());
+    const { result } = await renderHook(() => useLesson({ code: 'kannada', name: 'Kannada' }));
     await waitFor(() => expect(result.current.displayItems).toHaveLength(1));
 
     expect(result.current.displayItems[0]).toMatchObject({ kind: 'error', details: 'boom' });

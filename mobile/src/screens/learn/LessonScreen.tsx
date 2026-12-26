@@ -1,28 +1,34 @@
 import type { DisplayItem } from '@fluid/ui/types';
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLesson } from '@/agent/useLesson';
-import { useAuth } from '@/auth/AuthProvider';
+import type { Language } from '@/config/languages';
+import { colors, radii, spacing, typeScale } from '@/theme/tokens';
+import { Bubble } from '@/ui/Bubble';
+import { Button } from '@/ui/Button';
+import { WaitingDots } from '@/ui/WaitingDots';
+
+import { LearnHeader } from './LearnHeader';
 
 function Item({ item }: { item: DisplayItem }) {
   switch (item.kind) {
     case 'user_message':
-      return <Text style={[styles.bubble, styles.user]}>{item.text}</Text>;
+      return <Bubble variant="user">{item.text}</Bubble>;
     case 'assistant_text':
       return (
-        <View style={styles.assistant}>
-          <Text style={styles.bubble}>{item.text}</Text>
+        <View>
+          <Bubble variant="assistant">{item.text}</Bubble>
           {item.isStreaming ? (
-            <Text testID="streaming-indicator" style={styles.muted}>
-              ...
-            </Text>
+            <View testID="streaming-indicator">
+              <WaitingDots />
+            </View>
           ) : null}
         </View>
       );
     case 'error':
-      return <Text style={styles.error}>{item.details}</Text>;
+      return <Bubble variant="error">{item.details}</Bubble>;
     case 'summary':
       return <Text style={styles.muted}>{item.text}</Text>;
     case 'exercise':
@@ -30,9 +36,8 @@ function Item({ item }: { item: DisplayItem }) {
   }
 }
 
-export function LessonScreen() {
-  const { displayItems, isStreaming, sendUserMessage } = useLesson();
-  const { signOut } = useAuth();
+export function LessonScreen({ language }: { language: Language }) {
+  const { displayItems, isStreaming, sendUserMessage } = useLesson(language);
   const [text, setText] = useState('');
   const canSend = !isStreaming && text.trim().length > 0;
 
@@ -44,11 +49,7 @@ export function LessonScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Pressable onPress={signOut}>
-          <Text style={styles.link}>Sign out</Text>
-        </Pressable>
-      </View>
+      <LearnHeader language={language} active="learn" />
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.listContent}
@@ -60,35 +61,41 @@ export function LessonScreen() {
         <TextInput
           style={styles.input}
           placeholder="Message"
+          placeholderTextColor={colors.textMuted}
           value={text}
           onChangeText={setText}
           onSubmitEditing={send}
         />
-        <Pressable
-          style={[styles.send, !canSend && styles.sendDisabled]}
-          disabled={!canSend}
-          onPress={send}>
-          <Text style={styles.sendText}>Send</Text>
-        </Pressable>
+        <Button label="Send" disabled={!canSend} onPress={send} />
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'flex-end', padding: 12 },
-  link: { color: '#208AEF', fontSize: 16 },
+  container: { flex: 1, backgroundColor: colors.surface },
   list: { flex: 1 },
-  listContent: { padding: 12, gap: 10 },
-  assistant: { alignSelf: 'flex-start', maxWidth: '85%' },
-  bubble: { fontSize: 16 },
-  user: { alignSelf: 'flex-end', textAlign: 'right', maxWidth: '85%' },
-  muted: { color: '#777', fontSize: 14 },
-  error: { color: '#c00', fontSize: 15 },
-  composer: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 8 },
-  input: { flex: 1, borderWidth: 1, borderColor: '#999', borderRadius: 6, padding: 10, fontSize: 16 },
-  send: { backgroundColor: '#208AEF', borderRadius: 6, paddingVertical: 12, paddingHorizontal: 16 },
-  sendDisabled: { opacity: 0.4 },
-  sendText: { color: '#fff', fontSize: 16 },
+  listContent: { paddingTop: 24, paddingHorizontal: 16, paddingBottom: 8, gap: spacing.messageGap },
+  muted: { color: colors.textMuted, fontSize: typeScale.small },
+  composer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.control,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
 });

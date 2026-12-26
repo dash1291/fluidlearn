@@ -1,5 +1,5 @@
-import { LessonScreen } from '@/screens/learn/LessonScreen';
+import { LanguagePickerScreen } from '@/screens/home/LanguagePickerScreen';
 
 export default function Index() {
-  return <LessonScreen />;
+  return <LanguagePickerScreen />;
 }
