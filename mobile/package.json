@@ -4,7 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.2.1",
-    "@fluid/ui": "github:dash1291/flUId#ce48286",
+    "@fluid/ui": "git+https://github.com/dash1291/flUId.git#ce48286",
     "@react-native-google-signin/google-signin": "^17.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
