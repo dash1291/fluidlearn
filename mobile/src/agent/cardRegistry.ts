@@ -7,6 +7,7 @@ import { FlashcardCard } from '@/cards/FlashcardCard';
 import { LearningPlanCard } from '@/cards/LearningPlanCard';
 import { LessonCard } from '@/cards/LessonCard';
 import { MultipleChoiceCard } from '@/cards/MultipleChoiceCard';
+import { PracticeScoreCard } from '@/cards/PracticeScoreCard';
 import { PronunciationCard } from '@/cards/PronunciationCard';
 import { TranslationCard } from '@/cards/TranslationCard';
 import { VerdictRecorder } from '@/cards/verdicts';
@@ -18,6 +19,8 @@ export const cardRegistry: Record<string, CardComponent> = {
   show_lesson: LessonCard,
   show_vocabulary: VocabularyCard,
   record_answer_result: VerdictRecorder,
+  record_practice_result: VerdictRecorder,
+  show_practice_summary: PracticeScoreCard,
   show_flashcard: FlashcardCard,
   show_pronunciation_drill: PronunciationCard,
   show_multiple_choice: MultipleChoiceCard,
@@ -29,4 +32,4 @@ export const cardRegistry: Record<string, CardComponent> = {
   update_learning_plan: LearningPlanCard,
 };
 
-export const SILENT_TOOLS: ReadonlySet<string> = new Set(['record_answer_result']);
+export const SILENT_TOOLS: ReadonlySet<string> = new Set(['record_answer_result', 'record_practice_result']);

@@ -36,9 +36,9 @@ describe('startPracticeSession', () => {
     expect(result).toEqual(bootstrap);
   });
 
-  it('returns { empty: true } as is', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ empty: true }));
-    expect(await startPracticeSession('kannada', () => 'tok')).toEqual({ empty: true });
+  it('returns the empty answer as is', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ empty: true, initialTotalSeconds: 40 }));
+    expect(await startPracticeSession('kannada', () => 'tok')).toEqual({ empty: true, initialTotalSeconds: 40 });
   });
 
   it('throws unauthorized on 401 and failed on other statuses and network errors', async () => {

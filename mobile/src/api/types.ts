@@ -24,7 +24,7 @@ export type PracticeBootstrap = {
   initialTotalSeconds: number;
 };
 
-// The session route answers { empty: true } when the pool has no items (ticket 90).
-export type PracticeSession = PracticeBootstrap | { empty: true };
+// The session route answers { empty: true, initialTotalSeconds } when the pool has no items (ticket 90).
+export type PracticeSession = PracticeBootstrap | { empty: true; initialTotalSeconds: number };
 
 export type PracticeProgress = { answered: number; size: number };
