@@ -135,7 +135,7 @@ With `practice_sessions` or one of its columns missing, the practice page and me
 **Change the split of new and review items.** Edit `NEW_PER_SESSION` and `REVIEW_PER_SESSION` in `src/lang-app/practice/pool.ts`; edit `SESSION_SIZE` only if the total changes (the three must add up). `practiceVerdict` in `facts.ts` reads `SESSION_SIZE` and `MIN_POOL` too ([practice-strategy.md](practice-strategy.md)). Then update:
 
 - `src/lang-app/practice/select.test.ts`: the case "takes 6 new and 4 review items when both pools are large" hard-codes the split, and so does the review count of 4 in the case "leaves out of review the items with a result in the most recent session"; that case needs as many fresh candidates as `NEW_PER_SESSION` so the review count is the one under test.
-- The prose that states the split: the rules bullet "A session is 10 items" in this page and `docs/adr/0001-code-chooses-practice-items.md`.
+- The prose that states the split: the rules bullet "A session is `min(10, pool size)` items" in this page and `docs/adr/0001-code-chooses-practice-items.md`.
 
 The prompt does not mention the split, and `MIN_POOL` only sets the `learn` verdict, not whether a session exists.
 
