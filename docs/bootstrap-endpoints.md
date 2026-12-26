@@ -29,6 +29,8 @@ Both routes use `createClient()` and `getUser()`, like the other routes.
 - The unsupported-language check throws `UnsupportedLanguageError`. Routes check first and answer 400; pages call `notFound()` before the loader.
 - A signed-out web visitor to Learn skips the loader and gets the empty defaults with `authenticated={false}`. A signed-out Practice visitor is redirected to login. `loadPracticeBootstrap` returns `null` if the resolver reports unauthenticated, and the route answers 401.
 - With fewer than 5 pool items the resolver still returns a session row with no items, so the Practice response is `200` with `initialSize: 0`. ADR 0001 says such a pool gives no session; the code creates an empty row. This is the existing behaviour and is not changed here.
+- The Learn route ignores a `practiceSession` value that is not a valid session id (`isSessionId`), as the page does.
+- The Practice route needs a JSON body with a string `language`; anything else is a 400.
 - The browser still sends its memory as `memoryContext` until the server owns it; the bootstrap does not change that.
 - Bearer-token sessions work on these routes once `createClient()` supports them; nothing in these routes depends on how.
 - New data for a page goes in the loader, not the page, so the mobile app gets it too.

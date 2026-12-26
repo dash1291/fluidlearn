@@ -33,6 +33,7 @@ describe('GET /api/learn/bootstrap', () => {
     const res = await GET(req(''))
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({ error: 'Unsupported language' })
+    expect(load).not.toHaveBeenCalled()
   })
 
   it('400 when language is unsupported', async () => {

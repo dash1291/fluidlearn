@@ -50,6 +50,16 @@ describe('learn page', () => {
     expect(find(tree, LearnHeader)!.props).toMatchObject({ active: 'learn', initialTotalSeconds: 7 })
   })
 
+  it('passes a valid practiceSession to the loader', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
+    load.mockResolvedValue({
+      language: 'spanish', languageName: 'Spanish', initialMessages: [], initialMemory: null,
+      initialExtractItems: [], practiceHandoff: null, practiceNudge: null, initialTotalSeconds: 0,
+    })
+    await render('11111111-1111-4111-8111-111111111111')
+    expect(load).toHaveBeenCalledWith(expect.anything(), 'u1', 'spanish', '11111111-1111-4111-8111-111111111111')
+  })
+
   it('keeps the signed-out defaults without calling the loader', async () => {
     getUser.mockResolvedValue({ data: { user: null } })
     const tree = await render()

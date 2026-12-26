@@ -23,7 +23,7 @@ A learner should neither keep learning without practising nor keep practising wi
 | Verdict | `practiceVerdict` in `src/lang-app/practice/facts.ts` |
 | Review-slot order | `orderReview` in `src/lang-app/practice/select.ts`, called by `selectPracticeItems` |
 | Learn nudge: verdict for a learner | `verdictFor`, `loadPracticeNudge` in `src/lang-app/practice/nudge.ts` |
-| Learn nudge: the fixed lines | `src/app/learn/[language]/LearnNudge.tsx`; the page computes the verdict in `src/app/learn/[language]/page.tsx` and passes `practiceNudge` through `LearnClient.tsx` |
+| Learn nudge: the fixed lines | `src/app/learn/[language]/LearnNudge.tsx`; `loadLearnBootstrap` (`src/lang-app/learn/bootstrap.ts`) computes the verdict, the page in `src/app/learn/[language]/page.tsx` passes `practiceNudge` through `LearnClient.tsx` |
 | Closing-line facts block | `promptFactsFor`, `factsSection` in `src/lang-app/practice/promptFacts.ts`; the closing-line rule in `getPracticePrompt` (`src/lang-app/practice/prompt.ts`); `loadHistory` in `src/app/api/practice/message/route.ts` sets `params.practiceFacts` |
 
 ## The rules
