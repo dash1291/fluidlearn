@@ -1,5 +1,6 @@
 import type { ExerciseComponent } from '@fluid/ui/types';
 
+import { ArrangeCard } from '@/cards/ArrangeCard';
 import { FillBlankCard } from '@/cards/FillBlankCard';
 import { LessonCard } from '@/cards/LessonCard';
 import { MultipleChoiceCard } from '@/cards/MultipleChoiceCard';
@@ -19,7 +20,7 @@ export const cardRegistry: Record<string, CardComponent> = {
   show_multiple_choice: MultipleChoiceCard,
   show_fill_blank: FillBlankCard,
   show_translation: TranslationCard,
-  show_arrange: pendingCard('Arrange'),
+  show_arrange: ArrangeCard,
   ask_choice: pendingCard('Question'),
   set_learning_plan: pendingCard('Learning plan'),
   update_learning_plan: pendingCard('Learning plan'),
