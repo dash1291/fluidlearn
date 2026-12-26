@@ -47,7 +47,7 @@ A separate Expo project (React Native, Expo Router) with its own `package.json` 
 - EAS CLI reads `.easignore` only from the repository root, and when it exists it replaces every `.gitignore`. It therefore copies the root and `mobile/` ignore rules (the `mobile/` ones with a `/mobile/` prefix where anchored) plus the website folders. Change a `.gitignore` and the `.easignore` must change with it.
 - A test file under `mobile/src/app/` becomes a route. Tests live in `mobile/src/__tests__/`.
 - `@fluid/ui` ships TypeScript source and its `exports` map has only `import` and `types` conditions. Metro resolves it; Jest does not, so `jest.config.js` maps the two subpaths to files and lets Babel transform the package. Keep that mapping in step with the package's exports.
-- `@fluid/ui` is installed from GitHub; the lockfile records an `ssh` URL for it. A machine without a GitHub SSH key cannot `npm ci` it.
+- `@fluid/ui` is installed from GitHub over https (`git+https://...#ce48286` in `package.json`). `npm install` rewrites its lockfile `resolved` entry to `git+ssh`, which Expo's cloud build cannot clone without a key: after any install that touches it, change that entry back to `git+https://github.com/...` by hand. `npm ci` keeps the https entry.
 - The `@react-native-google-signin/google-signin` config plugin is not in `app.config.ts`: without Firebase it throws unless given an `iosUrlScheme`, and it only edits iOS `Info.plist`. Android autolinks the module. Add the plugin with the iOS URL scheme when iOS starts.
 - `expo-doctor` is run with `npx` and is not a dependency of `mobile/`.
 
