@@ -179,4 +179,15 @@ describe('MessageList', () => {
       scrollToEnd.mockRestore();
     });
   });
+
+  it('shows the practice handoff pill with the area count, singular and plural', async () => {
+    const { rerender } = await render(<MessageList items={[]} isStreaming={false} handoffAreas={2} />);
+    expect(screen.getByTestId('handoff-pill')).toHaveTextContent('From practice session: 2 areas');
+
+    await rerender(<MessageList items={[]} isStreaming={false} handoffAreas={1} />);
+    expect(screen.getByTestId('handoff-pill')).toHaveTextContent('From practice session: 1 area');
+
+    await rerender(<MessageList items={[]} isStreaming={false} />);
+    expect(screen.queryByTestId('handoff-pill')).toBeNull();
+  });
 });

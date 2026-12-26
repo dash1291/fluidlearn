@@ -72,7 +72,7 @@ describe('LessonScreen', () => {
     expect(screen.getAllByTestId('waiting-dot')).toHaveLength(3);
     expect(screen.getByText('Kannada')).toBeTruthy();
     expect(mockUseLesson).not.toHaveBeenCalled();
-    expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function));
+    expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function), undefined);
   });
 
   it('gives the plan hook the bootstrap memory and a refresh that refetches it', async () => {
@@ -166,5 +166,20 @@ describe('LessonScreen', () => {
     await fireEvent.press(screen.getByText('Sign out'));
 
     expect(mockSignOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the practice session to the bootstrap and shows the handoff pill from its answer', async () => {
+    mockFetchBootstrap.mockResolvedValue({ ...bootstrap, practiceHandoff: { sessionId: 'p1', areaCount: 3 } });
+    await render(<LessonScreen language={kannada} practiceSession="p1" />);
+
+    expect(await screen.findByTestId('handoff-pill')).toHaveTextContent('From practice session: 3 areas');
+    expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function), 'p1');
+  });
+
+  it('shows no handoff pill without a handoff', async () => {
+    await render(<LessonScreen language={kannada} />);
+
+    await screen.findByPlaceholderText('Message your Kannada tutor...');
+    expect(screen.queryByTestId('handoff-pill')).toBeNull();
   });
 });

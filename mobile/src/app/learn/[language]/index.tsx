@@ -5,7 +5,7 @@ import { LanguageNotFound } from '@/screens/learn/LanguageNotFound';
 import { LessonScreen } from '@/screens/learn/LessonScreen';
 
 export default function LearnRoute() {
-  const { language: code } = useLocalSearchParams<{ language: string }>();
+  const { language: code, practiceSession } = useLocalSearchParams<{ language: string; practiceSession?: string }>();
   const language = getLanguage(code);
-  return language ? <LessonScreen language={language} /> : <LanguageNotFound />;
+  return language ? <LessonScreen key={practiceSession ?? 'none'} language={language} practiceSession={practiceSession} /> : <LanguageNotFound />;
 }

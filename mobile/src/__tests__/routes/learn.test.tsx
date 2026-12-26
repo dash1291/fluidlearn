@@ -17,9 +17,10 @@ jest.mock('@/agent/usePlanDesign', () => ({
   ...jest.requireActual('@/agent/usePlanDesign'),
   usePlanDesign: () => jest.requireActual('@/agent/usePlanDesign').idlePlanActions,
 }));
+const mockFetchBootstrap = jest.fn();
 jest.mock('@/api/bootstrap', () => ({
   ...jest.requireActual('@/api/bootstrap'),
-  fetchLearnBootstrap: async () => ({ initialMessages: [] }),
+  fetchLearnBootstrap: (...args: unknown[]) => mockFetchBootstrap(...args),
 }));
 const mockStartPractice = jest.fn();
 jest.mock('@/api/practice', () => ({
@@ -37,6 +38,8 @@ jest.mock('expo-router', () => {
 
 beforeEach(() => {
   mockUseLesson.mockReset();
+  mockFetchBootstrap.mockReset();
+  mockFetchBootstrap.mockResolvedValue({ initialMessages: [] });
   mockStartPractice.mockReset();
   mockStartPractice.mockResolvedValue({ empty: true, initialTotalSeconds: 0 });
   mockParams = { language: 'kannada' };
@@ -51,6 +54,12 @@ describe('learn routes', () => {
       ),
     );
     expect(screen.getByText('Kannada')).toBeTruthy();
+  });
+
+  it('reads the practiceSession route param and gives it to the bootstrap', async () => {
+    mockParams = { language: 'kannada', practiceSession: 'p9' };
+    await render(<LearnRoute />);
+    await waitFor(() => expect(mockFetchBootstrap).toHaveBeenCalledWith('kannada', expect.any(Function), 'p9'));
   });
 
   it('renders Language not found with a link home for an unknown code', async () => {

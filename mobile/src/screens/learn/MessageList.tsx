@@ -8,6 +8,7 @@ import { spacing } from '@/theme/tokens';
 import { Bubble } from '@/ui/Bubble';
 import { WaitingDots } from '@/ui/WaitingDots';
 
+import { HandoffNote } from './HandoffNote';
 import { SummaryNote } from './SummaryNote';
 import { TutorText } from './TutorText';
 
@@ -40,7 +41,7 @@ function isWaiting(items: DisplayItem[], isStreaming: boolean) {
   return !(last?.kind === 'assistant_text' && last.text.length > 0);
 }
 
-type Props = { items: DisplayItem[]; isStreaming: boolean; onSubmit?: Submit };
+type Props = { items: DisplayItem[]; isStreaming: boolean; onSubmit?: Submit; handoffAreas?: number | null };
 
 const noop: Submit = () => {};
 
@@ -48,7 +49,7 @@ function isSilent(item: DisplayItem) {
   return item.kind === 'exercise' && SILENT_TOOLS.has(item.toolName);
 }
 
-export function MessageList({ items, isStreaming, onSubmit = noop }: Props) {
+export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas = null }: Props) {
   const shown = items.filter((i) => !isSilent(i));
   const silent = items.filter(isSilent);
   const list = useRef<FlatList<DisplayItem>>(null);
@@ -61,6 +62,7 @@ export function MessageList({ items, isStreaming, onSubmit = noop }: Props) {
 
   return (
     <View style={styles.list}>
+      {handoffAreas === null ? null : <HandoffNote areaCount={handoffAreas} />}
       <FlatList
         ref={list}
         testID="message-list"

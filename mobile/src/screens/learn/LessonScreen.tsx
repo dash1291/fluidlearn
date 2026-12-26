@@ -53,7 +53,12 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <LessonProvider value={{ languageName: language.name, speechCode: language.speechCode, getAccessToken: () => token.current(), plan }}>
         <VerdictProvider>
-          <MessageList items={displayItems} isStreaming={isStreaming} onSubmit={submitExerciseResult} />
+          <MessageList
+            items={displayItems}
+            isStreaming={isStreaming}
+            onSubmit={submitExerciseResult}
+            handoffAreas={bootstrap.practiceHandoff?.areaCount ?? null}
+          />
         </VerdictProvider>
       </LessonProvider>
       <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
@@ -61,7 +66,7 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
   );
 }
 
-export function LessonScreen({ language }: { language: Language }) {
+export function LessonScreen({ language, practiceSession }: { language: Language; practiceSession?: string }) {
   const { getAccessToken, signOut } = useAuth();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -72,7 +77,7 @@ export function LessonScreen({ language }: { language: Language }) {
 
   useEffect(() => {
     let active = true;
-    fetchLearnBootstrap(language.code, () => auth.current.getAccessToken()).then(
+    fetchLearnBootstrap(language.code, () => auth.current.getAccessToken(), practiceSession).then(
       (bootstrap) => {
         if (active) setLoad({ status: 'ready', bootstrap });
       },
@@ -88,7 +93,7 @@ export function LessonScreen({ language }: { language: Language }) {
     return () => {
       active = false;
     };
-  }, [language.code, attempt]);
+  }, [language.code, practiceSession, attempt]);
 
   const retry = useCallback(() => {
     setLoad({ status: 'loading' });
