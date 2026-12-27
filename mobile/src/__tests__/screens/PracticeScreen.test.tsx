@@ -32,6 +32,7 @@ const bootstrap = (over: Partial<PracticeBootstrap> = {}): PracticeBootstrap => 
   ...over,
 });
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/usePractice', () => ({
   usePractice: (props: unknown) => {
     mockUsePractice(props);
@@ -73,6 +74,7 @@ describe('PracticeScreen', () => {
 
     expect(await screen.findByText('Nothing to practise yet. Keep learning and come back.')).toBeTruthy();
     expect(screen.getByText('Go to Learn')).toBeTruthy();
+    expect(screen.getByTestId('mode-practice')).toBeTruthy();
     expect(mockUsePractice).not.toHaveBeenCalled();
   });
 
@@ -156,16 +158,18 @@ describe('PracticeScreen', () => {
   it('never calls extract-taught', async () => {
     await render(<PracticeScreen language={kannada} />);
     await screen.findByText('1 of 5');
-    await fireEvent.press(screen.getByText('Vocabulary'));
+    await fireEvent.press(screen.getByLabelText('Vocabulary'));
     await act(async () => {});
     expect(mockExtract).not.toHaveBeenCalled();
   });
 
-  it('shows the study timer with the bootstrap total', async () => {
+  it('shows the session timer in the header and the bootstrap total in the menu', async () => {
     mockStart.mockResolvedValue(bootstrap({ initialTotalSeconds: 125 }));
     await render(<PracticeScreen language={kannada} />);
-    expect(await screen.findByText('Total 2m')).toBeTruthy();
-    expect(screen.getByText('This session 0:00')).toBeTruthy();
+    expect(await screen.findByText('0:00')).toBeTruthy();
+    expect(screen.queryByText(/This session/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Menu'));
+    expect(screen.getByText('Total studied 2m')).toBeTruthy();
   });
 
   it('reads the memory again when a turn completes', async () => {
@@ -182,7 +186,7 @@ describe('PracticeScreen', () => {
     const initialMemory = { vocabulary: { a: { word: 'oota', translation: 'meal', firstSeen: 1 } } };
     mockStart.mockResolvedValue(bootstrap({ initialMemory }));
     await render(<PracticeScreen language={kannada} />);
-    await fireEvent.press(await screen.findByText('Vocabulary'));
+    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
     expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
     expect(screen.getByText('meal')).toBeTruthy();
   });
@@ -191,6 +195,6 @@ describe('PracticeScreen', () => {
     mockStart.mockResolvedValue({ empty: true, initialTotalSeconds: 0 });
     await render(<PracticeScreen language={kannada} />);
     await screen.findByText('Go to Learn');
-    expect(screen.queryByText('Vocabulary')).toBeNull();
+    expect(screen.queryByLabelText('Vocabulary')).toBeNull();
   });
 });

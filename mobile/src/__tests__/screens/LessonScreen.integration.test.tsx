@@ -9,6 +9,7 @@ import { type StreamFixture, streamResponse } from '../../../testing/fakeStream'
 const mockFetchBootstrap = jest.fn();
 const tamil = getLanguage('tamil')!;
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/usePlanDesign', () => ({
   ...jest.requireActual('@/agent/usePlanDesign'),
   usePlanDesign: () => jest.requireActual('@/agent/usePlanDesign').idlePlanActions,

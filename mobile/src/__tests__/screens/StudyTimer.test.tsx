@@ -4,10 +4,11 @@ import { StudyTimer } from '@/screens/learn/StudyTimer';
 import { colors } from '@/theme/tokens';
 
 describe('StudyTimer', () => {
-  it('shows the session and the total in the website format', async () => {
-    await render(<StudyTimer sessionSeconds={65} totalSeconds={3725} />);
-    expect(screen.getByText('This session 1:05')).toBeTruthy();
-    expect(screen.getByText('Total 1h 2m')).toBeTruthy();
-    expect(screen.getByText('This session 1:05')).toHaveStyle({ color: colors.textMuted, fontSize: 13 });
+  it('shows only the session time as m:ss, muted, with no caption', async () => {
+    await render(<StudyTimer sessionSeconds={65} />);
+    expect(screen.getByText('1:05')).toHaveStyle({ color: colors.textMuted, fontSize: 13 });
+    expect(screen.getByTestId('study-timer')).toBeTruthy();
+    expect(screen.queryByText(/This session/)).toBeNull();
+    expect(screen.queryByText(/Total/)).toBeNull();
   });
 });

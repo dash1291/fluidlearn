@@ -19,11 +19,11 @@ import { Button } from '@/ui/Button';
 import { WaitingDots } from '@/ui/WaitingDots';
 
 import { VocabularyDrawer } from '../drawer/VocabularyDrawer';
+import { BottomBar } from './BottomBar';
 import { Composer } from './Composer';
 import { asNudge, LearnNudge } from './LearnNudge';
 import { LearnHeader } from './LearnHeader';
 import { MessageList } from './MessageList';
-import { StudyTimer } from './StudyTimer';
 
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; bootstrap: LearnBootstrap };
 
@@ -66,13 +66,14 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
       <LearnHeader
         language={language}
         active="learn"
+        sessionSeconds={time.sessionSeconds}
+        totalSeconds={time.totalSeconds}
         onOpenVocabulary={() => setVocabularyOpen(true)}
         onSignOut={() => {
           time.flush();
           signOut();
         }}
       />
-      <StudyTimer sessionSeconds={time.sessionSeconds} totalSeconds={time.totalSeconds} />
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <LessonProvider value={{ languageName: language.name, speechCode: language.speechCode, getAccessToken: getToken, plan }}>
           <VerdictProvider>
@@ -87,6 +88,7 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
         </LessonProvider>
         <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
       </KeyboardAvoidingView>
+      <BottomBar language={language.code} active="learn" />
       <VocabularyDrawer
         open={vocabularyOpen}
         onClose={() => setVocabularyOpen(false)}
@@ -136,7 +138,7 @@ export function LessonScreen({ language, practiceSession }: { language: Language
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {load.status === 'ready' ? (
         <Lesson language={language} bootstrap={load.bootstrap} />
       ) : (

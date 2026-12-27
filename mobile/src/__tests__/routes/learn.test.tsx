@@ -7,6 +7,7 @@ import PracticeRoute from '@/app/learn/[language]/practice';
 let mockParams: { language: string; again?: string; practiceSession?: string } = { language: 'kannada' };
 const mockUseLesson = jest.fn();
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/useLesson', () => ({
   useLesson: (...args: unknown[]) => {
     mockUseLesson(...args);
@@ -72,7 +73,7 @@ describe('learn routes', () => {
 
   it('renders the practice screen inside the header and starts a session for the route language', async () => {
     await render(<PracticeRoute />);
-    expect(screen.getByTestId('mode-practice')).toBeTruthy();
+    expect(await screen.findByTestId('mode-practice')).toBeTruthy();
     await waitFor(() => expect(mockStartPractice).toHaveBeenCalledWith('kannada', expect.any(Function)));
   });
 

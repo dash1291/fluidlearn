@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { getLanguage } from '@/config/languages';
 import { LearnHeader } from '@/screens/learn/LearnHeader';
-import { colors } from '@/theme/tokens';
 
 const mockSignOut = jest.fn();
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: mockSignOut }) }));
@@ -26,25 +25,37 @@ describe('LearnHeader', () => {
     expect(screen.getByLabelText('Back')).toBeTruthy();
   });
 
-  it('links both modes and marks the current route active', async () => {
+  it('has no mode switch and no Sign out text in the header', async () => {
     await render(<LearnHeader language={kannada} active="practice" />);
-    expect(screen.getByTestId('link:/learn/kannada')).toBeTruthy();
-    expect(screen.getByTestId('link:/learn/kannada/practice')).toBeTruthy();
-    expect(screen.getByTestId('mode-practice')).toHaveStyle({ backgroundColor: colors.accent });
+    expect(screen.queryByTestId('mode-practice')).toBeNull();
+    expect(screen.queryByTestId('mode-learn')).toBeNull();
+    expect(screen.queryByText('Sign out')).toBeNull();
   });
 
-  it('signs out', async () => {
-    await render(<LearnHeader language={kannada} active="learn" />);
+  it('shows the session timer as m:ss without a caption, only when given', async () => {
+    const { rerender } = await render(<LearnHeader language={kannada} active="learn" />);
+    expect(screen.queryByTestId('study-timer')).toBeNull();
+    await rerender(<LearnHeader language={kannada} active="learn" sessionSeconds={65} totalSeconds={3725} />);
+    expect(screen.getByText('1:05')).toBeTruthy();
+    expect(screen.queryByText(/This session/)).toBeNull();
+  });
+
+  it('opens the menu with the total and Sign out, and signs out', async () => {
+    mockSignOut.mockClear();
+    await render(<LearnHeader language={kannada} active="learn" sessionSeconds={5} totalSeconds={3725} />);
+    expect(screen.queryByText('Sign out')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Menu'));
+    expect(screen.getByText('Total studied 1h 2m')).toBeTruthy();
     await fireEvent.press(screen.getByText('Sign out'));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 
   it('shows the Vocabulary button only when it has a handler, and calls it', async () => {
     const { rerender } = await render(<LearnHeader language={kannada} active="learn" />);
-    expect(screen.queryByText('Vocabulary')).toBeNull();
+    expect(screen.queryByLabelText('Vocabulary')).toBeNull();
     const open = jest.fn();
     await rerender(<LearnHeader language={kannada} active="learn" onOpenVocabulary={open} />);
-    await fireEvent.press(screen.getByText('Vocabulary'));
+    await fireEvent.press(screen.getByLabelText('Vocabulary'));
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -52,6 +63,7 @@ describe('LearnHeader', () => {
     mockSignOut.mockClear();
     const out = jest.fn();
     await render(<LearnHeader language={kannada} active="learn" onSignOut={out} />);
+    await fireEvent.press(screen.getByLabelText('Menu'));
     await fireEvent.press(screen.getByText('Sign out'));
     expect(out).toHaveBeenCalledTimes(1);
     expect(mockSignOut).not.toHaveBeenCalled();

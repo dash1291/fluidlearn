@@ -20,10 +20,10 @@ import { Button } from '@/ui/Button';
 import { WaitingDots } from '@/ui/WaitingDots';
 
 import { VocabularyDrawer } from '../drawer/VocabularyDrawer';
+import { BottomBar } from '../learn/BottomBar';
 import { Composer } from '../learn/Composer';
 import { LearnHeader } from '../learn/LearnHeader';
 import { MessageList } from '../learn/MessageList';
-import { StudyTimer } from '../learn/StudyTimer';
 import { ProgressBar } from './ProgressBar';
 
 type Load =
@@ -73,13 +73,14 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
       <LearnHeader
         language={language}
         active="practice"
+        sessionSeconds={time.sessionSeconds}
+        totalSeconds={time.totalSeconds}
         onOpenVocabulary={() => setVocabularyOpen(true)}
         onSignOut={() => {
           time.flush();
           signOut();
         }}
       />
-      <StudyTimer sessionSeconds={time.sessionSeconds} totalSeconds={time.totalSeconds} />
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.progress}>
           <ProgressBar answered={progress.answered} size={progress.size} />
@@ -102,6 +103,7 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
         </LessonProvider>
         <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
       </KeyboardAvoidingView>
+      <BottomBar language={language.code} active="practice" />
       <VocabularyDrawer
         open={vocabularyOpen}
         onClose={() => setVocabularyOpen(false)}
@@ -168,7 +170,7 @@ export function PracticeScreen({ language }: { language: Language }) {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {load.status === 'ready' ? (
         <Practice
           key={load.bootstrap.sessionId}
@@ -196,6 +198,7 @@ export function PracticeScreen({ language }: { language: Language }) {
               </>
             ) : null}
           </View>
+          {load.status === 'empty' ? <BottomBar language={language.code} active="practice" /> : null}
         </>
       )}
     </SafeAreaView>

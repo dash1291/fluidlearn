@@ -30,6 +30,7 @@ const bootstrap: LearnBootstrap = {
   initialTotalSeconds: 0,
 };
 
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/useLesson', () => ({
   useLesson: (props: unknown) => {
     mockUseLesson(props);
@@ -133,11 +134,13 @@ describe('LessonScreen', () => {
     expect(mockFetchMemory).toHaveBeenCalledWith('kannada', expect.any(Function));
   });
 
-  it('shows the study timer with the bootstrap total', async () => {
+  it('shows the session timer in the header and the bootstrap total in the menu', async () => {
     mockFetchBootstrap.mockResolvedValue({ ...bootstrap, initialTotalSeconds: 3725 });
     await render(<LessonScreen language={kannada} />);
-    expect(await screen.findByText('Total 1h 2m')).toBeTruthy();
-    expect(screen.getByText('This session 0:00')).toBeTruthy();
+    expect(await screen.findByText('0:00')).toBeTruthy();
+    expect(screen.queryByText(/This session/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Menu'));
+    expect(screen.getByText('Total studied 1h 2m')).toBeTruthy();
   });
 
   it('shows the practice nudge from the bootstrap', async () => {
@@ -152,7 +155,7 @@ describe('LessonScreen', () => {
       initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }],
     });
     await render(<LessonScreen language={kannada} />);
-    await fireEvent.press(await screen.findByText('Vocabulary'));
+    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
     expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
     expect(screen.getByText('haalu')).toBeTruthy();
     expect(screen.getByText('milk')).toBeTruthy();
@@ -162,7 +165,7 @@ describe('LessonScreen', () => {
     mockExtract.mockResolvedValue([{ kind: 'word', text: 'neeru', meaning: 'water' }]);
     mockFetchBootstrap.mockResolvedValue({ ...bootstrap, initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }] });
     await render(<LessonScreen language={kannada} />);
-    await fireEvent.press(await screen.findByText('Vocabulary'));
+    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
     expect(await screen.findByText('neeru')).toBeTruthy();
     expect(screen.getByText('haalu')).toBeTruthy();
     expect(mockExtract).toHaveBeenCalledTimes(1);
@@ -187,6 +190,7 @@ describe('LessonScreen', () => {
       await act(async () => {
         jest.advanceTimersByTime(3000);
       });
+      await fireEvent.press(screen.getByLabelText('Menu'));
       await fireEvent.press(screen.getByText('Sign out'));
       expect(mockPostTime).toHaveBeenCalledWith('kannada', 3, expect.any(Function));
       expect(mockSignOut).toHaveBeenCalledTimes(1);
@@ -250,9 +254,10 @@ describe('LessonScreen', () => {
     expect(mockSubmitExercise).toHaveBeenCalledWith('c1', { acknowledged: true });
   });
 
-  it('calls signOut from the Sign out button', async () => {
+  it('calls signOut from the menu', async () => {
     await render(<LessonScreen language={kannada} />);
 
+    await fireEvent.press(screen.getByLabelText('Menu'));
     await fireEvent.press(screen.getByText('Sign out'));
 
     expect(mockSignOut).toHaveBeenCalledTimes(1);
