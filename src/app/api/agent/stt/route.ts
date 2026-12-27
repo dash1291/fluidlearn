@@ -3,6 +3,17 @@ import { createClient } from '@/lib/supabase/server'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions'
 
+const M4A_TYPES = ['audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/aac']
+
+// FormData gives an unnamed Blob the filename "blob", so only a name with an
+// extension counts as the client's own.
+function uploadName(audio: Blob): string {
+  const name = (audio as File).name
+  if (name && /\.[A-Za-z0-9]+$/.test(name)) return name
+  const type = audio.type.split(';')[0].trim().toLowerCase()
+  return M4A_TYPES.includes(type) ? 'audio.m4a' : 'audio.webm'
+}
+
 export async function POST(req: Request) {
   const supabase = await createClient()
   const { data } = await supabase.auth.getUser()
@@ -24,7 +35,7 @@ export async function POST(req: Request) {
     // ISO-639-1 language hint, which steers transcription far more reliably
     // than letting Whisper auto-detect (which misreads short Kannada clips).
     const groqForm = new FormData()
-    groqForm.append('file', audio, 'audio.webm')
+    groqForm.append('file', audio, uploadName(audio))
     groqForm.append('model', 'whisper-large-v3')
     groqForm.append('response_format', 'json')
     if (language) {
