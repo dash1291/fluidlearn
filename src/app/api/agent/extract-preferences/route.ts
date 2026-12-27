@@ -1,7 +1,12 @@
 import { completeSimple } from '@earendil-works/pi-ai'
 import { UTILITY_MODEL } from '@/lang-app/models'
+import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   const { newMessages, existingPreferences, languageName } = await request.json()
 
   // Pull user text from the new turn only
