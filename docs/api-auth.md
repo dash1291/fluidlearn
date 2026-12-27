@@ -9,15 +9,15 @@
 | Routes that check first and answer 401 `{ "error": "Not signed in" }`, before any other work (copy these for a route that calls a paid or rate-limited service) | `src/app/api/agent/stt/route.ts`, `tts/route.ts`, `word-meanings/route.ts`, `extract-preferences/route.ts` |
 | Routes that answer 401 `{ "error": "Not signed in" }` after validating params or body | `src/app/api/plan/route.ts`, `plan/roadmap/route.ts`, `plan/unit/route.ts`, `src/app/api/practice/abandon/route.ts`, `practice/progress/route.ts` |
 | Route that answers 401 `{ "ok": false }` (uses `Response.json`) | `src/app/api/agent/track-time/route.ts` |
-| Routes built on `createAgentRoute` (user checked in `loadHistory` and `saveHistory`, not at the top of the route) | `src/app/api/agent/message/route.ts` (`getUser` returns null: no history is loaded or saved, the model call still runs), `src/app/api/practice/message/route.ts` (`loadHistory` throws `Error('Not signed in.')`, `saveHistory` returns without saving) |
-| Routes that tolerate a missing user | `agent/extract-taught/route.ts` (answers `{ items: [] }`), `agent/search/route.ts` (answers `{ results: [] }`) |
+| Routes built on `createAgentRoute` | `src/app/api/agent/message/route.ts` (answers 401 `{ "error": "Not signed in" }` at the top of `POST`, before the agent runs), `src/app/api/practice/message/route.ts` (`loadHistory` throws `Error('Not signed in.')`, `saveHistory` returns without saving; no clean 401) |
+| Routes that answer 401 `{ "error": "Not signed in" }` (the app requires sign-in) | `agent/extract-taught/route.ts` (after the 400 check on `language`), `agent/search/route.ts` (after reading the body), `learn/memory/route.ts` (GET and PUT), `learn/bootstrap/route.ts` (before the language check), `practice/session/route.ts` (at the top, and again when the loader returns null) |
 | Tests for the four first-check routes | `route.test.ts` beside each route |
 
 ## The rules
 
 - A route that calls a paid or rate-limited outbound service (Groq, Google TTS, the model) checks the user before reading the body or form data and before any outbound call. The four routes in the first row do.
 - The signed-out answer is `401` with `{ "error": "Not signed in" }`.
-- `agent/message`, `agent/extract-taught` and `agent/search` serve the signed-out Learn path, so they answer without a user instead of 401.
+- Only `practice/message` has no clean 401. Every other route answers 401 when signed out; `extract-taught` returns `{ items: [] }` only when the marker column is unavailable, and `search` returns `{ results: [] }` only for a query under 2 characters.
 
 ## Tests
 

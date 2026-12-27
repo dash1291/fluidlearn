@@ -23,7 +23,7 @@ Practice is a second tutor session beside Learn. When a session opens, code choo
 | Why these rules | `docs/practice-strategy.md` (when to practise, the review order, the nudge), `docs/adr/0001-code-chooses-practice-items.md`, `docs/adr/0002-one-model-call-per-answer.md` |
 | Score card | `buildPracticeSummary` (`PRACTICE_SUMMARY_TOOL`) in `src/lang-app/practice/summary.ts`; `src/app/learn/[language]/practice/PracticeScoreCard.tsx`; per-answer card `src/app/learn/[language]/practice/PracticeVerdict.tsx` |
 | Learn handoff | `loadPracticeAreasBlock` in `src/lang-app/practice/areas.ts` (`PRACTICE_AREAS_TRIGGER`, `PRACTICE_AREAS_MESSAGE`); the score card links to `?practiceSession=<id>`, `src/app/learn/[language]/page.tsx` reads it, `src/app/learn/[language]/LearnClient.tsx` sends it as `practiceSessionId`, the `loadHistory` in `src/app/api/agent/message/route.ts` calls `loadPracticeAreasBlock` |
-| Learn grading through the tutor's verdict | `createLearnVerdictTool` (`record_answer_result`) in `src/lang-app/tools/learnVerdict.ts`; `createVerdictRecorder` in `src/lang-app/memory/verdictRecorder.ts`; card components `src/lang-app/tools/components/practiceVerdicts.tsx` |
+| Learn grading through the tutor's verdict | `createLearnVerdictTool` (`record_answer_result`) in `src/lang-app/tools/learnVerdict.ts`; `recordExerciseResult` in `src/lang-app/memory/progress.ts`; card components `src/lang-app/tools/components/practiceVerdicts.tsx` |
 | `show_multiple_choice` options reader (that tool only; accepts an array of strings or a JSON string of one) | `readMultipleChoiceOptions` in `src/lang-app/tools/multipleChoiceOptions.ts`; readers: `src/lang-app/tools/components/MultipleChoice.tsx` and `validateMultipleChoice` in `src/lang-app/tools/piDefinitions.ts` |
 | Compaction archive | `src/lang-app/practice/compactions.ts` (`recordCompaction`, `retryExtracts`, `parseExtract`, `CompactionStore`); table `learn_compactions`; the `compaction` function with `onCompact` in `src/app/api/agent/message/route.ts` |
 | The SQL | `README.md`: `practice_sessions`, `learn_compactions`, their policies and the `alter table` lines for existing databases |
@@ -88,7 +88,7 @@ Rules:
 - The extract route writes the `learn_compactions` row first and moves the marker last. With no new messages it makes no model call and writes nothing. A failed extract still writes a row with `extract` null, which `retryExtracts` picks up, and the marker moves.
 - Compaction extracts only the dropped messages after the marker, stores all dropped messages in the row, and moves the marker. When none are after it, the row gets an empty items extract so it is not retried.
 - The panel adds an extract item only when its text or `romanized` (through `normaliseKey`) matches no plan, card or practised entry or earlier item; existing entries are kept. Labels are unchanged: "From your units", "Introduced in lessons", "Practised in exercises".
-- A signed-out request to the extract route gets 200 with no items. If the column is missing, `readMarker` reports it unavailable: the route does nothing and compaction extracts every dropped message without moving a marker.
+- A signed-out request to the extract route gets 401. If the column is missing, `readMarker` reports it unavailable: the route does nothing and compaction extracts every dropped message without moving a marker.
 
 ## Pitfalls
 
@@ -144,7 +144,7 @@ The prompt does not mention the split, and `MIN_POOL` only sets the `learn` verd
 A graded card (one whose answer the tutor records a verdict for) also needs:
 
 - The component: a "Submit" button, Enter through `shouldSubmitOnKey` (the rule in the "Submit" bullet above), and a result that includes `toolCallId`, since the verdict attaches by it (see `FillBlank.tsx`).
-- The tool name in `TUTOR_GRADED_TOOLS` (`src/lang-app/memory/verdictRecorder.ts`); without it Learn records the answer immediately, without the tutor's verdict.
+- The tool name in `TUTOR_GRADED_TOOLS` (`src/lang-app/memory/progress.ts`); without it Learn records the answer immediately, without the tutor's verdict.
 - A case in `formatPracticeResult` (`src/lang-app/practice/resultText.ts`), used as `formatResult` by both `PracticeClient.tsx` and `LearnClient.tsx`, with a test in `resultText.test.ts`.
 - The Learn tutor prompt `src/lang-app/system-prompt.ts` (the "Tool Selection Guide" list and the graded-card line under "Reading Exercise Results") and the card list in the description of `learnVerdict.ts`.
 - In `prompt.ts`, the card list in the first bullet of "How the Session Runs" (the one that names `show_fill_blank`, `show_translation`, `show_arrange`, `show_multiple_choice`).

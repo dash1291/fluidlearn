@@ -27,9 +27,9 @@
 
 ## How to extend it
 
-A route that already calls `createClient()` accepts a bearer session with no change. Its signed-out answer is its own: most answer 401 `{ error: 'Not signed in' }`, but `agent/search` and `agent/extract-taught` answer empty results, `agent/track-time` answers 401 `{ ok: false }`, and `practice/message` throws.
+A route that already calls `createClient()` accepts a bearer session with no change. Its signed-out answer is its own: most answer 401 `{ error: 'Not signed in' }`, but `agent/track-time` answers 401 `{ ok: false }` and `practice/message` throws.
 
-A route with no sign-in check (`stt`, `tts`, `word-meanings`, `extract-preferences`) needs the check added in the route, as in `src/app/api/plan/route.ts`:
+A route with no sign-in check needs the check added in the route, as in `src/app/api/plan/route.ts`:
 
 ```ts
 const supabase = await createClient()
