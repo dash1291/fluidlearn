@@ -1,6 +1,6 @@
 import type { CompactionRecord } from './compactions'
 import { itemFacts, type ItemFacts } from './facts'
-import { countedSessions, keyOfSessionItem, MIN_POOL, NEW_PER_SESSION, REVIEW_PER_SESSION, SESSION_SIZE, type PoolItem, poolFrom } from './pool'
+import { countedSessions, keyOfSessionItem, NEW_PER_SESSION, SESSION_SIZE, type PoolItem, poolFrom } from './pool'
 import type { PracticeItem, PracticeSession } from './types'
 
 export { itemKey, MIN_POOL, NEW_PER_SESSION, poolFrom, REVIEW_PER_SESSION, SESSION_SIZE } from './pool'
@@ -59,7 +59,10 @@ export function selectPracticeItems(args: {
   random: () => number
 }): PracticeItem[] {
   const pool = poolFrom(args.compactions)
-  if (pool.length < MIN_POOL) return []
+  if (pool.length === 0) return []
+  const size = Math.min(SESSION_SIZE, pool.length)
+  const newTarget = Math.ceil((size * NEW_PER_SESSION) / SESSION_SIZE)
+  const reviewTarget = size - newTarget
 
   const past = countedSessions(args.sessions, args.currentSessionId)
   const practised = new Set<string>()
@@ -78,15 +81,15 @@ export function selectPracticeItems(args: {
     args.random,
   )
 
-  let newCount = Math.min(NEW_PER_SESSION, fresh.length)
-  let reviewCount = Math.min(REVIEW_PER_SESSION, review.length)
-  reviewCount = Math.min(review.length, reviewCount + Math.max(0, NEW_PER_SESSION - newCount), SESSION_SIZE - newCount)
-  newCount = Math.min(fresh.length, newCount + Math.max(0, REVIEW_PER_SESSION - reviewCount), SESSION_SIZE - reviewCount)
+  let newCount = Math.min(newTarget, fresh.length)
+  let reviewCount = Math.min(reviewTarget, review.length)
+  reviewCount = Math.min(review.length, reviewCount + Math.max(0, newTarget - newCount), size - newCount)
+  newCount = Math.min(fresh.length, newCount + Math.max(0, reviewTarget - reviewCount), size - reviewCount)
 
   const chosen = [...fresh.slice(0, newCount), ...review.slice(0, reviewCount)]
-  if (chosen.length < SESSION_SIZE) {
+  if (chosen.length < size) {
     const repeat = shuffled(pool.filter((p) => lastKeys.has(p.key)), args.random)
-    chosen.push(...repeat.slice(0, SESSION_SIZE - chosen.length))
+    chosen.push(...repeat.slice(0, size - chosen.length))
   }
   return chosen.map(toSessionItem)
 }
