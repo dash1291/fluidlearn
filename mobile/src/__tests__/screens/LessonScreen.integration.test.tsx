@@ -104,16 +104,20 @@ describe('LessonScreen with the real useLesson and useAgent', () => {
       { role: 'assistant', content: [{ type: 'text', text: `A${n + 1}` }] },
     ]).flat();
     mockFetchBootstrap.mockResolvedValue(bootstrap(history));
-    fetchMock.mockImplementation(async () => streamResponse(reply('Nice')));
+    fetchMock.mockImplementation(() => new Promise(() => {}));
 
     await render(<LessonScreen language={tamil} />);
 
     await screen.findByPlaceholderText('Message your Tamil tutor...');
-    expect(screen.getByText('A1')).toBeTruthy();
     expect(screen.getByText('A20')).toBeTruthy();
 
     await fireEvent.changeText(screen.getByPlaceholderText('Message your Tamil tutor...'), 'hello');
     await fireEvent.press(screen.getByLabelText('Send'));
     await waitFor(() => expect(screen.getByText('hello')).toBeTruthy());
+    let node: { props: any; parent: any } | null = screen.getByTestId('message-list');
+    while (node && node.props.data === undefined) node = node.parent;
+    const list = node?.props;
+    expect(list?.inverted).toBe(true);
+    expect(list?.data[0]).toMatchObject({ kind: 'user_message', text: 'hello' });
   });
 });

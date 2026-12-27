@@ -1,6 +1,6 @@
 import type { DisplayItem } from '@fluid/ui/types';
-import { type ReactNode, useEffect, useRef } from 'react';
-import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { type ReactNode, useMemo } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { SILENT_TOOLS } from '@/agent/cardRegistry';
 import { CardHost } from '@/cards/CardHost';
@@ -11,9 +11,6 @@ import { WaitingDots } from '@/ui/WaitingDots';
 import { HandoffNote } from './HandoffNote';
 import { SummaryNote } from './SummaryNote';
 import { TutorText } from './TutorText';
-
-const BOTTOM_THRESHOLD = 80;
-const MAX_INITIAL_ITEMS = 50;
 
 type Submit = (toolCallId: string, result: unknown) => void;
 
@@ -51,41 +48,23 @@ function isSilent(item: DisplayItem) {
 }
 
 export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas = null, topSlot = null }: Props) {
-  const shown = items.filter((i) => !isSilent(i));
+  const shown = useMemo(() => items.filter((i) => !isSilent(i)), [items]);
   const silent = items.filter(isSilent);
-  const list = useRef<FlatList<DisplayItem>>(null);
-  const atBottom = useRef(true);
-
-  function followIfAtBottom() {
-    if (atBottom.current) list.current?.scrollToEnd({ animated: false });
-  }
-
-  function onUserScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    atBottom.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) <= BOTTOM_THRESHOLD;
-  }
-
-  useEffect(followIfAtBottom, [shown.length]);
+  const data = useMemo(() => [...shown].reverse(), [shown]);
 
   return (
     <View style={styles.list}>
       {handoffAreas === null ? null : <HandoffNote areaCount={handoffAreas} />}
       {topSlot}
       <FlatList
-        ref={list}
         testID="message-list"
         style={styles.list}
         contentContainerStyle={styles.content}
-        data={shown}
+        inverted
+        data={data}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <Item item={item} onSubmit={onSubmit} />}
-        ListFooterComponent={isWaiting(items, isStreaming) ? <WaitingDots /> : undefined}
-        initialNumToRender={Math.min(shown.length, MAX_INITIAL_ITEMS)}
-        onScrollBeginDrag={onUserScroll}
-        onScrollEndDrag={onUserScroll}
-        onMomentumScrollEnd={onUserScroll}
-        onLayout={followIfAtBottom}
-        onContentSizeChange={followIfAtBottom}
+        ListHeaderComponent={isWaiting(items, isStreaming) ? <WaitingDots /> : undefined}
         keyboardShouldPersistTaps="handled"
       />
       {silent.map((item) => (item.kind === 'exercise' ? <CardHost key={item.id} item={item} onSubmit={onSubmit} /> : null))}
@@ -95,5 +74,5 @@ export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas 
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { paddingTop: 24, paddingHorizontal: 16, paddingBottom: 8, gap: spacing.messageGap },
+  content: { paddingTop: 8, paddingHorizontal: 16, paddingBottom: 24, gap: spacing.messageGap },
 });

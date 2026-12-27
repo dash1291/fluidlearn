@@ -7,6 +7,7 @@ import { cardRegistry } from '@/agent/cardRegistry';
 import { CardFrame } from '@/cards/CardFrame';
 import { useCardVerdict, VerdictProvider } from '@/cards/verdicts';
 import { MessageList } from '@/screens/learn/MessageList';
+import { WaitingDots } from '@/ui/WaitingDots';
 
 const items: DisplayItem[] = [
   { kind: 'user_message', id: '1', text: 'my question' },
@@ -15,6 +16,12 @@ const items: DisplayItem[] = [
   { kind: 'summary', id: '4', text: 'earlier chat' },
   { kind: 'exercise', id: '5', toolCallId: 'c1', toolName: 'show_fill_blank', input: { sentence_template: 'Say ___ now.', correct_answer: 'x', answer_meaning: 'y' }, submitted: false },
 ];
+
+function flatListProps(): any {
+  let node: { props: any; parent: any } | null = screen.getByTestId('message-list');
+  while (node && node.props.data === undefined) node = node.parent;
+  return node?.props;
+}
 
 describe('MessageList', () => {
   it('renders each display item kind in its piece', async () => {
@@ -152,57 +159,63 @@ describe('MessageList', () => {
     expect(screen.getByTestId('streaming-cursor')).toBeTruthy();
   });
 
-  describe('auto-scroll', () => {
-    const scrollEvent = (y: number) => ({
-      nativeEvent: {
-        contentOffset: { x: 0, y },
-        contentSize: { width: 300, height: 2000 },
-        layoutMeasurement: { width: 300, height: 600 },
-      },
+  describe('inverted list', () => {
+    const listProps = flatListProps;
+
+    it('is inverted and its data is the shown items, newest first', async () => {
+      await render(<MessageList items={items.slice(0, 4)} isStreaming={false} />);
+
+      expect(listProps().inverted).toBe(true);
+      expect(listProps().data.map((i: DisplayItem) => i.id)).toEqual(['4', '3', '2', '1']);
     });
 
-    const more = (n: number): DisplayItem[] => [...items, ...Array.from({ length: n }, (_, i) => ({ kind: 'user_message' as const, id: `x${i}`, text: `more ${i}` }))];
+    it('leaves silent tool items out of the data', async () => {
+      const verdict: DisplayItem = {
+        kind: 'exercise',
+        id: 'v',
+        toolCallId: 'c1-verdict',
+        toolName: 'record_answer_result',
+        input: { correct: true, correctForm: '', correction: '', recorded: true, cardToolCallId: 'c1' },
+        submitted: false,
+      };
+      await render(
+        <VerdictProvider>
+          <MessageList items={[items[0], verdict, items[1]]} isStreaming={false} />
+        </VerdictProvider>,
+      );
 
-    it('scrolls to the end on mount and when content size changes while at the bottom', async () => {
-      const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
+      expect(listProps().data.map((i: DisplayItem) => i.id)).toEqual(['2', '1']);
+    });
+
+    it('renders WaitingDots as the list header while waiting', async () => {
+      await render(<MessageList items={[{ kind: 'user_message', id: '1', text: 'hi' }]} isStreaming />);
+
+      const header = listProps().ListHeaderComponent;
+      expect(header?.type).toBe(WaitingDots);
+    });
+
+    it('has no header when not waiting', async () => {
       await render(<MessageList items={items} isStreaming={false} />);
-      expect(scrollToEnd).toHaveBeenCalledTimes(1);
 
-      await fireEvent(screen.getByTestId('message-list'), 'contentSizeChange', 300, 2000);
-      expect(scrollToEnd).toHaveBeenCalledTimes(2);
-      scrollToEnd.mockRestore();
+      expect(listProps().ListHeaderComponent).toBeUndefined();
     });
 
-    it('stops following after a user drag away from the bottom and resumes after a drag back', async () => {
-      const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
-      const { rerender } = await render(<MessageList items={items} isStreaming={false} />);
-      const list = screen.getByTestId('message-list');
-      expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    it('renders the top slot above the list, outside its data and footer', async () => {
+      await render(<MessageList items={items} isStreaming={false} topSlot={<Text>slot</Text>} />);
 
-      await fireEvent(list, 'scrollEndDrag', scrollEvent(100));
-      await rerender(<MessageList items={more(1)} isStreaming={false} />);
-      await fireEvent(list, 'contentSizeChange', 300, 2100);
-      expect(scrollToEnd).toHaveBeenCalledTimes(1);
-
-      await fireEvent(list, 'momentumScrollEnd', scrollEvent(1400));
-      await rerender(<MessageList items={more(2)} isStreaming={false} />);
-      expect(scrollToEnd).toHaveBeenCalledTimes(2);
-      scrollToEnd.mockRestore();
+      const slot = screen.getByText('slot');
+      let node: { props: any; parent: any } | null = slot;
+      while (node && node.props.testID !== 'message-list') node = node.parent;
+      expect(node).toBeNull();
+      expect(listProps().ListFooterComponent).toBeUndefined();
     });
 
-    it('does not change the flag on a programmatic scroll event', async () => {
+    it('does not call scrollToEnd on mount or when items grow', async () => {
       const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
       const { rerender } = await render(<MessageList items={items} isStreaming={false} />);
-      const list = screen.getByTestId('message-list');
+      await rerender(<MessageList items={[...items, { kind: 'user_message', id: 'n', text: 'more' }]} isStreaming={false} />);
 
-      await fireEvent.scroll(list, scrollEvent(100));
-      await rerender(<MessageList items={more(1)} isStreaming={false} />);
-      expect(scrollToEnd).toHaveBeenCalledTimes(2);
-
-      await fireEvent(list, 'scrollBeginDrag', scrollEvent(100));
-      await fireEvent.scroll(list, scrollEvent(1400));
-      await rerender(<MessageList items={more(2)} isStreaming={false} />);
-      expect(scrollToEnd).toHaveBeenCalledTimes(2);
+      expect(scrollToEnd).not.toHaveBeenCalled();
       scrollToEnd.mockRestore();
     });
   });
