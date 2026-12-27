@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { getGoogleIdToken } from '@/auth/google';
-import { getSupabase } from '@/auth/supabase';
+import { signInWithGoogle } from '@/auth/google';
 import { isTestLearnerEnabled, signInWithTestLearner } from '@/auth/testLearner';
 import { displayText } from '@/theme/fonts';
 import { colors, radii, typeScale } from '@/theme/tokens';
@@ -22,21 +21,10 @@ export default function Login() {
     }
   }
 
-  const signInWithGoogle = () =>
-    run(async () => {
-      const token = await getGoogleIdToken();
-      if (!token) return;
-      const { error: authError } = await getSupabase().auth.signInWithIdToken({
-        provider: 'google',
-        token,
-      });
-      if (authError) throw authError;
-    });
-
   return (
     <View style={styles.container}>
       <Text style={[displayText, styles.title]}>Fluid</Text>
-      <Button label="Sign in with Google" onPress={signInWithGoogle} />
+      <Button label="Sign in with Google" onPress={() => run(signInWithGoogle)} />
       {isTestLearnerEnabled() ? (
         <View style={styles.form}>
           <TextInput

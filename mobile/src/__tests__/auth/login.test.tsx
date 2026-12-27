@@ -1,24 +1,22 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import Login from '@/app/login';
-import { getGoogleIdToken } from '@/auth/google';
+import { signInWithGoogle } from '@/auth/google';
 
 const mockClient = {
   auth: {
-    signInWithIdToken: jest.fn(),
     signInWithPassword: jest.fn(),
   },
 };
 
 jest.mock('@/auth/supabase', () => ({ getSupabase: () => mockClient }));
-jest.mock('@/auth/google', () => ({ getGoogleIdToken: jest.fn() }));
+jest.mock('@/auth/google', () => ({ signInWithGoogle: jest.fn() }));
 
 const original = process.env.EXPO_PUBLIC_ENABLE_TEST_LEARNER;
 
 beforeEach(() => {
-  mockClient.auth.signInWithIdToken.mockReset().mockResolvedValue({ error: null });
   mockClient.auth.signInWithPassword.mockReset().mockResolvedValue({ error: null });
-  (getGoogleIdToken as jest.Mock).mockReset();
+  (signInWithGoogle as jest.Mock).mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -59,27 +57,20 @@ describe('login screen', () => {
     );
   });
 
-  it('passes the Google ID token to signInWithIdToken', async () => {
-    (getGoogleIdToken as jest.Mock).mockResolvedValue('google-id-token');
+  it('starts the Google redirect sign-in when the Google button is pressed', async () => {
     await render(<Login />);
 
     await fireEvent.press(screen.getByText('Sign in with Google'));
 
-    await waitFor(() =>
-      expect(mockClient.auth.signInWithIdToken).toHaveBeenCalledWith({
-        provider: 'google',
-        token: 'google-id-token',
-      }),
-    );
+    await waitFor(() => expect(signInWithGoogle).toHaveBeenCalledTimes(1));
   });
 
-  it('does not call Supabase when the Google sign-in is cancelled', async () => {
-    (getGoogleIdToken as jest.Mock).mockResolvedValue(null);
+  it('shows the error message when the Google sign-in fails', async () => {
+    (signInWithGoogle as jest.Mock).mockRejectedValue(new Error('provider off'));
     await render(<Login />);
 
     await fireEvent.press(screen.getByText('Sign in with Google'));
 
-    await waitFor(() => expect(getGoogleIdToken).toHaveBeenCalled());
-    expect(mockClient.auth.signInWithIdToken).not.toHaveBeenCalled();
+    expect(await screen.findByText('provider off')).toBeTruthy();
   });
 });

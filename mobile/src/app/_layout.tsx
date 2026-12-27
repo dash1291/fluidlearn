@@ -4,12 +4,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { useAuthCallbackUrls } from '@/auth/google';
 import { fontsToLoad } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
 function Routes() {
   const { session, loading } = useAuth();
+  useAuthCallbackUrls();
   if (loading) return null;
 
   return (
