@@ -30,7 +30,6 @@ const bootstrap: LearnBootstrap = {
   initialTotalSeconds: 0,
 };
 
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/useLesson', () => ({
   useLesson: (props: unknown) => {
     mockUseLesson(props);
@@ -56,6 +55,7 @@ jest.mock('@/api/memory', () => ({
 }));
 jest.mock('@/api/time', () => ({ postStudyTime: (...args: unknown[]) => mockPostTime(...args) }));
 jest.mock('expo-router', () => ({
+  useRouter: () => ({ replace: jest.fn() }),
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <MockView testID={`link:${href}`}>{children}</MockView>
   ),
@@ -155,7 +155,7 @@ describe('LessonScreen', () => {
       initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }],
     });
     await render(<LessonScreen language={kannada} />);
-    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
+    await fireEvent.press(await screen.findByTestId('tab-vocabulary'));
     expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
     expect(screen.getByText('haalu')).toBeTruthy();
     expect(screen.getByText('milk')).toBeTruthy();
@@ -165,7 +165,7 @@ describe('LessonScreen', () => {
     mockExtract.mockResolvedValue([{ kind: 'word', text: 'neeru', meaning: 'water' }]);
     mockFetchBootstrap.mockResolvedValue({ ...bootstrap, initialExtractItems: [{ kind: 'word', text: 'haalu', meaning: 'milk' }] });
     await render(<LessonScreen language={kannada} />);
-    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
+    await fireEvent.press(await screen.findByTestId('tab-vocabulary'));
     expect(await screen.findByText('neeru')).toBeTruthy();
     expect(screen.getByText('haalu')).toBeTruthy();
     expect(mockExtract).toHaveBeenCalledTimes(1);

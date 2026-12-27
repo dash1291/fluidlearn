@@ -9,7 +9,6 @@ import { type StreamFixture, streamResponse } from '../../../testing/fakeStream'
 const mockFetchBootstrap = jest.fn();
 const tamil = getLanguage('tamil')!;
 
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/usePlanDesign', () => ({
   ...jest.requireActual('@/agent/usePlanDesign'),
   usePlanDesign: () => jest.requireActual('@/agent/usePlanDesign').idlePlanActions,
@@ -26,6 +25,7 @@ jest.mock('@/api/memory', () => ({
 }));
 jest.mock('@/api/time', () => ({ postStudyTime: jest.fn(async () => null) }));
 jest.mock('expo-router', () => ({
+  useRouter: () => ({ replace: jest.fn() }),
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <MockView testID={`link:${href}`}>{children}</MockView>,
 }));
 jest.mock('@/auth/AuthProvider', () => ({

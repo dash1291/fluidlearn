@@ -3,11 +3,12 @@ import { Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/theme/tokens';
-import { ModeSwitch } from '@/ui/ModeSwitch';
 
-type Props = { language: string; active: 'learn' | 'practice' | null };
+import { TabBar } from './TabBar';
 
-export function BottomBar({ language, active }: Props) {
+type Props = { language: string; active: 'learn' | 'practice' | null; onOpenVocabulary?: () => void };
+
+export function BottomBar({ language, active, onOpenVocabulary }: Props) {
   const insets = useSafeAreaInsets();
   const [keyboardShown, setKeyboardShown] = useState(false);
   useEffect(() => {
@@ -21,14 +22,13 @@ export function BottomBar({ language, active }: Props) {
   if (keyboardShown) return null;
   return (
     <View style={[styles.bar, { paddingBottom: spacing.headerBottom + insets.bottom }]} testID="bottom-bar">
-      <ModeSwitch language={language} active={active} />
+      <TabBar language={language} active={active} onOpenVocabulary={onOpenVocabulary} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   bar: {
-    alignItems: 'center',
     backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.border,

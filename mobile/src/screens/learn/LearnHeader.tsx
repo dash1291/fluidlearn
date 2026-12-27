@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { BookOpen, ChevronLeft, Menu } from 'lucide-react-native';
+import { ChevronLeft, Menu } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -13,14 +13,12 @@ import { StudyTimer } from './StudyTimer';
 
 type Props = {
   language: Language;
-  active: 'learn' | 'practice' | null;
   sessionSeconds?: number;
   totalSeconds?: number;
-  onOpenVocabulary?: () => void;
   onSignOut?: () => void;
 };
 
-export function LearnHeader({ language, sessionSeconds, totalSeconds, onOpenVocabulary, onSignOut }: Props) {
+export function LearnHeader({ language, sessionSeconds, totalSeconds, onSignOut }: Props) {
   const { signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -37,14 +35,6 @@ export function LearnHeader({ language, sessionSeconds, totalSeconds, onOpenVoca
         <Text style={styles.name}>{language.name}</Text>
         <View style={styles.spacer} />
         {sessionSeconds !== undefined ? <StudyTimer sessionSeconds={sessionSeconds} /> : null}
-        {onOpenVocabulary ? (
-          <Button
-            variant="secondary"
-            accessibilityLabel="Vocabulary"
-            onPress={onOpenVocabulary}
-            icon={<BookOpen size={18} strokeWidth={1.75} color={colors.text} />}
-          />
-        ) : null}
         <Button
           variant="secondary"
           accessibilityLabel="Menu"

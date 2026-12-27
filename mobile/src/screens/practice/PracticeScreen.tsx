@@ -72,10 +72,8 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
     <>
       <LearnHeader
         language={language}
-        active="practice"
         sessionSeconds={time.sessionSeconds}
         totalSeconds={time.totalSeconds}
-        onOpenVocabulary={() => setVocabularyOpen(true)}
         onSignOut={() => {
           time.flush();
           signOut();
@@ -103,7 +101,7 @@ function Practice({ language, bootstrap, onStartOver }: PracticeProps) {
         </LessonProvider>
         <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
       </KeyboardAvoidingView>
-      <BottomBar language={language.code} active="practice" />
+      <BottomBar language={language.code} active="practice" onOpenVocabulary={() => setVocabularyOpen(true)} />
       <VocabularyDrawer
         open={vocabularyOpen}
         onClose={() => setVocabularyOpen(false)}
@@ -180,7 +178,7 @@ export function PracticeScreen({ language }: { language: Language }) {
         />
       ) : (
         <>
-          <LearnHeader language={language} active="practice" />
+          <LearnHeader language={language} />
           <View style={styles.status}>
             {load.status === 'loading' ? <WaitingDots /> : null}
             {load.status === 'error' ? (

@@ -65,10 +65,8 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
     <>
       <LearnHeader
         language={language}
-        active="learn"
         sessionSeconds={time.sessionSeconds}
         totalSeconds={time.totalSeconds}
-        onOpenVocabulary={() => setVocabularyOpen(true)}
         onSignOut={() => {
           time.flush();
           signOut();
@@ -88,7 +86,7 @@ function Lesson({ language, bootstrap }: { language: Language; bootstrap: LearnB
         </LessonProvider>
         <Composer languageName={language.name} isStreaming={isStreaming} onSend={sendUserMessage} />
       </KeyboardAvoidingView>
-      <BottomBar language={language.code} active="learn" />
+      <BottomBar language={language.code} active="learn" onOpenVocabulary={() => setVocabularyOpen(true)} />
       <VocabularyDrawer
         open={vocabularyOpen}
         onClose={() => setVocabularyOpen(false)}
@@ -143,7 +141,7 @@ export function LessonScreen({ language, practiceSession }: { language: Language
         <Lesson language={language} bootstrap={load.bootstrap} />
       ) : (
         <>
-          <LearnHeader language={language} active="learn" />
+          <LearnHeader language={language} />
           <View style={styles.status}>
             {load.status === 'loading' ? (
               <WaitingDots />

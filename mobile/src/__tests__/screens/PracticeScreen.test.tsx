@@ -32,7 +32,6 @@ const bootstrap = (over: Partial<PracticeBootstrap> = {}): PracticeBootstrap => 
   ...over,
 });
 
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/usePractice', () => ({
   usePractice: (props: unknown) => {
     mockUsePractice(props);
@@ -51,6 +50,7 @@ jest.mock('@/api/memory', () => ({
 }));
 jest.mock('@/api/time', () => ({ postStudyTime: (...a: unknown[]) => mockPostTime(...a) }));
 jest.mock('expo-router', () => ({
+  useRouter: () => ({ replace: jest.fn() }),
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <MockView testID={`link:${href}`}>{children}</MockView>
   ),
@@ -158,7 +158,7 @@ describe('PracticeScreen', () => {
   it('never calls extract-taught', async () => {
     await render(<PracticeScreen language={kannada} />);
     await screen.findByText('1 of 5');
-    await fireEvent.press(screen.getByLabelText('Vocabulary'));
+    await fireEvent.press(screen.getByTestId('tab-vocabulary'));
     await act(async () => {});
     expect(mockExtract).not.toHaveBeenCalled();
   });
@@ -186,15 +186,15 @@ describe('PracticeScreen', () => {
     const initialMemory = { vocabulary: { a: { word: 'oota', translation: 'meal', firstSeen: 1 } } };
     mockStart.mockResolvedValue(bootstrap({ initialMemory }));
     await render(<PracticeScreen language={kannada} />);
-    await fireEvent.press(await screen.findByLabelText('Vocabulary'));
+    await fireEvent.press(await screen.findByTestId('tab-vocabulary'));
     expect(await screen.findByText(/Kannada vocabulary/)).toBeTruthy();
     expect(screen.getByText('meal')).toBeTruthy();
   });
 
-  it('has no Vocabulary button while loading or when the pool is empty', async () => {
+  it('has no Vocabulary tab while loading or when the pool is empty', async () => {
     mockStart.mockResolvedValue({ empty: true, initialTotalSeconds: 0 });
     await render(<PracticeScreen language={kannada} />);
     await screen.findByText('Go to Learn');
-    expect(screen.queryByLabelText('Vocabulary')).toBeNull();
+    expect(screen.queryByTestId('tab-vocabulary')).toBeNull();
   });
 });

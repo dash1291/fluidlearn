@@ -7,7 +7,6 @@ import PracticeRoute from '@/app/learn/[language]/practice';
 let mockParams: { language: string; again?: string; practiceSession?: string } = { language: 'kannada' };
 const mockUseLesson = jest.fn();
 
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/agent/useLesson', () => ({
   useLesson: (...args: unknown[]) => {
     mockUseLesson(...args);
@@ -30,6 +29,7 @@ jest.mock('@/api/practice', () => ({
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: jest.fn(), getAccessToken: () => null }) }));
 jest.mock('expo-router', () => {
   return {
+    useRouter: () => ({ replace: jest.fn() }),
     useLocalSearchParams: () => mockParams,
     Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
       <MockView testID={`link:${href}`}>{children}</MockView>

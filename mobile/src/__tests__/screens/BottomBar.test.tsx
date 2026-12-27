@@ -1,13 +1,10 @@
-import { act, render, screen } from '@testing-library/react-native';
-import { Keyboard, View as MockView } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 
 import { BottomBar } from '@/screens/learn/BottomBar';
 
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <MockView testID={`link:${href}`}>{children}</MockView>
-  ),
+  useRouter: () => ({ replace: jest.fn() }),
 }));
 
 type Handler = () => void;
@@ -24,11 +21,19 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('BottomBar', () => {
-  it('shows the mode switch with the active mode', async () => {
+  it('shows the tabs with the active mode', async () => {
     await render(<BottomBar language="kannada" active="practice" />);
     expect(screen.getByTestId('bottom-bar')).toBeTruthy();
     expect(screen.getByTestId('mode-practice')).toHaveProp('accessibilityState', { selected: true });
     expect(screen.getByTestId('mode-learn')).toHaveProp('accessibilityState', { selected: false });
+    expect(screen.queryByTestId('tab-vocabulary')).toBeNull();
+  });
+
+  it('passes the Vocabulary handler to the tab', async () => {
+    const open = jest.fn();
+    await render(<BottomBar language="kannada" active="learn" onOpenVocabulary={open} />);
+    await fireEvent.press(screen.getByTestId('tab-vocabulary'));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('hides while the keyboard is shown and returns when it hides', async () => {
