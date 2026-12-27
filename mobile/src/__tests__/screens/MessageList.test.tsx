@@ -161,20 +161,47 @@ describe('MessageList', () => {
       },
     });
 
-    it('follows new content at the bottom and stays put after the learner scrolls up', async () => {
+    const more = (n: number): DisplayItem[] => [...items, ...Array.from({ length: n }, (_, i) => ({ kind: 'user_message' as const, id: `x${i}`, text: `more ${i}` }))];
+
+    it('scrolls to the end on mount and when content size changes while at the bottom', async () => {
       const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
       await render(<MessageList items={items} isStreaming={false} />);
-      const list = screen.getByTestId("message-list");
-
-      await fireEvent(list, 'contentSizeChange', 300, 2000);
       expect(scrollToEnd).toHaveBeenCalledTimes(1);
 
-      await fireEvent.scroll(list, scrollEvent(100));
+      await fireEvent(screen.getByTestId('message-list'), 'contentSizeChange', 300, 2000);
+      expect(scrollToEnd).toHaveBeenCalledTimes(2);
+      scrollToEnd.mockRestore();
+    });
+
+    it('stops following after a user drag away from the bottom and resumes after a drag back', async () => {
+      const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
+      const { rerender } = await render(<MessageList items={items} isStreaming={false} />);
+      const list = screen.getByTestId('message-list');
+      expect(scrollToEnd).toHaveBeenCalledTimes(1);
+
+      await fireEvent(list, 'scrollEndDrag', scrollEvent(100));
+      await rerender(<MessageList items={more(1)} isStreaming={false} />);
       await fireEvent(list, 'contentSizeChange', 300, 2100);
       expect(scrollToEnd).toHaveBeenCalledTimes(1);
 
+      await fireEvent(list, 'momentumScrollEnd', scrollEvent(1400));
+      await rerender(<MessageList items={more(2)} isStreaming={false} />);
+      expect(scrollToEnd).toHaveBeenCalledTimes(2);
+      scrollToEnd.mockRestore();
+    });
+
+    it('does not change the flag on a programmatic scroll event', async () => {
+      const scrollToEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
+      const { rerender } = await render(<MessageList items={items} isStreaming={false} />);
+      const list = screen.getByTestId('message-list');
+
+      await fireEvent.scroll(list, scrollEvent(100));
+      await rerender(<MessageList items={more(1)} isStreaming={false} />);
+      expect(scrollToEnd).toHaveBeenCalledTimes(2);
+
+      await fireEvent(list, 'scrollBeginDrag', scrollEvent(100));
       await fireEvent.scroll(list, scrollEvent(1400));
-      await fireEvent(list, 'contentSizeChange', 300, 2200);
+      await rerender(<MessageList items={more(2)} isStreaming={false} />);
       expect(scrollToEnd).toHaveBeenCalledTimes(2);
       scrollToEnd.mockRestore();
     });

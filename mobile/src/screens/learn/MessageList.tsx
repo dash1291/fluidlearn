@@ -1,5 +1,5 @@
 import type { DisplayItem } from '@fluid/ui/types';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 
 import { SILENT_TOOLS } from '@/agent/cardRegistry';
@@ -13,6 +13,7 @@ import { SummaryNote } from './SummaryNote';
 import { TutorText } from './TutorText';
 
 const BOTTOM_THRESHOLD = 80;
+const MAX_INITIAL_ITEMS = 50;
 
 type Submit = (toolCallId: string, result: unknown) => void;
 
@@ -55,10 +56,16 @@ export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas 
   const list = useRef<FlatList<DisplayItem>>(null);
   const atBottom = useRef(true);
 
-  function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
+  function followIfAtBottom() {
+    if (atBottom.current) list.current?.scrollToEnd({ animated: false });
+  }
+
+  function onUserScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     atBottom.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) <= BOTTOM_THRESHOLD;
   }
+
+  useEffect(followIfAtBottom, [shown.length]);
 
   return (
     <View style={styles.list}>
@@ -73,11 +80,12 @@ export function MessageList({ items, isStreaming, onSubmit = noop, handoffAreas 
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <Item item={item} onSubmit={onSubmit} />}
         ListFooterComponent={isWaiting(items, isStreaming) ? <WaitingDots /> : undefined}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        onContentSizeChange={() => {
-          if (atBottom.current) list.current?.scrollToEnd({ animated: false });
-        }}
+        initialNumToRender={Math.min(shown.length, MAX_INITIAL_ITEMS)}
+        onScrollBeginDrag={onUserScroll}
+        onScrollEndDrag={onUserScroll}
+        onMomentumScrollEnd={onUserScroll}
+        onLayout={followIfAtBottom}
+        onContentSizeChange={followIfAtBottom}
         keyboardShouldPersistTaps="handled"
       />
       {silent.map((item) => (item.kind === 'exercise' ? <CardHost key={item.id} item={item} onSubmit={onSubmit} /> : null))}
