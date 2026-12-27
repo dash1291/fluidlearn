@@ -43,7 +43,6 @@ export default async function LearnPage({ params, searchParams }: Props) {
           initialExtractItems={bootstrap?.initialExtractItems ?? []}
           practiceHandoff={bootstrap?.practiceHandoff ?? null}
           practiceNudge={bootstrap?.practiceNudge ?? null}
-          authenticated={!!user}
         />
       </div>
       <Footer />

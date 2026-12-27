@@ -1,10 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { LanguageMemoryStore, buildVocabulary } from './store'
+import { recordVocabulary } from './progress'
 import type { LanguageMemoryData } from './types'
 
 describe('getVocabulary', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
   it('merges plan phrases, vocabulary cards and scored words', () => {
     const data: LanguageMemoryData = {
       sessionCount: 0,
@@ -54,12 +53,7 @@ describe('getVocabulary', () => {
       },
     }
 
-    const saved = new Map<string, string>()
-    vi.stubGlobal('window', {
-      localStorage: { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v) },
-    })
-
-    const vocabulary = new LanguageMemoryStore('kannada', data).getVocabulary()
+    const vocabulary = new LanguageMemoryStore(data).getVocabulary()
 
     expect(vocabulary.fromPlan).toEqual([{ native: 'ನೀರು', romanized: 'neeru', english: 'water', unitId: 'u1' }])
     expect(vocabulary.fromCards).toEqual([{ word: 'mane', translation: 'house', firstSeen: 1 }])
@@ -153,19 +147,44 @@ describe('buildVocabulary with extract items', () => {
   })
 
   it('counts a lesson example recorded as a card only once', () => {
-    const saved = new Map<string, string>()
-    vi.stubGlobal('window', {
-      localStorage: { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v) },
-    })
-    const store = new LanguageMemoryStore('tamil', base())
+    const data = recordVocabulary(base(), [{ word: 'Vanakkam', translation: 'hello again' }, { word: 'nandri', translation: 'thanks' }])
 
-    store.recordVocabulary([{ word: 'Vanakkam', translation: 'hello again' }, { word: 'nandri', translation: 'thanks' }])
-
-    expect(store.getVocabulary().fromCards.map((c) => [c.word, c.translation])).toEqual([
+    expect(buildVocabulary(data).fromCards.map((c) => [c.word, c.translation])).toEqual([
       ['mane', 'house'],
       ['vanakkam', 'hello'],
       ['nandri', 'thanks'],
     ])
-    vi.unstubAllGlobals()
+  })
+})
+
+describe('LanguageMemoryStore', () => {
+  it('is a read model: replace swaps the data every getter reads', () => {
+    const store = new LanguageMemoryStore()
+    expect(store.getData()).toBeNull()
+    expect(store.getPlan()).toBeNull()
+    const data: LanguageMemoryData = {
+      sessionCount: 2,
+      lastSessionDate: 1,
+      totalExercises: 0,
+      totalCorrect: 0,
+      inferredLevel: 'beginner',
+      userPreferences: '- romanised',
+      totalStudyTimeSeconds: 0,
+      words: {},
+      learningPlan: null,
+    }
+    store.replace(data)
+    expect(store.getPreferences()).toBe('- romanised')
+    expect(store.getContext()).toContain('Sessions completed: 2')
+    store.replace(null)
+    expect(store.getData()).toBeNull()
+  })
+
+  it('the study timer reports elapsed seconds and writes nothing', () => {
+    const store = new LanguageMemoryStore()
+    expect(store.pauseStudyTimer()).toBe(0)
+    store.startStudyTimer()
+    expect(store.pauseStudyTimer()).toBeGreaterThanOrEqual(0)
+    expect(store.getData()).toBeNull()
   })
 })

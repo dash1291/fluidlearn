@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return Response.json({ items: [] })
+  if (!user) return Response.json({ error: 'Not signed in' }, { status: 401 })
 
   const store = createSupabaseCompactionStore(supabase)
   after(() => retryExtracts({ store, userId: user.id, language, extract: extractTaught }))

@@ -31,13 +31,11 @@ function extractMessageText(msg: unknown): string {
 
 export async function POST(request: Request) {
   const { query, language }: { query?: string; language?: string } = await request.json()
-  if (!query || query.trim().length < 2) {
-    return Response.json({ results: [] })
-  }
-
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
+  if (!user) return Response.json({ error: 'Not signed in' }, { status: 401 })
+
+  if (!query || query.trim().length < 2) {
     return Response.json({ results: [] })
   }
 

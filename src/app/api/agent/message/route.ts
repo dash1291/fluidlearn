@@ -7,7 +7,12 @@ import { getSystemPrompt } from '@/lang-app/system-prompt'
 import { createLanguageTools } from '@/lang-app/tools/piDefinitions'
 import { createLearnVerdictTool } from '@/lang-app/tools/learnVerdict'
 import { TUTOR_MODEL, UTILITY_MODEL } from '@/lang-app/models'
-import type { LearningPlan } from '@/lang-app/memory/types'
+import { buildMemoryContext } from '@/lang-app/memory/context'
+import { loadLanguageMemory, serialMemoryWriter, updateLanguageMemory } from '@/lang-app/memory/server'
+import type { MemoryWriter } from '@/lang-app/memory/server'
+import { answeredCard, applyAnswer, applyPlanProgress, touchSession } from '@/lang-app/memory/progress'
+import type { AnsweredCard } from '@/lang-app/memory/progress'
+import type { LanguageMemoryData, LearningPlan } from '@/lang-app/memory/types'
 import { verbReferenceFor } from '@/lang-app/reference/verb-reference'
 import { createClient } from '@/lib/supabase/server'
 import { markerAdvancer, readMarker } from '@/lang-app/practice/marker'
@@ -15,7 +20,6 @@ import { MAX_SUMMARY_INPUT_CHARS, extractTaught } from '@/lang-app/practice/extr
 import { loadPracticeAreasBlock } from '@/lang-app/practice/areas'
 import { createSupabasePracticeStore } from '@/lang-app/practice/store'
 import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
-import type { DesignStore } from '@/lang-app/plan/designStore'
 import {
   createSupabaseCompactionStore,
   recordCompaction,
@@ -73,12 +77,16 @@ function getUser(request: Request): Promise<{ id: string } | null> {
 
 // loadHistory runs before buildSystemPrompt and sees the same params object.
 const practiceAreas = new WeakMap<object, string>()
-const designContexts = new WeakMap<object, { store: DesignStore; userId: string }>()
+const learnerMemory = new WeakMap<
+  object,
+  { memoryContext: string | null; plan: LearningPlan | null; memory: MemoryWriter; answered: AnsweredCard | null }
+>()
+// createAgentRoute takes the submitted tool result out of the params, so it is read from a copy of the request.
+const submittedResults = new WeakMap<Request, unknown>()
 
-// Without a signed-in user the plan is designed inside a tool call; 300 is the Hobby plan ceiling.
 export const maxDuration = 300
 
-export const POST = createAgentRoute({
+const route = createAgentRoute({
   provider: 'openrouter',
   model: TUTOR_MODEL,
   streamFn: streamSimpleOpenAICompletions,
@@ -86,24 +94,24 @@ export const POST = createAgentRoute({
     getSystemPrompt(
       params.language as string,
       params.languageName as string,
-      (params.memoryContext as string | null) ?? null,
+      learnerMemory.get(params)?.memoryContext ?? null,
       verbReferenceFor(params.language as string),
       practiceAreas.get(params) ?? null,
     ),
   buildTools: (params, send, answeredToolCallId) => [
     ...createLanguageTools(send, {
       language: params.language as string | undefined,
-      memoryContext: params.memoryContext as string | null | undefined,
-      plan: params.plan as LearningPlan | null | undefined,
-      design: designContexts.get(params),
+      plan: learnerMemory.get(params)?.plan,
+      memory: learnerMemory.get(params)?.memory,
     }),
-    createLearnVerdictTool(send, answeredToolCallId),
+    createLearnVerdictTool(send, answeredToolCallId, memoryFor(params)),
   ],
   loadHistory: async (params, request) => {
+    delete params.memoryContext
+    delete params.plan
     const user = await getUser(request)
     if (!user) return null
     const supabase = await createClient()
-    designContexts.set(params, { store: createSupabaseDesignStore(supabase), userId: user.id })
     if (typeof params.practiceSessionId === 'string') {
       const block = await loadPracticeAreasBlock(
         createSupabasePracticeStore(supabase),
@@ -112,13 +120,61 @@ export const POST = createAgentRoute({
       )
       if (block) practiceAreas.set(params, block)
     }
+    const language = params.language as string
     const { data } = await supabase
       .from('conversation_history')
       .select('messages')
       .eq('user_id', user.id)
-      .eq('language', params.language as string)
+      .eq('language', language)
       .maybeSingle()
-    return (data?.messages as AgentMessage[]) ?? []
+    const history = (data?.messages as AgentMessage[]) ?? []
+
+    // A result already in the stored history was applied by an earlier request; a replay writes nothing.
+    const submitted = answeredCard(history, submittedResults.get(request))
+    const answered =
+      submitted &&
+      !history.some(m => (m as { role?: string; toolCallId?: string }).role === 'toolResult' && (m as { toolCallId?: string }).toolCallId === submitted.toolCallId)
+        ? submitted
+        : null
+    const designed =
+      answered?.toolName === 'update_learning_plan' && answered.details.accepted === true
+        ? await createSupabaseDesignStore(supabase).listUnits(user.id, language).catch(() => [])
+        : []
+
+    // The context is built before this turn counts as a session, so "days since last session" is real.
+    let contextData: LanguageMemoryData | null = null
+    const now = Date.now()
+    try {
+      await updateLanguageMemory(supabase, user.id, language, current => {
+        let next = current
+        if (answered) {
+          const changed =
+            answered.toolName === 'update_learning_plan'
+              ? answered.details.accepted === true
+                ? applyPlanProgress(
+                    current,
+                    answered.input,
+                    unitId => designed.find(u => u.unitId === unitId && u.status === 'ready')?.detail ?? null,
+                    now,
+                  )
+                : null
+              : applyAnswer(current, answered, now)
+          if (changed) next = changed
+        }
+        contextData = next
+        return touchSession(next, now)
+      })
+    } catch (err) {
+      console.error('Updating language memory failed:', err)
+      contextData ??= await loadLanguageMemory(supabase, user.id, language)
+    }
+    learnerMemory.set(params, {
+      memoryContext: buildMemoryContext(contextData),
+      plan: (contextData as LanguageMemoryData | null)?.learningPlan ?? null,
+      memory: serialMemoryWriter(supabase, user.id, language),
+      answered,
+    })
+    return history
   },
   saveHistory: async (messages, params, request) => {
     const user = await getUser(request)
@@ -162,3 +218,15 @@ export const POST = createAgentRoute({
     },
   }),
 })
+
+function memoryFor(params: object) {
+  const learner = learnerMemory.get(params)
+  return learner ? { card: learner.answered, memory: learner.memory } : undefined
+}
+
+export async function POST(request: Request): Promise<Response> {
+  if (!(await getUser(request))) return Response.json({ error: 'Not signed in' }, { status: 401 })
+  const body = await request.clone().json().catch(() => null)
+  if (body?.toolResult) submittedResults.set(request, body.toolResult)
+  return route(request)
+}

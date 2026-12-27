@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getLanguage } from '@/lang-app/config'
 import { UnsupportedLanguageError } from '@/lang-app/learn/bootstrap'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
 import { createSupabaseCompactionStore } from './compactions'
 import { learnSummaryFrom } from './learnSummary'
@@ -35,9 +36,9 @@ export async function loadPracticeBootstrap(
 
   const compactionsPending = createSupabaseCompactionStore(supabase).listForLanguage(userId, lang.code)
 
-  const [resolved, memResult, convResult, timeResult, compactions] = await Promise.all([
+  const [resolved, memory, convResult, timeResult, compactions] = await Promise.all([
     resolvePracticeSession({ supabase, userId, language: lang.code, compactions: compactionsPending }),
-    supabase.from('language_memory').select('data').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
+    loadLanguageMemory(supabase, userId, lang.code),
     supabase.from('conversation_history').select('messages').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
     supabase.from('language_time').select('total_seconds').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
     compactionsPending.catch(() => []),
@@ -45,7 +46,6 @@ export async function loadPracticeBootstrap(
   if (resolved.status === 'unauthenticated') return null
   if (resolved.status === 'empty') return { empty: true, initialTotalSeconds: timeResult.data?.total_seconds ?? 0 }
 
-  const memory = (memResult.data?.data as LanguageMemoryData | undefined) ?? null
   return {
     sessionId: resolved.session.id,
     language: lang.code,

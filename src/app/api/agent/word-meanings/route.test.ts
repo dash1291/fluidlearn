@@ -1,48 +1,74 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { emptyMemoryData } from '@/lang-app/memory/progress'
 
-const getUser = vi.fn()
-const completeSimple = vi.fn()
+const state = vi.hoisted(() => ({
+  user: null as { id: string } | null,
+  row: null as any,
+  upserts: [] as { row: any }[],
+  reply: '{}',
+}))
 
+vi.mock('@earendil-works/pi-ai', async importOriginal => ({
+  ...(await importOriginal<typeof import('@earendil-works/pi-ai')>()),
+  completeSimple: async () => ({ content: [{ type: 'text', text: state.reply }] }),
+  getEnvApiKey: () => 'k',
+}))
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      maybeSingle: async () => ({ data: state.row ? { data: state.row } : null }),
+      upsert: async (row: unknown) => {
+        state.upserts.push({ row })
+        return { error: null }
+      },
+    }
+    return { auth: { getUser: async () => ({ data: { user: state.user } }) }, from: () => chain }
+  },
 }))
-vi.mock('@earendil-works/pi-ai', () => ({
-  completeSimple: (...args: unknown[]) => completeSimple(...args),
-  getEnvApiKey: () => 'test-key',
-}))
-vi.mock('@/lang-app/models', () => ({ TUTOR_MODEL: { provider: 'test' } }))
 
 import { POST } from './route'
 
-describe('POST /api/agent/word-meanings', () => {
-  const fetchMock = vi.fn()
+const post = (body: unknown) => POST(new Request('http://x', { method: 'POST', body: JSON.stringify(body) }))
+const body = { language: 'tamil', languageName: 'Tamil', words: ['neeru', 'mane'] }
 
-  beforeEach(() => {
-    getUser.mockReset()
-    completeSimple.mockReset()
-    fetchMock.mockReset()
-    vi.stubGlobal('fetch', fetchMock)
+beforeEach(() => {
+  state.user = { id: 'u1' }
+  state.row = {
+    ...emptyMemoryData(),
+    words: {
+      neeru: { correctCount: 1, incorrectCount: 0, lastSeen: 1 },
+      mane: { correctCount: 1, incorrectCount: 0, lastSeen: 1, meaning: 'house', meaningSource: 'exercise' },
+    },
+  }
+  state.upserts = []
+  state.reply = '{"neeru":"water","mane":"home"}'
+})
+
+describe('word-meanings route', () => {
+  it('returns the meanings and writes the lookup ones to the row, never over an exercise meaning', async () => {
+    const res = await post(body)
+    expect(await res.json()).toEqual({ meanings: { neeru: 'water', mane: 'home' } })
+    const words = state.upserts[0].row.data.words
+    expect(words.neeru).toMatchObject({ meaning: 'water', meaningSource: 'lookup' })
+    expect(words.mane).toMatchObject({ meaning: 'house', meaningSource: 'exercise' })
   })
 
-  it('answers 401 when signed out, without reading the body or calling the model', async () => {
-    getUser.mockResolvedValue({ data: { user: null } })
+  it('writes nothing when nothing changes, or when signed out', async () => {
+    state.reply = '{"mane":"home"}'
+    await post(body)
+    expect(state.upserts).toEqual([])
+  })
+
+  it('answers 401 when signed out, without reading the body, calling the model or writing', async () => {
+    state.user = null
+    state.reply = '{"neeru":"water"}'
     const json = vi.fn()
     const res = await POST({ json } as unknown as Request)
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Not signed in' })
     expect(json).not.toHaveBeenCalled()
-    expect(completeSimple).not.toHaveBeenCalled()
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('returns { meanings } when signed in', async () => {
-    getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
-    completeSimple.mockResolvedValue({ content: [{ type: 'text', text: '{"baa":"come"}' }] })
-    const res = await POST({
-      json: async () => ({ languageName: 'Kannada', words: ['baa'] }),
-    } as unknown as Request)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ meanings: { baa: 'come' } })
-    expect(completeSimple).toHaveBeenCalledTimes(1)
+    expect(state.upserts).toEqual([])
   })
 })

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { planDesignState } from '@/lang-app/plan/designRun'
 import { createSupabaseDesignStore } from '@/lang-app/plan/designStore'
+import { applyDesign } from '@/lang-app/plan/applyDesign'
+import { updateLanguageMemory } from '@/lang-app/memory/server'
 import { createClient } from '@/lib/supabase/server'
 
 export async function GET(request: Request) {
@@ -15,7 +17,13 @@ export async function GET(request: Request) {
       store.getDesign(data.user.id, language),
       store.listUnits(data.user.id, language),
     ])
-    return NextResponse.json(planDesignState(design, units, Date.now()))
+    const state = planDesignState(design, units, Date.now())
+    try {
+      await updateLanguageMemory(supabase, data.user.id, language, memory => applyDesign(memory, state))
+    } catch (err) {
+      console.error('Applying the plan design to the learner memory failed:', err)
+    }
+    return NextResponse.json(state)
   } catch (err) {
     console.error('Loading the plan design failed:', err)
     return NextResponse.json({ error: 'Could not load the plan design' }, { status: 500 })

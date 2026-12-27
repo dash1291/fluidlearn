@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getLanguage } from '@/lang-app/config'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
 import { createSupabaseCompactionStore } from '@/lang-app/practice/compactions'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
@@ -35,9 +36,9 @@ export async function loadLearnBootstrap(
   const lang = getLanguage(language)
   if (!lang) throw new UnsupportedLanguageError(language)
 
-  const [convResult, memResult, tResult, compactions] = await Promise.all([
+  const [convResult, memory, tResult, compactions] = await Promise.all([
     supabase.from('conversation_history').select('messages').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
-    supabase.from('language_memory').select('data').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
+    loadLanguageMemory(supabase, userId, lang.code),
     supabase.from('language_time').select('total_seconds').eq('user_id', userId).eq('language', lang.code).maybeSingle(),
     createSupabaseCompactionStore(supabase)
       .listForLanguage(userId, lang.code)
@@ -63,7 +64,7 @@ export async function loadLearnBootstrap(
     language: lang.code,
     languageName: lang.name,
     initialMessages: convResult.data?.messages ?? [],
-    initialMemory: memResult.data?.data ?? null,
+    initialMemory: memory,
     initialExtractItems: compactions.flatMap((c) => c.extract?.items ?? []),
     practiceHandoff,
     practiceNudge,

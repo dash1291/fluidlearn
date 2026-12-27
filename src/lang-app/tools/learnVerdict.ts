@@ -1,9 +1,23 @@
 import { Type } from '@earendil-works/pi-ai'
 import type { AgentTool } from '@earendil-works/pi-agent-core'
+import { TUTOR_GRADED_TOOLS, recordExerciseResult } from '@/lang-app/memory/progress'
+import type { AnsweredCard } from '@/lang-app/memory/progress'
+import type { MemoryWriter } from '@/lang-app/memory/server'
 
 export const LEARN_VERDICT_TOOL = 'record_answer_result'
 
-export function createLearnVerdictTool(send: (event: object) => void, answeredToolCallId?: string): AgentTool<any> {
+export interface VerdictRecording {
+  card: AnsweredCard | null
+  memory: MemoryWriter
+}
+
+// A tutor-graded card is scored when the tutor's verdict for that card's own id arrives, once per card.
+export function createLearnVerdictTool(
+  send: (event: object) => void,
+  answeredToolCallId?: string,
+  recording?: VerdictRecording,
+): AgentTool<any> {
+  let scored = false
   return {
     name: LEARN_VERDICT_TOOL,
     label: 'Record answer result',
@@ -19,6 +33,17 @@ export function createLearnVerdictTool(send: (event: object) => void, answeredTo
       if (!answeredToolCallId) {
         const details = { recorded: false, reason: 'no_answered_card' }
         return { content: [{ type: 'text' as const, text: 'Refused: no_answered_card' }], details }
+      }
+      const card = recording?.card
+      if (recording && card && card.toolCallId === answeredToolCallId && TUTOR_GRADED_TOOLS.has(card.toolName) && !scored) {
+        scored = true
+        try {
+          await recording.memory(data =>
+            recordExerciseResult(data, card.toolName, card.input, { ...card.details, is_correct: p.correct }),
+          )
+        } catch (err) {
+          console.error('Recording the answer failed:', err)
+        }
       }
       const shown = { recorded: true, cardToolCallId: answeredToolCallId }
       send({ type: 'tool_call', toolCallId: `${toolCallId}-verdict`, toolName: LEARN_VERDICT_TOOL, args: { ...p, ...shown } })

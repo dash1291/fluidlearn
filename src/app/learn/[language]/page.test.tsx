@@ -45,7 +45,7 @@ describe('learn page', () => {
     expect(load).toHaveBeenCalledWith(expect.anything(), 'u1', 'spanish', undefined)
     expect(find(tree, LearnClient)!.props).toEqual({
       language: 'spanish', languageName: 'Spanish', initialMessages: [1], initialMemory: { a: 1 },
-      initialExtractItems: [2], practiceHandoff: { sessionId: 's', areaCount: 1 }, practiceNudge: 'learn', authenticated: true,
+      initialExtractItems: [2], practiceHandoff: { sessionId: 's', areaCount: 1 }, practiceNudge: 'learn',
     })
     expect(find(tree, LearnHeader)!.props).toMatchObject({ active: 'learn', initialTotalSeconds: 7 })
   })
@@ -66,7 +66,7 @@ describe('learn page', () => {
     expect(load).not.toHaveBeenCalled()
     expect(find(tree, LearnClient)!.props).toEqual({
       language: 'spanish', languageName: 'Spanish', initialMessages: [], initialMemory: null,
-      initialExtractItems: [], practiceHandoff: null, practiceNudge: null, authenticated: false,
+      initialExtractItems: [], practiceHandoff: null, practiceNudge: null,
     })
   })
 })
