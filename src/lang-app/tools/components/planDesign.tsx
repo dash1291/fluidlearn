@@ -36,7 +36,7 @@ export interface PlanDesignActions {
   reloadPlan: () => void
 }
 
-// Outside a provider (signed-out sessions design inline) nothing waits.
+// Outside a provider every unit counts as ready.
 export const PlanDesignContext = createContext<PlanDesignActions>({
   roadmapState: 'unknown',
   isLatestPlanCard: () => false,

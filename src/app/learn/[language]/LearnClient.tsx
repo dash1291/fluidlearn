@@ -6,24 +6,20 @@ import { AgentView } from '@fluid/ui'
 import { languageComponentRegistry } from '@/lang-app/tools/registry'
 import { LanguageMemoryStore } from '@/lang-app/memory/store'
 import { formatPracticeResult } from '@/lang-app/practice/resultText'
-import { createVerdictRecorder } from '@/lang-app/memory/verdictRecorder'
 import { LEARN_VERDICT_TOOL } from '@/lang-app/tools/learnVerdict'
 import { PracticeVerdictsProvider } from '@/lang-app/tools/components/practiceVerdicts'
 import { PlanDesignProvider } from '@/lang-app/tools/components/planDesign'
-import { applyDesign } from '@/lang-app/plan/applyDesign'
 import { PlanDesignBanner, planCardIds } from './PlanDesignBanner'
 import { usePlanDesign } from './usePlanDesign'
 import { PracticeVerdict } from './practice/PracticeVerdict'
-import { createClient } from '@/lib/supabase/client'
-import { lsSet } from '@fluid/ui'
 import { PRACTICE_AREAS_MESSAGE } from '@/lang-app/practice/areas'
 import { sendThroughChatInput } from './sendThroughChatInput'
 import { LearnNudge } from './LearnNudge'
 import type { PracticeNudge } from '@/lang-app/practice/nudge'
 import { VocabularyPanel } from './VocabularyPanel'
-import { lessonExampleWords } from '@/lang-app/memory/lessonExamples'
 import type { ExtractItem } from '@/lang-app/practice/compactions'
-import type { LanguageMemoryData, DesignedPlan, UnitDetail } from '@/lang-app/memory/types'
+import type { LanguageMemoryData } from '@/lang-app/memory/types'
+import { uploadLocalMemory } from './uploadLocalMemory'
 
 interface Props {
   language: string
@@ -33,10 +29,9 @@ interface Props {
   initialExtractItems?: ExtractItem[]
   practiceHandoff?: { sessionId: string; areaCount: number } | null
   practiceNudge?: PracticeNudge
-  authenticated?: boolean
 }
 
-export function LearnClient({ language, languageName, initialMessages, initialMemory, initialExtractItems = [], practiceHandoff = null, practiceNudge = null, authenticated = false }: Props) {
+export function LearnClient({ language, languageName, initialMessages, initialMemory, initialExtractItems = [], practiceHandoff = null, practiceNudge = null }: Props) {
   const router = useRouter()
   const [handoff] = useState(practiceHandoff)
   const handoffSent = useRef(false)
@@ -44,16 +39,32 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
   const persistKey = `fluid_conversation_${language}`
 
   const memoryStore = useMemo(
-    () => new LanguageMemoryStore(language, initialMemory ?? undefined),
+    () => new LanguageMemoryStore(initialMemory),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [language],
   )
+  const [, setMemoryVersion] = useState(0)
+
+  // The server writes the learner's memory; this copy is read back after each turn and plan event.
+  const refreshMemory = useCallback(async () => {
+    const res = await fetch(`/api/learn/memory?language=${encodeURIComponent(language)}`).catch(() => null)
+    if (!res?.ok) return
+    const data = (await res.json().catch(() => undefined)) as LanguageMemoryData | null | undefined
+    if (data === undefined) return
+    memoryStore.replace(data)
+    setMemoryVersion(v => v + 1)
+  }, [language, memoryStore])
+
+  useEffect(() => {
+    void uploadLocalMemory(language, initialMemory).then(() => refreshMemory())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language])
 
   const extractRequested = useRef<string | null>(null)
   const [extractItems, setExtractItems] = useState(initialExtractItems)
 
   useEffect(() => {
-    if (!authenticated || extractRequested.current === language) return
+    if (extractRequested.current === language) return
     extractRequested.current = language
     fetch('/api/agent/extract-taught', {
       method: 'POST',
@@ -66,9 +77,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         if (Array.isArray(items) && items.length > 0) setExtractItems(prev => [...prev, ...items])
       })
       .catch(() => {})
-  }, [authenticated, language])
-
-  const verdictRecorder = useMemo(() => createVerdictRecorder(memoryStore), [memoryStore])
+  }, [language])
 
   const registry = useMemo(() => ({ ...languageComponentRegistry, [LEARN_VERDICT_TOOL]: PracticeVerdict }), [])
 
@@ -89,16 +98,6 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     },
     [language, memoryStore],
   )
-
-  // Anonymous sessions keep history client-side; seed localStorage from any
-  // Supabase data on load. Authenticated sessions read history server-side and
-  // hydrate the display from initialMessages, so localStorage is unused.
-  useEffect(() => {
-    if (!authenticated && initialMessages.length > 0) {
-      lsSet(persistKey, { piMessages: initialMessages })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     if (!handoff || handoffSent.current) return
@@ -136,30 +135,11 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language, memoryStore])
 
-  // Upsert the full memory blob to Supabase now (not just at session end),
-  // so a freshly created/updated plan survives an abrupt tab close.
-  const persistMemory = useCallback(() => {
-    const data = memoryStore.getData()
-    if (!data) return
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return
-      return supabase.from('language_memory').upsert(
-        { user_id: user.id, language, data, updated_at: new Date().toISOString() },
-        { onConflict: 'user_id,language' },
-      )
-    }).then((res) => {
-      if (res?.error) console.error('Failed to save language memory:', res.error)
-    })
-  }, [memoryStore, language])
-
   const planDesign = usePlanDesign({
     language,
     store: memoryStore,
-    enabled: authenticated,
-    persist: persistMemory,
+    refreshMemory,
     initialMessages,
-    getMemoryContext: () => memoryStore.getContext(),
   })
   const planDesignRef = useRef(planDesign)
   planDesignRef.current = planDesign
@@ -169,103 +149,24 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
       return {
       endpoint: '/api/agent/message',
       persistKey,
-      serverHistory: authenticated,
+      serverHistory: true,
       initialMessages,
       getRequestParams: () => ({
         language,
         languageName,
-        memoryContext: memoryStore.getContext(),
-        plan: memoryStore.getPlan(),
         ...(handoffSessionId.current ? { practiceSessionId: handoffSessionId.current } : {}),
       }),
       startTrigger: '__lesson_start__',
       formatResult: formatPracticeResult,
-      onToolCall: (toolName: string, input: Record<string, unknown>) => {
+      onToolCall: (toolName: string) => {
         if (toolName === 'set_learning_plan') planDesignRef.current.noteCard()
-        if (toolName === 'show_vocabulary' && Array.isArray(input.words)) {
-          memoryStore.recordVocabulary(
-            input.words as { word: string; translation: string; pronunciation?: string }[],
-          )
-          persistMemory()
-        }
-        if (toolName === 'show_lesson') {
-          const examples = lessonExampleWords(input)
-          if (examples.length > 0) {
-            memoryStore.recordVocabulary(examples)
-            persistMemory()
-          }
-        }
-        if (
-          toolName === LEARN_VERDICT_TOOL &&
-          input.recorded === true &&
-          typeof input.correct === 'boolean' &&
-          typeof input.cardToolCallId === 'string'
-        ) {
-          verdictRecorder.verdict({ correct: input.correct, cardToolCallId: input.cardToolCallId })
-        }
-      },
-      onExerciseResult: (
-        toolName: string,
-        input: Record<string, unknown>,
-        result: unknown,
-      ) => {
-
-        if (toolName === 'ask_choice') return
-
-        if (toolName === 'set_learning_plan') {
-          // Signed-in learners receive only the tutor's request; signed-out sessions
-          // design inline and the tool call event carries the designed plan.
-          if (Array.isArray(input.milestones) && input.milestones.length > 0) {
-            if (applyDesign(memoryStore, { roadmap: input as unknown as DesignedPlan, units: {} })) persistMemory()
-          }
-          return
-        }
-
-        if (toolName === 'update_learning_plan') {
-          const plan = memoryStore.getPlan()
-          const unitId = input.completedUnitId as string | undefined
-          const milestoneId = input.completedMilestoneId as string | undefined
-          const nextUnitId = input.nextUnitId as string | undefined
-          const nextUnitDetail = input.nextUnitDetail as UnitDetail | undefined
-
-          if (unitId) {
-            memoryStore.completeUnit(unitId)
-          } else if (milestoneId) {
-            memoryStore.completeMilestone(milestoneId)
-          } else if (plan?.currentUnitId) {
-            memoryStore.completeUnit(plan.currentUnitId)
-          } else if (plan?.currentMilestoneId) {
-            memoryStore.completeMilestone(plan.currentMilestoneId)
-          } else {
-            return
-          }
-          if (nextUnitId && nextUnitDetail) memoryStore.setUnitDetail(nextUnitId, nextUnitDetail)
-          persistMemory()
-          return
-        }
-
-        verdictRecorder.answered(toolName, input, result)
-      },
-      onConversationSave: (fullMessages: unknown[]) => {
-        const supabase = createClient()
-        supabase.auth.getUser().then(({ data: { user } }) => {
-          if (!user) return
-          supabase.from('conversation_history').upsert({
-            user_id: user.id,
-            language,
-            messages: fullMessages,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'user_id,language' }).then(({ error }) => {
-            if (error) console.error('Failed to save conversation:', error.message)
-          })
-        })
       },
       onTurnComplete: (newMessages: unknown[]) => {
         if (handoffSent.current) handoffSessionId.current = null
-        const existingPreferences = memoryStore.getPreferences()
+        void refreshMemory()
         let body: string
         try {
-          body = JSON.stringify({ newMessages, existingPreferences, languageName })
+          body = JSON.stringify({ newMessages, language, languageName })
         } catch {
           return
         }
@@ -279,21 +180,14 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
               console.error('Failed to extract preferences: HTTP', r.status)
               return
             }
-            const { preferences } = await r.json()
-            if (preferences) memoryStore.updatePreferences(preferences)
+            await refreshMemory()
           })
           .catch(err => console.error('Failed to extract preferences:', err))
-      },
-      onSessionEnd: () => {
-        flushTime(false)
-        memoryStore.endSession()
-        // Persist final memory state to Supabase
-        persistMemory()
       },
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [language, languageName, memoryStore, verdictRecorder, authenticated, handoff, persistMemory],
+    [language, languageName, memoryStore, handoff, refreshMemory],
   )
 
   return (
@@ -317,7 +211,7 @@ export function LearnClient({ language, languageName, initialMessages, initialMe
         agentConfig={agentConfig}
         registry={registry}
         placeholder={`Message your ${languageName} tutor...`}
-        toolbarRight={<VocabularyPanel store={memoryStore} languageName={languageName} extractItems={extractItems} />}
+        toolbarRight={<VocabularyPanel store={memoryStore} language={language} languageName={languageName} extractItems={extractItems} refreshMemory={refreshMemory} />}
       />
       </div>
       </PlanDesignProvider>

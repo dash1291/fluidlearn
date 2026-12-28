@@ -8,6 +8,7 @@ import { promptFactsFor } from '@/lang-app/practice/promptFacts'
 import { createSupabasePracticeStore } from '@/lang-app/practice/store'
 import { createPracticeTools } from '@/lang-app/practice/tools'
 import type { PracticeMessage } from '@/lang-app/practice/types'
+import { loadLanguageMemory } from '@/lang-app/memory/server'
 import { createClient } from '@/lib/supabase/server'
 
 const userCache = new WeakMap<Request, Promise<{ id: string } | null>>()
@@ -50,7 +51,7 @@ export const POST = createAgentRoute({
     const supabase = await createClient()
     const language = params.language as string
     const practiceStore = await store()
-    const [session, facts] = await Promise.all([
+    const [session, facts, memory] = await Promise.all([
       practiceStore.getById(user.id, params.sessionId as string),
       Promise.all([
         createSupabaseCompactionStore(supabase).listForLanguage(user.id, language),
@@ -59,7 +60,9 @@ export const POST = createAgentRoute({
         console.error('practice facts failed', error)
         return null
       }),
+      loadLanguageMemory(supabase, user.id, language),
     ])
+    params.userPreferences = memory?.userPreferences ?? null
     if (!session) throw new Error('Practice session not found.')
     params.declaredItems = session.items
     if (facts) params.practiceFacts = promptFactsFor({ compactions: facts[0], sessions: facts[1], session, now: Date.now() })

@@ -9,9 +9,11 @@ interface Props {
   store: LanguageMemoryStore
   languageName: string
   extractItems?: ExtractItem[]
+  language: string
+  refreshMemory: () => Promise<void>
 }
 
-export function VocabularyPanel({ store, languageName, extractItems = [] }: Props) {
+export function VocabularyPanel({ store, language, languageName, extractItems = [], refreshMemory }: Props) {
   const [open, setOpen] = useState(false)
   const [version, setVersion] = useState(0)
   const [query, setQuery] = useState('')
@@ -33,12 +35,12 @@ export function VocabularyPanel({ store, languageName, extractItems = [] }: Prop
     fetch('/api/agent/word-meanings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ languageName, words: missing }),
+      body: JSON.stringify({ language, languageName, words: missing }),
     })
       .then(r => r.json())
-      .then(({ meanings }) => {
+      .then(async ({ meanings }) => {
         if (meanings && typeof meanings === 'object') {
-          store.setWordMeanings(meanings as Record<string, string>)
+          await refreshMemory()
           setVersion(v => v + 1)
         }
       })

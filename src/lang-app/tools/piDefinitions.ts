@@ -1,16 +1,13 @@
 import { Type } from '@earendil-works/pi-ai'
 import type { AgentTool, AgentToolResult } from '@earendil-works/pi-agent-core'
 import { getLanguage } from '@/lang-app/config'
-import { designPlan, expandUnit } from '@/lang-app/plan/designer'
-import type { UnitExpander } from '@/lang-app/plan/designRun'
-import { sharedProfile } from '@/lang-app/plan/sharedPlans'
-import type { DesignStore } from '@/lang-app/plan/designStore'
-import type { LearnerProfile } from '@/lang-app/plan/designer'
-import type { DesignedPlan } from '@/lang-app/memory/types'
+import { recordVocabulary } from '@/lang-app/memory/progress'
+import { lessonExampleWords } from '@/lang-app/memory/lessonExamples'
+import type { MemoryWriter } from '@/lang-app/memory/server'
 import { findUnit, nextUnitAfter } from '@/lang-app/plan/progress'
 import type { UnitLocation } from '@/lang-app/plan/progress'
 import { readMultipleChoiceOptions } from '@/lang-app/tools/multipleChoiceOptions'
-import type { LearnerBrief, LearningPlan, UnitDetail } from '@/lang-app/memory/types'
+import type { LearningPlan } from '@/lang-app/memory/types'
 
 type SendFn = (event: object) => void
 
@@ -126,19 +123,22 @@ function unitAfterCompletion(
 
 export interface LanguageToolContext {
   language?: string
-  memoryContext?: string | null
   plan?: LearningPlan | null
-  design?: { store: DesignStore; userId: string }
-  designers?: {
-    plan: (profile: LearnerProfile) => Promise<DesignedPlan>
-    expand: UnitExpander
-  }
+  memory?: MemoryWriter
 }
 
 export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {}): AgentTool<any>[] {
-  const { language, memoryContext, plan, design } = ctx
-  const designers = ctx.designers ?? { plan: designPlan, expand: expandUnit }
+  const { language, plan, memory } = ctx
   const languageName = (language && getLanguage(language)?.name) || language || 'the target language'
+
+  const remember = async (words: { word: string; translation: string; pronunciation?: string }[]) => {
+    if (!memory || words.length === 0) return
+    try {
+      await memory(data => recordVocabulary(data, words))
+    } catch (err) {
+      console.error('Recording vocabulary failed:', err)
+    }
+  }
 
   // Words presented by a vocabulary or lesson card earlier in this same turn.
   // A recall exercise on one of them tests nothing, so it is refused.
@@ -179,7 +179,9 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       execute: async (toolCallId, params) => {
         const p = params as { examples?: { native: string; translation: string }[] }
         p.examples?.forEach(e => introduce(e.native, e.translation))
-        return displayed(toolCallId, 'show_lesson', params, send)
+        const shown = displayed(toolCallId, 'show_lesson', params, send)
+        await remember(lessonExampleWords(params as Record<string, unknown>))
+        return shown
       },
     },
 
@@ -210,7 +212,9 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
         const p = params as { words: { word: string; tts_text?: string; translation: string }[] }
         requireNativeTtsText(language, p.words.map(w => ({ display: w.word, tts: w.tts_text })))
         p.words.forEach(w => introduce(w.word, w.tts_text, w.translation))
-        return displayed(toolCallId, 'show_vocabulary', params, send)
+        const shown = displayed(toolCallId, 'show_vocabulary', params, send)
+        await remember(p.words)
+        return shown
       },
     },
 
@@ -421,27 +425,7 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
           }),
         ),
       }),
-      execute: async (toolCallId, params) => {
-        const p = params as { goal: string; isDefault: boolean; level: string; goalOptionId?: string; levelOptionId?: string } & LearnerBrief
-        if (design) return waitForUser(toolCallId, 'set_learning_plan', p, send)
-        const optionsRequest = sharedProfile({ goalId: p.goalOptionId, levelId: p.levelOptionId })
-        const request = {
-          goal: optionsRequest?.goal ?? p.goal,
-          isDefault: optionsRequest?.isDefault ?? p.isDefault,
-          level: optionsRequest?.level ?? p.level,
-          brief: {
-            ...(p.timeAvailable ? { timeAvailable: p.timeAvailable } : {}),
-            ...(p.register ? { register: p.register } : {}),
-            ...(p.prioritySituations?.length ? { prioritySituations: p.prioritySituations } : {}),
-            ...(p.exclusions?.length ? { exclusions: p.exclusions } : {}),
-            ...(p.notes ? { notes: p.notes } : {}),
-          },
-          learnerContext: memoryContext ?? null,
-        }
-        const lang = language ?? 'unknown'
-        const designed = await designers.plan({ language: lang, languageName, ...request })
-        return waitForUser(toolCallId, 'set_learning_plan', designed, send)
-      },
+      execute: async (toolCallId, params) => waitForUser(toolCallId, 'set_learning_plan', params, send),
     },
 
     {
@@ -459,34 +443,10 @@ export function createLanguageTools(send: SendFn, ctx: LanguageToolContext = {})
       }),
       execute: async (toolCallId, params) => {
         const p = params as { completedUnitId?: string; completedMilestoneId?: string }
-        const args: {
-          completedUnitId?: string
-          completedMilestoneId?: string
-          nextUnitId?: string
-          nextUnitDetail?: UnitDetail
-        } = { ...p }
+        const args: { completedUnitId?: string; completedMilestoneId?: string; nextUnitId?: string } = { ...p }
 
-        // Without a structured plan (anonymous session or a legacy roadmap
-        // without units) the client just advances whatever it has stored.
         const next = plan ? unitAfterCompletion(plan, p) : null
-        if (next && !next.unit.detail) {
-          args.nextUnitId = next.unit.id
-          if (!design) {
-            args.nextUnitDetail = await designers.expand(
-              {
-                language: language ?? 'unknown',
-                languageName,
-                goal: plan!.goal,
-                isDefault: plan!.isDefault,
-                level: plan!.level ?? 'unknown',
-                brief: plan!.brief ?? {},
-                learnerContext: memoryContext ?? null,
-              },
-              plan!,
-              next.unit.id,
-            )
-          }
-        }
+        if (next && !next.unit.detail) args.nextUnitId = next.unit.id
         return waitForUser(toolCallId, 'update_learning_plan', args, send)
       },
     },

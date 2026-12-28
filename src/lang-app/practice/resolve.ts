@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type ResolvedPractice =
   | { status: 'ready'; session: PracticeSession; resumed: boolean }
+  | { status: 'empty' }
   | { status: 'unauthenticated' }
 
 export async function resolveSession(args: {
@@ -19,26 +20,21 @@ export async function resolveSession(args: {
 }): Promise<ResolvedPractice> {
   const { store, userId, language, now, listCompactions, random } = args
   const sessions = await store.listForLanguage(userId, language)
-  const withItems = async (session: PracticeSession): Promise<PracticeSession> => {
-    const items = selectPracticeItems({
-      compactions: await listCompactions(),
-      sessions,
-      currentSessionId: session.id,
-      now,
-      random,
-    })
-    if (items.length === 0) return session
-    await store.setItems(userId, session.id, items)
-    return { ...session, items }
-  }
+  const chooseItems = async (currentSessionId: string) =>
+    selectPracticeItems({ compactions: await listCompactions(), sessions, currentSessionId, now, random })
   const unfinished = sessions.filter((s) => s.finishedAt === null && s.abandonedAt === null)
   const latest = unfinished[unfinished.length - 1]
   if (latest && latest.items.length > 0) return { status: 'ready', session: latest, resumed: true }
+  const items = await chooseItems(latest?.id ?? '')
+  if (items.length === 0) return { status: 'empty' }
   if (latest) {
     await store.saveMessages(userId, latest.id, [])
-    return { status: 'ready', session: await withItems({ ...latest, messages: [] }), resumed: false }
+    await store.setItems(userId, latest.id, items)
+    return { status: 'ready', session: { ...latest, messages: [], items }, resumed: false }
   }
-  return { status: 'ready', session: await withItems(await store.create(userId, language, now)), resumed: false }
+  const created = await store.create(userId, language, now)
+  await store.setItems(userId, created.id, items)
+  return { status: 'ready', session: { ...created, items }, resumed: false }
 }
 
 export async function resolvePracticeSession(args: {

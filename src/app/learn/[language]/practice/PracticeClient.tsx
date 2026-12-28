@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { AgentView, type DisplayItem } from '@fluid/ui'
 import { languageComponentRegistry } from '@/lang-app/tools/registry'
 import { LanguageProvider } from '@/lang-app/grading/LanguageContext'
-import { LanguageMemoryStore } from '@/lang-app/memory/store'
 import type { LanguageMemoryData } from '@/lang-app/memory/types'
 import { PRACTICE_START_TRIGGER } from '@/lang-app/practice/prompt'
 import { formatPracticeResult } from '@/lang-app/practice/resultText'
@@ -40,15 +39,9 @@ export function PracticeClient({
   initialSize,
   initialMessages,
   initialAnswered,
-  initialMemory,
   learnSummary,
   material,
 }: Props) {
-  const memoryStore = useMemo(
-    () => new LanguageMemoryStore(language, initialMemory ?? undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
   const [starting, setStarting] = useState(false)
   const [progress, setProgress] = useState<PracticeProgress>({ answered: initialAnswered, size: initialSize })
 
@@ -87,7 +80,6 @@ export function PracticeClient({
         language,
         languageName,
         sessionId,
-        userPreferences: memoryStore.getPreferences(),
         learnSummary,
         material,
       }),
