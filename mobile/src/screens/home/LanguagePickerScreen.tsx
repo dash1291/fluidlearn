@@ -1,28 +1,20 @@
 import { Link } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/auth/AuthProvider';
 import { SUPPORTED_LANGUAGES } from '@/config/languages';
 import { displayText } from '@/theme/fonts';
 import { colors, radii, typeScale, weights } from '@/theme/tokens';
-import { Button } from '@/ui/Button';
+import { AppHeader } from '@/ui/AppHeader';
 
 export function LanguagePickerScreen() {
-  const { user, signOut } = useAuth();
-  const name = user?.email?.split('@')[0];
+  const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.menu}>
-        {name ? <Text style={styles.menuName}>{name}</Text> : null}
-        <Button variant="secondary" label="Sign out" onPress={signOut} />
-      </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={[displayText, styles.title]}>Fluid</Text>
-          <Text style={styles.subtitle}>Learn a language with your AI tutor</Text>
-        </View>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <AppHeader title={<Text style={[displayText, styles.title]}>Fluid</Text>} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 16 + insets.bottom }]}>
+        <Text style={styles.subtitle}>Learn a language with your AI tutor</Text>
         <View style={styles.grid}>
           {SUPPORTED_LANGUAGES.map((lang) => (
             <Link key={lang.code} href={`/learn/${lang.code}`} asChild>
@@ -40,12 +32,9 @@ export function LanguagePickerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.surface },
-  menu: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10, padding: 16 },
-  menuName: { color: colors.textMuted, fontSize: typeScale.small },
   content: { padding: 16, gap: 32 },
-  header: { alignItems: 'center', gap: 8 },
-  title: { color: colors.text, fontSize: typeScale.title },
-  subtitle: { color: colors.textMuted, fontSize: typeScale.body },
+  title: { color: colors.text, fontSize: typeScale.large },
+  subtitle: { color: colors.textMuted, fontSize: typeScale.body, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: {
     width: '48%',

@@ -6,7 +6,7 @@ import { LanguagePickerScreen } from '@/screens/home/LanguagePickerScreen';
 
 const mockSignOut = jest.fn();
 jest.mock('@/auth/AuthProvider', () => ({
-  useAuth: () => ({ signOut: mockSignOut, user: { email: 'asha.rao@example.com' } }),
+  useAuth: () => ({ signOut: mockSignOut, session: { user: { email: 'asha.rao@example.com' } } }),
 }));
 jest.mock('expo-router', () => {
   return {
@@ -35,9 +35,17 @@ describe('LanguagePickerScreen', () => {
     }
   });
 
-  it('shows the email local part and signs out', async () => {
+  it('has no Sign out text or email on the page until the menu opens', async () => {
     await render(<LanguagePickerScreen />);
-    expect(screen.getByText('asha.rao')).toBeTruthy();
+    expect(screen.getByLabelText('Menu')).toBeTruthy();
+    expect(screen.queryByText('Sign out')).toBeNull();
+    expect(screen.queryByText('asha.rao@example.com')).toBeNull();
+  });
+
+  it('shows the account and signs out from the menu', async () => {
+    await render(<LanguagePickerScreen />);
+    await fireEvent.press(screen.getByLabelText('Menu'));
+    expect(screen.getByText('asha.rao@example.com')).toBeTruthy();
     await fireEvent.press(screen.getByText('Sign out'));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
