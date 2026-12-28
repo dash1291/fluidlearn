@@ -1,0 +1,11 @@
+{
+  "description": "Markdown with bold, inline code, a list and a table.",
+  "chunks": [
+    "data: {\"type\": \"text_delta\", \"delta\": \"Here is **bold** and \"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"`code` text.\\n\\n\"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"- first item\\n- second item\\n\\n\"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"| Word | Meaning |\\n| --- | --- |\\n\"}\n\n",
+    "data: {\"type\": \"text_delta\", \"delta\": \"| neeru | water |\\n| mane | house |\\n\"}\n\n",
+    "data: {\"type\": \"done\", \"messages\": []}\n\n"
+  ]
+}

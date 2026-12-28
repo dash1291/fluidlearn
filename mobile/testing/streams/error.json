@@ -1,0 +1,6 @@
+{
+  "description": "The server reports an error.",
+  "chunks": [
+    "data: {\"type\": \"error\", \"message\": \"Model unavailable\"}\n\n"
+  ]
+}

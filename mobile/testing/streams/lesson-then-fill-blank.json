@@ -1,0 +1,9 @@
+{
+  "description": "A lesson card, then a fill-blank tool call, then paused.",
+  "chunks": [
+    "data: {\"type\": \"text_delta\", \"delta\": \"Here is a short lesson.\"}\n\n",
+    "data: {\"type\": \"tool_call\", \"toolCallId\": \"call_lesson\", \"toolName\": \"show_lesson\", \"args\": {\"title\": \"Greetings\", \"content\": \"Say namaskara to greet.\", \"examples\": [{\"native\": \"namaskara\", \"translation\": \"hello\"}]}}\n\n",
+    "data: {\"type\": \"tool_call\", \"toolCallId\": \"call_fill\", \"toolName\": \"show_fill_blank\", \"args\": {\"sentence_template\": \"___ means hello\", \"correct_answer\": \"namaskara\", \"answer_meaning\": \"hello\"}}\n\n",
+    "data: {\"type\": \"paused\", \"messages\": []}\n\n"
+  ]
+}

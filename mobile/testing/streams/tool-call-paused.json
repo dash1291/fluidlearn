@@ -1,0 +1,8 @@
+{
+  "description": "Text, then a multiple-choice tool call, then paused.",
+  "chunks": [
+    "data: {\"type\": \"text_delta\", \"delta\": \"Try this one.\"}\n\n",
+    "data: {\"type\": \"tool_call\", \"toolCallId\": \"call_1\", \"toolName\": \"show_multiple_choice\", \"args\": {\"question\": \"Which word means water?\", \"options\": [\"neeru\", \"mane\"], \"correct_index\": 0}}\n\n",
+    "data: {\"type\": \"paused\", \"messages\": []}\n\n"
+  ]
+}
